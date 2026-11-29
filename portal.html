@@ -895,6 +895,12 @@
       </div>
     </div>
 
+    <div class="card hidden" id="healthCard">
+      <label>Data Health Check (owner)</label>
+      <div class="hint">Looks for mistyped index numbers (O instead of 0, wrong letters, a name stuck on the number) and students with two accounts. Nothing changes until you press Fix.</div>
+      <button type="button" onclick="hcScan()" id="hcBtn" style="margin-top:8px">Scan now</button>
+      <div id="hcOut" style="margin-top:12px"></div>
+    </div>
     <div class="card hidden" id="dbMigrateCard">
       <label>Database Upgrade (owner only)</label>
       <div class="hint">Moves attendance and class lists out of the single shared file into proper database tables, so two people saving at once can no longer overwrite each other. Run the set-up SQL first, then upload the new site files, then migrate. A full backup is stored inside the system and you can revert at any time.</div>
@@ -2055,6 +2061,7 @@ var _ATT_TILES=[
  {g:'Owner tools',id:'rosterEditCard',t:'Edit Class List',d:'Add, rename or remove students. Download lists.',i:'users'},
  {g:'Owner tools',id:'allSessionsCard',t:'All Saved Sessions',d:'See every session and who took it.',i:'list'},
  {g:'Owner tools',id:'practiceCard',t:'Practice Lab',d:'A safe test course to try everything.',i:'flask',c:'t-lab'},
+ {g:'Owner tools',id:'healthCard',t:'Data Health Check',d:'Find mistyped index numbers and double accounts.',i:'db'},
  {g:'Owner tools',id:'dbMigrateCard',t:'Database Upgrade',d:'Check, back up and migrate storage.',i:'db'},
  {g:'Owner tools',id:'attendanceCleanupCard',t:'End of Semester',d:'Clear records before a new semester.',i:'reset',c:'t-danger'}
 ];
@@ -2216,7 +2223,7 @@ async function onAuthReady(showToast){
   var _at=document.getElementById('atRiskCard'); if(_at){ _at.classList.remove('hidden'); try{ atrInit(); }catch(e){} }
   var _ex=document.getElementById('examCard'); if(_ex){ _ex.classList.remove('hidden'); try{ examInit(); }catch(e){} }
   var _sc=document.getElementById('selfieCard'); if(_sc){ _sc.classList.remove('hidden'); try{ sfInit(); }catch(e){} }
-  if(canManageRosters()){ document.getElementById('attendanceDeleteCard').classList.remove('hidden'); document.getElementById('attPdfCard').classList.remove('hidden'); if(isOwner()){ document.getElementById('dbMigrateCard').classList.remove('hidden'); try{dbmStatus();}catch(e){} document.getElementById('allSessionsCard').classList.remove('hidden'); try{asLoad();}catch(e){} } document.getElementById('attendanceEditCard').classList.remove('hidden'); try{aeInit();}catch(e){} if(isOwner()){ document.getElementById('rosterEditCard').classList.remove('hidden'); try{reInit();}catch(e){} } } try{delAttInit();}catch(e){}
+  if(canManageRosters()){ document.getElementById('attendanceDeleteCard').classList.remove('hidden'); document.getElementById('attPdfCard').classList.remove('hidden'); if(isOwner()){ document.getElementById('healthCard').classList.remove('hidden'); document.getElementById('dbMigrateCard').classList.remove('hidden'); try{dbmStatus();}catch(e){} document.getElementById('allSessionsCard').classList.remove('hidden'); try{asLoad();}catch(e){} } document.getElementById('attendanceEditCard').classList.remove('hidden'); try{aeInit();}catch(e){} if(isOwner()){ document.getElementById('rosterEditCard').classList.remove('hidden'); try{reInit();}catch(e){} } } try{delAttInit();}catch(e){}
   lmInit();
   loadAttendanceCourseOptions();
   const dateInput = document.getElementById('attendanceDateInput');
@@ -2767,6 +2774,36 @@ function downloadGbLevel(){
   _gbl.keys.forEach(function(k){ aoa.push([_gbl.stu[k].index,_gbl.stu[k].name].concat(_gbl.courses.map(function(c){ var v=(_gbl.cells[k]||{})[c]; return (v===undefined||v===null)?'':v; }))); });
   var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),'Level '+_gbl.lv);
   XLSX.writeFile(wb,'Level-'+_gbl.lv+'-finals-'+new Date().toISOString().split('T')[0]+'.xlsx');
+}
+
+/* ---- Data Health Check ---- */
+async function hcScan(){
+  var out=document.getElementById('hcOut'), b=document.getElementById('hcBtn'); out.innerHTML='<div class="empty">Scanning every record. This takes a few seconds...</div>'; b.disabled=true;
+  try{
+    var r=await window._bkHealth({action:'scan'}); if(!r.ok) throw new Error(r.error||'Could not scan'); var j=r.json, h='';
+    h+='<div class="hint">Checked '+j.counts.accounts+' accounts, '+j.counts.roster+' class-list entries and '+j.counts.marks+' attendance marks.</div>';
+    h+='<div style="font-weight:800;margin:10px 0 6px">Index numbers that look wrong ('+j.typos.length+')</div>';
+    if(!j.typos.length) h+='<div class="msg ok">None found.</div>';
+    j.typos.forEach(function(t,i){ h+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>'+escapeHtml(t.from)+'</b> &rarr; <b>'+escapeHtml(t.to)+'</b><div class="hint" style="margin:0">'+t.accounts+' account, '+t.roster+' class-list, '+t.marks+' attendance'+(t.known?'':' &middot; the new number has no account yet')+'</div></div><button type="button" class="secondary" style="margin:0" data-f="'+escapeHtml(t.from)+'" data-t="'+escapeHtml(t.to)+'" onclick="hcFix(this)">Fix</button></div>'; });
+    h+='<div style="font-weight:800;margin:14px 0 6px">Index numbers with more than one account ('+j.doubles.length+')</div>';
+    if(!j.doubles.length) h+='<div class="msg ok">None found.</div>';
+    j.doubles.forEach(function(d){ h+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><b>'+escapeHtml(d.index)+'</b><div class="hint" style="margin:2px 0 6px">Keep one, remove the others.</div>'+d.accounts.map(function(a){ return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0"><span style="min-width:0;overflow-wrap:anywhere">'+escapeHtml(a.email||'(no email)')+' <span class="hint" style="margin:0">'+escapeHtml(a.name||'')+'</span></span><button type="button" class="secondary" style="margin:0;color:#b91c1c" data-e="'+escapeHtml(a.email||'')+'" data-i="'+escapeHtml(d.index)+'" onclick="hcDrop(this)">Remove</button></div>'; }).join('')+'</div>'; });
+    if(j.sameMail.length){ h+='<div style="font-weight:800;margin:14px 0 6px">Same email on different index numbers ('+j.sameMail.length+')</div>'+j.sameMail.map(function(m){ return '<div class="hint" style="margin:0 0 6px">'+escapeHtml(m.email)+': '+m.indexes.map(escapeHtml).join(', ')+'</div>'; }).join('')+'<div class="hint">Check these by hand.</div>'; }
+    out.innerHTML=h;
+  }catch(e){ out.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
+  b.disabled=false;
+}
+async function hcFix(btn){
+  var f=btn.getAttribute('data-f'), t=btn.getAttribute('data-t'); if(!confirm('Change every "'+f+'" to "'+t+'" in accounts, class lists and attendance?')) return;
+  btn.disabled=true; var r=await window._bkHealth({action:'fix_index',from:f,to:t});
+  if(!r.ok){ alert('Could not fix: '+(r.error||'try again')); btn.disabled=false; return; }
+  btn.parentNode.innerHTML='<div class="msg ok" style="margin:0;flex:1">Fixed '+escapeHtml(f)+' &rarr; '+escapeHtml(t)+' ('+r.json.marks+' attendance, '+r.json.roster+' class-list, '+r.json.accounts+' account'+(r.json.removedDuplicates?', '+r.json.removedDuplicates+' duplicate removed':'')+'). Staff and students may need to reopen the portal.</div>';
+}
+async function hcDrop(btn){
+  var e=btn.getAttribute('data-e'), i=btn.getAttribute('data-i'); if(!confirm('Remove the account '+e+' from '+i+'? The other account(s) stay. This cannot be undone.')) return;
+  btn.disabled=true; var r=await window._bkHealth({action:'drop_account',email:e,index:i});
+  if(!r.ok){ alert('Could not remove: '+(r.error||'try again')); btn.disabled=false; return; }
+  btn.parentNode.innerHTML='<span class="hint" style="margin:0">Removed.</span>';
 }
 function downloadGradebook(){
   if(!_gb.rows.length){ alert('Select a course with students first.'); return; }

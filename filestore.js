@@ -23,6 +23,7 @@
     return true;
   };
   window._bkScores=function(p){ return call(p,'scores'); };
+  window._bkHealth=function(p){ return call(p,'health'); };
   window._bkGameScore=async function(entry){
     var o=await call({action:'add',entry:entry},'scores'); /* the public file keeps no index number; the full entry goes to a private file */
     if(!o.ok) throw new Error(o.error||'Could not save your score');

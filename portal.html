@@ -2777,33 +2777,55 @@ function downloadGbLevel(){
 }
 
 /* ---- Data Health Check ---- */
+var _hc=null;
+function hcDiff(a,b,cls){ var o='',n=Math.max(a.length,b.length); for(var k=0;k<a.length;k++){ var ch=escapeHtml(a[k]===' '?'␣':a[k]); o+=(b[k]!==a[k])?'<mark class="'+cls+'">'+ch+'</mark>':ch; } return o; }
+function hcSafe(t){ var n=String(t.from).toUpperCase().replace(/\s+/g,''); n=n.slice(0,3)+n.slice(3).replace(/O/g,'0'); return n===t.to; }
+function hcBadMail(e){ return !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(String(e||'')) || /@(email|gail|gmai)\./i.test(e||''); }
 async function hcScan(){
-  var out=document.getElementById('hcOut'), b=document.getElementById('hcBtn'); out.innerHTML='<div class="empty">Scanning every record. This takes a few seconds...</div>'; b.disabled=true;
-  try{
-    var r=await window._bkHealth({action:'scan'}); if(!r.ok) throw new Error(r.error||'Could not scan'); var j=r.json, h='';
-    h+='<div class="hint">Checked '+j.counts.accounts+' accounts, '+j.counts.roster+' class-list entries and '+j.counts.marks+' attendance marks.</div>';
-    h+='<div style="font-weight:800;margin:10px 0 6px">Index numbers that look wrong ('+j.typos.length+')</div>';
-    if(!j.typos.length) h+='<div class="msg ok">None found.</div>';
-    j.typos.forEach(function(t,i){ h+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>'+escapeHtml(t.from)+'</b> &rarr; <b>'+escapeHtml(t.to)+'</b><div class="hint" style="margin:0">'+t.accounts+' account, '+t.roster+' class-list, '+t.marks+' attendance'+(t.known?'':' &middot; the new number has no account yet')+'</div></div><button type="button" class="secondary" style="margin:0" data-f="'+escapeHtml(t.from)+'" data-t="'+escapeHtml(t.to)+'" onclick="hcFix(this)">Fix</button></div>'; });
-    h+='<div style="font-weight:800;margin:14px 0 6px">Index numbers with more than one account ('+j.doubles.length+')</div>';
-    if(!j.doubles.length) h+='<div class="msg ok">None found.</div>';
-    j.doubles.forEach(function(d){ h+='<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px"><b>'+escapeHtml(d.index)+'</b><div class="hint" style="margin:2px 0 6px">Keep one, remove the others.</div>'+d.accounts.map(function(a){ return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0"><span style="min-width:0;overflow-wrap:anywhere">'+escapeHtml(a.email||'(no email)')+' <span class="hint" style="margin:0">'+escapeHtml(a.name||'')+'</span></span><button type="button" class="secondary" style="margin:0;color:#b91c1c" data-e="'+escapeHtml(a.email||'')+'" data-i="'+escapeHtml(d.index)+'" onclick="hcDrop(this)">Remove</button></div>'; }).join('')+'</div>'; });
-    if(j.sameMail.length){ h+='<div style="font-weight:800;margin:14px 0 6px">Same email on different index numbers ('+j.sameMail.length+')</div>'+j.sameMail.map(function(m){ return '<div class="hint" style="margin:0 0 6px">'+escapeHtml(m.email)+': '+m.indexes.map(escapeHtml).join(', ')+'</div>'; }).join('')+'<div class="hint">Check these by hand.</div>'; }
-    out.innerHTML=h;
-  }catch(e){ out.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
-  b.disabled=false;
+  var out=document.getElementById('hcOut'), b=document.getElementById('hcBtn'); out.innerHTML='<div class="empty">Scanning every record...</div>'; b.disabled=true;
+  try{ var r=await window._bkHealth({action:'scan'}); if(!r.ok) throw new Error(r.error||'Could not scan'); _hc=r.json; _hc.tab=_hc.tab||'typos'; hcRender(); }
+  catch(e){ out.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
+  b.disabled=false; b.textContent='Scan again';
 }
-async function hcFix(btn){
-  var f=btn.getAttribute('data-f'), t=btn.getAttribute('data-t'); if(!confirm('Change every "'+f+'" to "'+t+'" in accounts, class lists and attendance?')) return;
+function hcTab(t){ _hc.tab=t; hcRender(); }
+function hcRender(){
+  var j=_hc, out=document.getElementById('hcOut'); if(!j) return;
+  var safe=j.typos.filter(hcSafe), rest=j.typos.filter(function(t){ return !hcSafe(t); });
+  var h='<style>#hcOut .hc-tabs{display:flex;gap:6px;margin:0 0 10px}#hcOut .hc-tab{flex:1;margin:0;padding:9px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:.82rem;text-transform:none;letter-spacing:0;box-shadow:none}#hcOut .hc-tab.on{background:var(--navy,#0f2a43);color:#fff;border-color:transparent}#hcOut .hc-r{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}#hcOut .hc-r:last-child{border-bottom:0}#hcOut .hc-m{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:.84rem;line-height:1.35;overflow-wrap:anywhere}#hcOut .hc-m small{display:block;font-family:Inter,system-ui,sans-serif;font-size:.68rem;color:var(--muted)}#hcOut mark.o{background:rgba(220,38,38,.18);color:#b91c1c;border-radius:3px;padding:0 1px}#hcOut mark.n{background:rgba(22,163,74,.2);color:#15803d;border-radius:3px;padding:0 1px}#hcOut .hc-b{flex:none;margin:0;padding:7px 14px;border-radius:99px;font-size:.78rem;font-weight:800;text-transform:none;letter-spacing:0;background:transparent;border:1.5px solid #0d9488;color:#0d9488;box-shadow:none}#hcOut .hc-b.d{border-color:#dc2626;color:#dc2626}#hcOut .hc-all{width:100%;margin:0 0 10px;padding:11px;border-radius:12px;font-weight:800;text-transform:none;letter-spacing:0;background:#0d9488;color:#fff;border:0}#hcOut .hc-box{border:1px solid var(--line);border-radius:14px;padding:4px 12px;background:var(--card)}#hcOut .hc-done{color:#15803d;font-size:.76rem;font-weight:700}</style>';
+  h+='<div class="hint" style="margin:0 0 10px">Checked '+j.counts.accounts+' accounts, '+j.counts.roster+' class-list entries, '+j.counts.marks+' attendance marks.</div>';
+  h+='<div class="hc-tabs"><button type="button" class="hc-tab'+(j.tab==='typos'?' on':'')+'" onclick="hcTab(\'typos\')">Wrong numbers ('+j.typos.length+')</button><button type="button" class="hc-tab'+(j.tab==='dups'?' on':'')+'" onclick="hcTab(\'dups\')">Double accounts ('+j.doubles.length+')</button></div>';
+  if(j.tab==='typos'){
+    if(!j.typos.length) h+='<div class="msg ok">No wrong index numbers found.</div>';
+    if(safe.length) h+='<button type="button" class="hc-all" id="hcAllBtn" onclick="hcFixAll()">Fix all '+safe.length+' safe ones (letter O, lowercase, spaces)</button>';
+    var row=function(t){ return '<div class="hc-r" data-f="'+escapeHtml(t.from)+'"><div class="hc-m">'+hcDiff(t.from,t.to,'o')+' &rarr; '+hcDiff(t.to,t.from,'n')+'<small>'+(t.accounts?t.accounts+' account &middot; ':'')+t.roster+' lists &middot; '+t.marks+' attendance'+(t.known?'':' &middot; no account yet')+'</small></div><button type="button" class="hc-b" data-f="'+escapeHtml(t.from)+'" data-t="'+escapeHtml(t.to)+'" onclick="hcFix(this)">Fix</button></div>'; };
+    if(rest.length) h+='<div style="font-weight:800;margin:4px 0 6px;font-size:.88rem">Check these one by one ('+rest.length+')</div><div class="hc-box">'+rest.map(row).join('')+'</div>';
+    if(safe.length) h+='<div style="font-weight:800;margin:12px 0 6px;font-size:.88rem">Safe to fix ('+safe.length+')</div><div class="hc-box">'+safe.map(row).join('')+'</div>';
+  } else {
+    if(!j.doubles.length) h+='<div class="msg ok">No index number has more than one account.</div>';
+    else h+='<div class="hint" style="margin:0 0 8px">Keep one account per student. Emails that look mistyped are marked.</div><div class="hc-box">'+j.doubles.map(function(d){ return '<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div style="font:800 .84rem ui-monospace,Menlo,monospace;margin-bottom:2px">'+escapeHtml(d.index)+'</div>'+d.accounts.map(function(a){ return '<div class="hc-r" style="border:0;padding:4px 0"><div class="hc-m" style="font-family:Inter,system-ui,sans-serif;font-size:.8rem">'+escapeHtml(a.email||'(no email)')+(hcBadMail(a.email)?' <span style="color:#b45309;font-weight:700">&middot; looks mistyped</span>':'')+'<small>'+escapeHtml(a.name||'')+'</small></div><button type="button" class="hc-b d" data-e="'+escapeHtml(a.email||'')+'" data-i="'+escapeHtml(d.index)+'" onclick="hcDrop(this)">Remove</button></div>'; }).join('')+'</div>'; }).join('')+'</div>';
+    if(j.sameMail.length) h+='<div class="hint" style="margin-top:10px">Same email on different index numbers: '+j.sameMail.map(function(m){ return escapeHtml(m.email)+' ('+m.indexes.map(escapeHtml).join(', ')+')'; }).join('; ')+'. Check by hand.</div>';
+  }
+  out.innerHTML=h;
+}
+async function hcFix(btn,quiet){
+  var f=btn.getAttribute('data-f'), t=btn.getAttribute('data-t'); if(!quiet && !confirm('Change every "'+f+'" to "'+t+'" in accounts, class lists and attendance?')) return false;
   btn.disabled=true; var r=await window._bkHealth({action:'fix_index',from:f,to:t});
-  if(!r.ok){ alert('Could not fix: '+(r.error||'try again')); btn.disabled=false; return; }
-  btn.parentNode.innerHTML='<div class="msg ok" style="margin:0;flex:1">Fixed '+escapeHtml(f)+' &rarr; '+escapeHtml(t)+' ('+r.json.marks+' attendance, '+r.json.roster+' class-list, '+r.json.accounts+' account'+(r.json.removedDuplicates?', '+r.json.removedDuplicates+' duplicate removed':'')+'). Staff and students may need to reopen the portal.</div>';
+  if(!r.ok){ if(!quiet) alert('Could not fix: '+(r.error||'try again')); btn.disabled=false; return false; }
+  btn.outerHTML='<span class="hc-done">Fixed</span>'; if(_hc){ _hc.typos=_hc.typos.filter(function(x){ return x.from!==f; }); } return true;
+}
+async function hcFixAll(){
+  var list=_hc.typos.filter(hcSafe); if(!list.length) return;
+  if(!confirm('Fix all '+list.length+' safe ones? Each changes only the letter O to 0, capital letters, or spaces. Attendance, class lists and accounts are all updated.')) return;
+  var b=document.getElementById('hcAllBtn'), ok=0, bad=0;
+  for(var k=0;k<list.length;k++){ if(b) b.textContent='Fixing '+(k+1)+' of '+list.length+'...'; b&&(b.disabled=true);
+    var r=await window._bkHealth({action:'fix_index',from:list[k].from,to:list[k].to}); if(r.ok){ ok++; _hc.typos=_hc.typos.filter(function(x){ return x.from!==list[k].from; }); } else bad++; }
+  hcRender(); var out=document.getElementById('hcOut'); out.insertAdjacentHTML('afterbegin','<div class="msg '+(bad?'err':'ok')+'">Fixed '+ok+(bad?', '+bad+' could not be fixed':'')+'. Staff and students may need to reopen the portal.</div>');
 }
 async function hcDrop(btn){
   var e=btn.getAttribute('data-e'), i=btn.getAttribute('data-i'); if(!confirm('Remove the account '+e+' from '+i+'? The other account(s) stay. This cannot be undone.')) return;
   btn.disabled=true; var r=await window._bkHealth({action:'drop_account',email:e,index:i});
   if(!r.ok){ alert('Could not remove: '+(r.error||'try again')); btn.disabled=false; return; }
-  btn.parentNode.innerHTML='<span class="hint" style="margin:0">Removed.</span>';
+  _hc.doubles.forEach(function(d){ if(d.index===i) d.accounts=d.accounts.filter(function(a){ return (a.email||'')!==e; }); }); _hc.doubles=_hc.doubles.filter(function(d){ return d.accounts.length>1; }); hcRender();
 }
 function downloadGradebook(){
   if(!_gb.rows.length){ alert('Select a course with students first.'); return; }

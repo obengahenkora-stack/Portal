@@ -472,11 +472,13 @@
     document.body.appendChild(o);
     document.getElementById('ceUpdateOk').onclick=function(){ markSeen(NOTES[0].id); o.remove(); };
   }
-  window.ceShowUpdates=function(){ if(role==='student' && !STUDENTS_SEE) return; show(NOTES.filter(function(n){ return items(n).length; }).slice(0,1),true); };
+  window.ceShowUpdates=function(){ if(role==='student' && !STUDENTS_SEE) return; if(role==='staff' && !ownerNow()) return; show(NOTES.filter(function(n){ return items(n).length; }).slice(0,1),true); };
+  /* the what's-new notices on the staff page are for the owner only */
+  function ownerNow(){ try{ return typeof isOwner==='function' && !!isOwner(); }catch(e){ return false; } }
   var tries=0;
   function tick(){
     if(role==='student' && !STUDENTS_SEE) return;
-    if(signedIn()){ var u=unseen(); if(u.length) setTimeout(function(){ show(u); },900); return; }
+    if(signedIn()){ if(role==='staff' && !ownerNow()){ if(++tries<120) setTimeout(tick,1000); return; } var u=unseen(); if(u.length) setTimeout(function(){ show(u); },900); return; }
     if(++tries<120) setTimeout(tick,1000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick); else tick();

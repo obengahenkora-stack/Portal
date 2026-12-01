@@ -696,6 +696,7 @@ html.sh-pre #shLoad{display:block}
     <div class="adm-h">
       <h2>Registered students <span class="adm-badge" id="adminRegisteredCountWrap"><span id="adminRegisteredCount">0</span></span></h2>
       <div class="adm-acts">
+        <button class="adm-chip" onclick="downloadClassList()">Download list</button>
         <button class="adm-chip" onclick="openIndexCheck()">Check index numbers</button>
         <button class="adm-chip" onclick="hideRegisteredStudentsList()">Hide</button>
       </div>
@@ -1604,6 +1605,20 @@ async function deleteSelectedStudents(){
   catch(e){ alert('Could not delete: '+e.message); }
 }
 
+/* Download the students currently shown (after the Level / Department / Class group / Year filters) as a numbered list: index number and name */
+function downloadClassList(){
+  var list=(_shownStudents||[]).slice();
+  var levelVal=(document.getElementById('adminRegisteredLevelFilter')||{}).value||'';
+  if(!levelVal){ alert('First choose a level (or All levels) above, and a class group if you want one group only. Then press Download list.'); return; }
+  if(!list.length){ alert('No students match the filters, so there is nothing to download.'); return; }
+  list.sort(function(x,y){ return (String(x.level||'9')).localeCompare(String(y.level||'9')) || String(x.classGroup||'~').toUpperCase().localeCompare(String(y.classGroup||'~').toUpperCase()) || String(x.name||'').trim().toLowerCase().localeCompare(String(y.name||'').trim().toLowerCase()); });
+  var q=function(v){ v=String(v==null?'':v).replace(/"/g,'""'); return '"'+v+'"'; };
+  var rows=[['No.','Index Number','Name','Level','Class Group','Department']].concat(list.map(function(a,i){ return [i+1,a.indexNumber||'',String(a.name||'').trim(),a.level||'',a.classGroup||'',a.department||'']; }));
+  var csv='\ufeff'+rows.map(function(r){ return r.map(q).join(','); }).join('\r\n');
+  var cls=(document.getElementById('adminRegisteredClassFilter')||{}).value||'', dep=(document.getElementById('adminRegisteredDeptFilter')||{}).value||'';
+  var nm='Class-list-'+(levelVal==='all'?'All-levels':levelVal==='missing'?'No-level':'Level-'+levelVal)+(cls&&cls!=='NONE'&&cls!=='noclass'?'-Class-'+cls:cls==='NONE'?'-No-group':cls==='noclass'?'-Not-chosen':'')+(dep&&dep!=='missing'?'-'+dep.replace(/\s+/g,'-'):'')+'-'+new Date().toISOString().split('T')[0]+'.csv';
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}), u=URL.createObjectURL(blob), el=document.createElement('a'); el.href=u; el.download=nm; document.body.appendChild(el); el.click(); setTimeout(function(){ URL.revokeObjectURL(u); el.remove(); },1500);
+}
 function renderRegisteredStudents(){
   const container = document.getElementById('adminRegisteredList');
   const filterVal = (document.getElementById('adminRegisteredFilter').value || '').trim().toLowerCase();

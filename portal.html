@@ -830,10 +830,7 @@
     <div id="attTilesWrap">
       <div class="att-title">Attendance</div>
       <div class="hint" style="margin-bottom:4px;">Pick a tool. Everything you are allowed to use is shown below.</div>
-      <div id="attTiles"></div>
-      <div class="card" id="clDlCard" style="margin-top:14px">
-        <label>Download class list</label>
-        <div class="hint">A numbered list of index number and name, in order. Pick what you want, then press Download.</div>
+      <details class="card" id="clDlCard" style="margin:10px 0 6px;padding:0"><summary style="cursor:pointer;list-style:none;padding:14px 16px;font-weight:800;display:flex;align-items:center;gap:10px"><span style="font-size:1.1rem">&#8681;</span> Download class list <span class="hint" style="margin:0 0 0 auto;font-weight:500">Level, group, programme</span></summary><div style="padding:0 16px 14px"><div class="hint">A numbered list of index number and name, in order. Pick what you want, then press Download.</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
           <select id="clDlLevel"><option value="all">All levels</option><option value="100">Level 100</option><option value="200">Level 200</option><option value="300">Level 300</option><option value="400">Level 400</option></select>
           <select id="clDlGroup"><option value="">All groups</option><option value="A">Class A</option><option value="B">Class B</option><option value="C">Class C</option><option value="NONE">No group</option></select>
@@ -841,7 +838,8 @@
         </div>
         <button type="button" id="clDlBtn" onclick="clDownload()" style="margin-top:10px;width:100%">Download list</button>
         <div id="clDlMsg" class="hint" style="margin-top:6px"></div>
-      </div>
+      </div></details>
+      <div id="attTiles"></div>
     </div>
     <button class="navback hidden" id="attBackBar" onclick="attGo(null)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>All attendance tools</button>
 

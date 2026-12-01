@@ -831,6 +831,17 @@
       <div class="att-title">Attendance</div>
       <div class="hint" style="margin-bottom:4px;">Pick a tool. Everything you are allowed to use is shown below.</div>
       <div id="attTiles"></div>
+      <div class="card" id="clDlCard" style="margin-top:14px">
+        <label>Download class list</label>
+        <div class="hint">A numbered list of index number and name, in order. Pick what you want, then press Download.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <select id="clDlLevel"><option value="all">All levels</option><option value="100">Level 100</option><option value="200">Level 200</option><option value="300">Level 300</option><option value="400">Level 400</option></select>
+          <select id="clDlGroup"><option value="">All groups</option><option value="A">Class A</option><option value="B">Class B</option><option value="C">Class C</option><option value="NONE">No group</option></select>
+          <select id="clDlDept" style="grid-column:1/-1"><option value="">All programmes</option><option value="Civil Engineering">Civil Engineering</option><option value="Environmental Engineering">Environmental Engineering</option></select>
+        </div>
+        <button type="button" id="clDlBtn" onclick="clDownload()" style="margin-top:10px;width:100%">Download list</button>
+        <div id="clDlMsg" class="hint" style="margin-top:6px"></div>
+      </div>
     </div>
     <button class="navback hidden" id="attBackBar" onclick="attGo(null)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>All attendance tools</button>
 
@@ -2826,6 +2837,25 @@ async function hcDrop(btn){
   btn.disabled=true; var r=await window._bkHealth({action:'drop_account',email:e,index:i});
   if(!r.ok){ alert('Could not remove: '+(r.error||'try again')); btn.disabled=false; return; }
   _hc.doubles.forEach(function(d){ if(d.index===i) d.accounts=d.accounts.filter(function(a){ return (a.email||'')!==e; }); }); _hc.doubles=_hc.doubles.filter(function(d){ return d.accounts.length>1; }); hcRender();
+}
+
+/* Attendance home: download the class list (index number and name) by level, group and programme */
+async function clDownload(){
+  var b=document.getElementById('clDlBtn'), m=document.getElementById('clDlMsg'); b.disabled=true; m.textContent='Getting the list...';
+  try{
+    var j=await teamApi({action:'stu_list'}); if(!j||!j.ok) throw new Error((j&&j.error)||'Could not get the student list. Sign in from the Faculty Console first.');
+    var lv=document.getElementById('clDlLevel').value, gp=document.getElementById('clDlGroup').value, dp=document.getElementById('clDlDept').value;
+    var list=(j.rows||[]).filter(function(r){ if(lv!=='all' && String(r.level||'')!==lv) return false; if(gp==='NONE'){ if(r.class_group) return false; } else if(gp && String(r.class_group||'').toUpperCase()!==gp) return false; if(dp && r.department!==dp) return false; return true; });
+    if(!list.length){ m.textContent='No students match those choices.'; b.disabled=false; return; }
+    list.sort(function(x,y){ return String(x.level||'9').localeCompare(String(y.level||'9')) || String(x.class_group||'~').toUpperCase().localeCompare(String(y.class_group||'~').toUpperCase()) || String(x.name||'').trim().toLowerCase().localeCompare(String(y.name||'').trim().toLowerCase()); });
+    var q=function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; };
+    var rows=[['No.','Index Number','Name','Level','Class Group','Department']].concat(list.map(function(r,i){ return [i+1,r.index_number||'',String(r.name||'').trim(),r.level||'',r.class_group||'',r.department||'']; }));
+    var csv='\ufeff'+rows.map(function(r){ return r.map(q).join(','); }).join('\r\n');
+    var nm='Class-list-'+(lv==='all'?'All-levels':'Level-'+lv)+(gp?(gp==='NONE'?'-No-group':'-Class-'+gp):'')+(dp?'-'+dp.replace(/\s+/g,'-'):'')+'-'+new Date().toISOString().split('T')[0]+'.csv';
+    var u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})), el=document.createElement('a'); el.href=u; el.download=nm; document.body.appendChild(el); el.click(); setTimeout(function(){ URL.revokeObjectURL(u); el.remove(); },1500);
+    m.textContent='Downloaded '+list.length+' students: '+nm;
+  }catch(e){ m.textContent=String((e&&e.message)||e); }
+  b.disabled=false;
 }
 function downloadGradebook(){
   if(!_gb.rows.length){ alert('Select a course with students first.'); return; }

@@ -261,7 +261,7 @@ function loadHistory(room){
 function loadDmList(){ seenPull(_loadDm); }
 function _loadDm(){
   if(!S.histOK) return;
-  var pick=S.genCol?chatOp('pick').catch(function(){}):Promise.resolve();
+  var pick=(S.genCol&&_every('cePickAt',30*60*1000))?chatOp('pick').catch(function(){}):Promise.resolve();
   pick.then(function(){ return chatOp('dm_msgs'); })
    .then(function(j){ if(!j||!j.ok) throw new Error('x'); return j.rows||[]; })
    .then(function(rows){ var seen=seenGet(), fresh=0;
@@ -272,8 +272,10 @@ function _loadDm(){
      if(fresh) beep(); scheduleRender(); })
    .catch(function(){});
 }
+function _every(k,ms){ try{ var t=+localStorage.getItem(k)||0; if(Date.now()-t<ms) return false; localStorage.setItem(k,String(Date.now())); }catch(e){} return true; }
 function purgeOld(){
   if(!S.histOK) return;
+  if(!_every('cePurgeAt',3*60*60*1000)) return;
   chatOp('purge').catch(function(){});
 }
 function winOpen(room){ return S.wins.some(function(w){return w.room===room;}); }

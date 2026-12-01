@@ -2845,7 +2845,7 @@ async function clDownload(){
     var lv=document.getElementById('clDlLevel').value, gp=document.getElementById('clDlGroup').value, dp=document.getElementById('clDlDept').value;
     var list=(j.rows||[]).filter(function(r){ if(lv!=='all' && String(r.level||'')!==lv) return false; if(gp==='NONE'){ if(r.class_group) return false; } else if(gp && String(r.class_group||'').toUpperCase()!==gp) return false; if(dp && r.department!==dp) return false; return true; });
     if(!list.length){ m.textContent='No students match those choices.'; b.disabled=false; return; }
-    list.sort(function(x,y){ return String(x.level||'9').localeCompare(String(y.level||'9')) || String(x.class_group||'~').toUpperCase().localeCompare(String(y.class_group||'~').toUpperCase()) || String(x.name||'').trim().toLowerCase().localeCompare(String(y.name||'').trim().toLowerCase()); });
+    list.sort(function(x,y){ return String(x.level||'9').localeCompare(String(y.level||'9')) || String(x.index_number||'').trim().toUpperCase().localeCompare(String(y.index_number||'').trim().toUpperCase(),'en',{numeric:true}); });
     var q=function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; };
     var rows=[['No.','Index Number','Name','Level','Class Group','Department']].concat(list.map(function(r,i){ return [i+1,r.index_number||'',String(r.name||'').trim(),r.level||'',r.class_group||'',r.department||'']; }));
     var csv='\ufeff'+rows.map(function(r){ return r.map(q).join(','); }).join('\r\n');

@@ -1611,7 +1611,7 @@ function downloadClassList(){
   var levelVal=(document.getElementById('adminRegisteredLevelFilter')||{}).value||'';
   if(!levelVal){ alert('First choose a level (or All levels) above, and a class group if you want one group only. Then press Download list.'); return; }
   if(!list.length){ alert('No students match the filters, so there is nothing to download.'); return; }
-  list.sort(function(x,y){ return (String(x.level||'9')).localeCompare(String(y.level||'9')) || String(x.classGroup||'~').toUpperCase().localeCompare(String(y.classGroup||'~').toUpperCase()) || String(x.name||'').trim().toLowerCase().localeCompare(String(y.name||'').trim().toLowerCase()); });
+  list.sort(function(x,y){ return (String(x.level||'9')).localeCompare(String(y.level||'9')) || String(x.indexNumber||'').trim().toUpperCase().localeCompare(String(y.indexNumber||'').trim().toUpperCase(),'en',{numeric:true}); });
   var q=function(v){ v=String(v==null?'':v).replace(/"/g,'""'); return '"'+v+'"'; };
   var rows=[['No.','Index Number','Name','Level','Class Group','Department']].concat(list.map(function(a,i){ return [i+1,a.indexNumber||'',String(a.name||'').trim(),a.level||'',a.classGroup||'',a.department||'']; }));
   var csv='\ufeff'+rows.map(function(r){ return r.map(q).join(','); }).join('\r\n');

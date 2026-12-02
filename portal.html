@@ -866,12 +866,14 @@
       <div id="rgOut" class="hidden" style="margin-top:12px">
         <div class="rg-bar">
           <button type="button" class="secondary" onclick="rgMake(true)">Shuffle again</button>
+          <button type="button" class="secondary" onclick="rgFzAll(true)">Freeze all groups</button>
+          <button type="button" class="secondary" onclick="rgFzAll(false)">Unfreeze all</button>
           <button type="button" onclick="rgXlsx()">Download Excel</button>
           <button type="button" onclick="rgDoc()">Download Word</button>
         </div>
         <div class="rg-box">
           <b>Someone missing from the groups?</b>
-          <div class="hint">Choose the course class list at the top, then press this. Everyone on the list who is not in a group is added to the smallest groups that are not frozen, and anyone in a group who is not on the list can be removed. Nobody else is moved. Then press the Update button below.</div>
+          <div class="hint">Choose the course class list at the top, then press this. Everyone on the list who is not in a group is put into new groups at the end (using the students-per-group number above). A single leftover student joins the last group. Existing groups are not changed. Anyone in a group who is not on the list can also be removed. Then press the Update button below.</div>
           <button type="button" class="secondary" onclick="rgAddMissing()" style="margin-top:6px">Add the missing students</button>
           <button type="button" class="secondary" onclick="rgRemoveExtra()" style="margin-top:6px">Remove students who are not on the class list</button>
           <div id="rgMissMsg" class="hint" style="margin-top:4px"></div>
@@ -3038,10 +3040,19 @@ async function rgAddMissing(){
     _rg.groups.forEach(function(g){ g.forEach(function(s){ have[s.i]=1; }); });
     ks.forEach(function(k){ var cm=k.trim().match(/(?:^|[\s\-_(])([A-Za-z])\)?$/), cl=cm?cm[1].toUpperCase():''; (_rgRos[k]||[]).forEach(function(s){ var ix=String(s.indexNumber||'').trim().toUpperCase(); if(!ix||have[ix]||seen[ix]) return; seen[ix]=1; add.push({i:ix,n:String(s.name||'').trim(),f:!!gmap[ix],c:cl}); }); });
     if(!add.length){ m.textContent='Nobody is missing. Everyone on that class list is already in a group.'; return; }
-    var open=[]; _rg.groups.forEach(function(g,gi){ if(!(_rg.fz||{})[gi]) open.push(gi); });
-    if(!open.length){ m.textContent='Every group is frozen, so there is nowhere to add them. Unfreeze at least one group.'; return; }
-    add.forEach(function(s){ var best=open[0],bs=null; _rg.groups.forEach(function(g,gi){ if((_rg.fz||{})[gi]) return; var sc=[g.length, s.f?g.filter(function(x){return x.f;}).length:0]; if(!bs||sc[0]<bs[0]||(sc[0]===bs[0]&&sc[1]<bs[1])){ bs=sc; best=gi; } }); _rg.groups[best].push(s); _rg.pool=(_rg.pool||[]); _rg.pool.push(s); });
-    rgShow(); m.textContent='Added '+add.length+': '+add.map(function(s){return s.n||s.i;}).join(', ')+'. Now press the Update button to send the change.';
+    var size=Math.max(2,Math.min(50,parseInt(document.getElementById('rgSize').value,10)||5)), note='';
+    for(var i0=add.length-1;i0>0;i0--){ var k0=rgRand(i0+1), t0=add[i0]; add[i0]=add[k0]; add[k0]=t0; }
+    if(add.length<2){
+      _rg.groups[_rg.groups.length-1].push(add[0]); _rg.pool=(_rg.pool||[]); _rg.pool.push(add[0]); note=' One student could not form a group alone, so he/she joined the last group (Group '+_rg.groups.length+').';
+    } else {
+      var gc=Math.max(1,Math.ceil(add.length/size)); if(Math.floor(add.length/gc)<2) gc=Math.floor(add.length/2);
+      var base=Math.floor(add.length/gc), extra=add.length%gc, caps=[]; for(var c0=0;c0<gc;c0++) caps.push(base+(c0<extra?1:0));
+      var ng=caps.map(function(){return [];}), ord=add.filter(function(s){return s.f;}).concat(add.filter(function(s){return !s.f;}));
+      ord.forEach(function(s){ var best=-1,bs=null; ng.forEach(function(g,gi){ if(g.length>=caps[gi]) return; var sc=[s.f?g.filter(function(x){return x.f;}).length:0, -(caps[gi]-g.length)]; if(!bs||sc[0]<bs[0]||(sc[0]===bs[0]&&sc[1]<bs[1])){ bs=sc; best=gi; } }); ng[best].push(s); });
+      var first=_rg.groups.length+1; ng.forEach(function(g){ _rg.groups.push(g); }); _rg.pool=(_rg.pool||[]).concat(add);
+      note=' They were put into '+gc+' new group'+(gc>1?'s':'')+' (Group '+first+(gc>1?' to Group '+(first+gc-1):'')+'). Existing groups were not changed.';
+    }
+    rgShow(); m.textContent='Added '+add.length+': '+add.map(function(s){return s.n||s.i;}).join(', ')+'.'+note+' Now press the Update button to send the change.';
   }catch(e){ m.textContent=String(e.message||e); }
 }
 async function rgRemoveExtra(){
@@ -3091,6 +3102,7 @@ function rgAddFixed(){
   keep.push(ids.map(function(i){return by[i];})); _rg.groups=keep; _rg.fz={}; keep.forEach(function(g,k){ _rg.fz[k]=1; });
   t.value=''; m.textContent='Group of '+ids.length+' frozen.'; rgMake(true);
 }
+function rgFzAll(on){ _rg.fz={}; if(on) _rg.groups.forEach(function(g,k){ _rg.fz[k]=1; }); rgShow(); }
 function rgFz(gi){ _rg.fz=_rg.fz||{}; if(_rg.fz[gi]) delete _rg.fz[gi]; else _rg.fz[gi]=1; rgShow(); }
 async function rgMake(again){
   if(!again && _rg.groups.length && Object.keys(_rg.fz||{}).length && confirm('You have '+Object.keys(_rg.fz).length+' frozen group(s). Keep them as they are and reshuffle only the others?\n\nOK = keep the frozen groups.\nCancel = start again from nothing.')) again=true;

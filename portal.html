@@ -827,6 +827,7 @@
         <select id="rgGroup"><option value="">Whole level</option><option value="A">Class A</option><option value="B">Class B</option><option value="C">Class C</option><option value="D">Class D</option></select>
         <select id="rgDept" style="grid-column:1/-1"><option value="">All programmes</option><option value="Civil Engineering">Civil Engineering</option><option value="Environmental Engineering">Environmental Engineering</option></select>
         <div style="grid-column:1/-1;display:flex;align-items:center;gap:10px"><span class="hint" style="margin:0">Students per group</span><input type="number" id="rgSize" value="5" min="2" max="50" style="width:90px;margin:0"></div>
+        <label style="grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer"><input type="checkbox" id="rgSpread" checked style="width:auto;margin:0"> Spread the women evenly across the groups</label>
       </div>
       <button type="button" id="rgBtn" onclick="rgMake()" style="margin-top:10px;width:100%">Make groups</button>
       <div id="rgMsg" class="hint" style="margin-top:6px"></div>
@@ -2964,16 +2965,27 @@ async function rgMake(again){
     if(!again||!_rg.pool){
       var j=await teamApi({action:'stu_list'}); if(!j||!j.ok) throw new Error((j&&j.error)||'Could not get the student list. Sign in from the Faculty Console first.');
       var lv=document.getElementById('rgLevel').value, gp=document.getElementById('rgGroup').value, dp=document.getElementById('rgDept').value;
-      _rg.pool=(j.rows||[]).filter(function(r){ return String(r.level||'')===lv && (!gp||String(r.class_group||'').toUpperCase()===gp) && (!dp||String(r.department||'')===dp) && r.index_number; }).map(function(r){ return {i:String(r.index_number).trim().toUpperCase(),n:String(r.name||'').trim()}; });
+      _rg.pool=(j.rows||[]).filter(function(r){ return String(r.level||'')===lv && (!gp||String(r.class_group||'').toUpperCase()===gp) && (!dp||String(r.department||'')===dp) && r.index_number; }).map(function(r){ return {i:String(r.index_number).trim().toUpperCase(),n:String(r.name||'').trim(),f:String(r.gender||'')==='Female'}; });
       var seen={}; _rg.pool=_rg.pool.filter(function(s){ if(seen[s.i]) return false; seen[s.i]=1; return true; });
       _rg.title='Level '+lv+(gp?' Class '+gp:'')+(dp?' '+dp:'');
     }
     var pool=_rg.pool.slice(); if(!pool.length){ m.textContent='No students match those choices.'; b.disabled=false; return; }
     var size=Math.max(2,Math.min(50,parseInt(document.getElementById('rgSize').value,10)||5));
     for(var i=pool.length-1;i>0;i--){ var k=rgRand(i+1), t=pool[i]; pool[i]=pool[k]; pool[k]=t; }
-    var gc=Math.ceil(pool.length/size), base=Math.floor(pool.length/gc), extra=pool.length%gc, at=0; _rg.groups=[];
-    for(var g=0;g<gc;g++){ var n=base+(g<extra?1:0); _rg.groups.push(pool.slice(at,at+n)); at+=n; }
-    m.textContent=pool.length+' students in '+gc+' groups (sizes '+base+(extra?' to '+(base+1):'')+'). Each group is as even as possible, so nobody is left alone.';
+    var gc=Math.ceil(pool.length/size), base=Math.floor(pool.length/gc), extra=pool.length%gc, caps=[];
+    for(var g=0;g<gc;g++) caps.push(base+(g<extra?1:0));
+    for(var c=caps.length-1;c>0;c--){ var cc=rgRand(c+1), ct=caps[c]; caps[c]=caps[cc]; caps[cc]=ct; }
+    _rg.groups=caps.map(function(){ return []; });
+    var spread=document.getElementById('rgSpread').checked, note='';
+    if(spread){
+      var wom=pool.filter(function(s){return s.f;}), oth=pool.filter(function(s){return !s.f;});
+      wom.forEach(function(s){ var best=-1,bw=1e9,bf=-1; _rg.groups.forEach(function(gr,gi){ if(gr.length>=caps[gi]) return; var w=gr.filter(function(x){return x.f;}).length; if(w<bw||(w===bw&&(caps[gi]-gr.length)>bf)){ bw=w; bf=caps[gi]-gr.length; best=gi; } }); _rg.groups[best].push(s); });
+      oth.forEach(function(s){ var best=-1,bf=-1; _rg.groups.forEach(function(gr,gi){ var fr=caps[gi]-gr.length; if(fr>bf){ bf=fr; best=gi; } }); _rg.groups[best].push(s); });
+      var wc=_rg.groups.map(function(gr){ return gr.filter(function(x){return x.f;}).length; });
+      note=' Women in each group: '+Math.min.apply(null,wc)+(Math.max.apply(null,wc)!==Math.min.apply(null,wc)?' to '+Math.max.apply(null,wc):'')+' ('+wom.length+' women in total).';
+      _rg.groups.forEach(function(gr){ for(var q=gr.length-1;q>0;q--){ var w=rgRand(q+1), t2=gr[q]; gr[q]=gr[w]; gr[w]=t2; } });
+    } else { var at=0; for(var g2=0;g2<gc;g2++){ _rg.groups[g2]=pool.slice(at,at+caps[g2]); at+=caps[g2]; } }
+    m.textContent=pool.length+' students in '+gc+' groups (sizes '+Math.min.apply(null,caps)+(Math.max.apply(null,caps)!==Math.min.apply(null,caps)?' to '+Math.max.apply(null,caps):'')+'). Nobody is left alone.'+note;
     document.getElementById('rgList').innerHTML=_rg.groups.map(function(g,gi){ return '<div style="border:1px solid #ddd;border-radius:8px;padding:8px;margin-top:8px"><b>Group '+(gi+1)+'</b> <span class="hint">('+g.length+')</span>'+g.map(function(s){ return '<div class="hint" style="margin:2px 0">'+escapeHtml(s.i)+' &nbsp; '+escapeHtml(s.n)+'</div>'; }).join('')+'</div>'; }).join('');
     _rg.dl=false; var sb=document.getElementById('rgSendBtn'); if(sb) sb.disabled=true; var sh=document.getElementById('rgSendHint'); if(sh) sh.textContent='Download first, then send. Each student sees their own group and their group-mates\' names on their dashboard.';
     document.getElementById('rgOut').classList.remove('hidden');

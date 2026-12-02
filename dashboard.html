@@ -2482,14 +2482,16 @@ var _AV_M='<svg viewBox="0 0 100 130" aria-hidden="true"><g class="dn">'
  +'<path d="M43 50 Q50 57 57 50" stroke="#1d1512" stroke-width="2.2" fill="none" stroke-linecap="round"/></g></g>'
  +'<g class="dn-sp" fill="#f4c542"><path d="M8 20 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>'
  +'<g class="dn-sp" fill="#f4c542" style="animation-delay:.5s"><path d="M92 40 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z"/></g></svg>';
+function mgToggle(i){ var b=document.getElementById('mgBody'+i), a=document.getElementById('mgArrow'+i); if(!b) return; var open=b.classList.contains('hidden'); b.classList.toggle('hidden',!open); if(a) a.textContent=open?'Hide':'Tap to see my group'; }
 var _mgDone=false;
 async function loadMyGroups(){
   if(_mgDone||window._asTest||window._lookIdx) return; _mgDone=true;
   try{
     var j=await _stu({action:'stu_grp_list'}); if(!j||!j.ok||!(j.groups||[]).length) return;
     var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
-    document.getElementById('myGroupsList').innerHTML=j.groups.map(function(g){
-      return '<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px"><div style="font-weight:800">'+esc(g.course)+(g.title?' &middot; '+esc(g.title):'')+'</div><div style="font-size:1.05rem;margin:4px 0">You are in <b>Group '+g.group+'</b> <span style="color:var(--muted);font-size:.85rem">of '+g.total+'</span></div><div style="font-size:.88rem;color:var(--muted)">Members</div>'+g.members.map(function(m){ return '<div style="font-size:.92rem;padding:2px 0'+(m.me?';font-weight:700':'')+'">'+esc(m.n||'Student')+(m.me?' (you)':'')+'</div>'; }).join('')+'</div>';
+    window._mgData=j.groups;
+    document.getElementById('myGroupsList').innerHTML=j.groups.map(function(g,gi){
+      return '<div style="margin-top:8px"><button type="button" class="secondary" onclick="mgToggle('+gi+')" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>'+esc(g.course)+'</b>'+(g.title?' &middot; '+esc(g.title):'')+'</span><span style="font-size:.82rem;color:var(--muted)" id="mgArrow'+gi+'">Tap to see my group</span></button><div id="mgBody'+gi+'" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:6px"><div style="color:var(--muted);font-size:.85rem">Your group for '+esc(g.course)+'</div><div style="font-family:Fraunces,serif;font-size:2rem;font-weight:700;line-height:1.1">Group '+g.group+'</div><div style="font-size:.85rem;color:var(--muted);margin:10px 0 4px">Your group members</div>'+g.members.map(function(m){ return '<div style="font-size:.95rem;padding:3px 0'+(m.me?';font-weight:700':'')+'">'+esc(m.n||'Student')+(m.me?' (you)':'')+'</div>'; }).join('')+'</div></div>';
     }).join('');
     document.getElementById('myGroupsCard').classList.remove('hidden');
   }catch(e){}

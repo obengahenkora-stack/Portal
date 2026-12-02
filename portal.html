@@ -2977,8 +2977,9 @@ async function hcDrop(btn){
 var _rg={groups:[],title:''};
 function rgRand(n){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
 function rgShow(){
-  document.getElementById('rgList').innerHTML=_rg.groups.map(function(g,gi){ var f=(_rg.fz||{})[gi]; return '<div style="border:1px solid '+(f?'#2e7d32':'#ddd')+';border-radius:8px;padding:8px;margin-top:8px'+(f?';background:rgba(46,125,50,.08)':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>Group '+(gi+1)+'</b> <span class="hint">('+g.length+')</span></span><button type="button" class="secondary" onclick="rgFz('+gi+')" style="padding:4px 10px;font-size:.8rem">'+(f?'Frozen - tap to unfreeze':'Freeze this group')+'</button></div>'+g.map(function(s){ return '<div class="hint" style="margin:2px 0">'+escapeHtml(s.i)+' &nbsp; '+escapeHtml(s.n)+'</div>'; }).join('')+'</div>'; }).join('');
+  document.getElementById('rgList').innerHTML=_rg.groups.map(function(g,gi){ var f=(_rg.fz||{})[gi]; return '<div style="border:1px solid '+(f?'#2e7d32':'#ddd')+';border-radius:8px;padding:8px;margin-top:8px'+(f?';background:rgba(46,125,50,.08)':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>Group '+(gi+1)+'</b> <span class="hint">('+g.length+')</span></span><button type="button" class="secondary" onclick="rgFz('+gi+')" style="padding:4px 10px;font-size:.8rem">'+(f?'Frozen - tap to unfreeze':'Freeze this group')+'</button></div>'+g.map(function(s,si){ return '<div class="hint" style="margin:2px 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><span'+(s.l?' style="font-weight:700;color:var(--text)"':'')+'>'+escapeHtml(s.i)+' &nbsp; '+escapeHtml(s.n)+(s.l?' &nbsp;(Leader)':'')+'</span><button type="button" class="secondary" onclick="rgLead('+gi+','+si+')" style="padding:2px 8px;font-size:.75rem">'+(s.l?'Remove leader':'Make leader')+'</button></div>'; }).join('')+'</div>'; }).join('');
 }
+function rgLead(gi,si){ var g=_rg.groups[gi], was=g[si].l; g.forEach(function(s){ delete s.l; }); if(!was) g[si].l=1; rgShow(); }
 function rgAddFixed(){
   var m=document.getElementById('rgFixedMsg'), t=document.getElementById('rgFixed');
   var ids=(t.value.toUpperCase().match(/[A-Z]{3}\d{7}/g)||[]).filter(function(x,k,a){return a.indexOf(x)===k;});
@@ -3000,10 +3001,11 @@ async function rgMake(again){
       var lv=document.getElementById('rgLevel').value, gp=document.getElementById('rgGroup').value, dp=document.getElementById('rgDept').value;
       _rg.pool=(j.rows||[]).filter(function(r){ return String(r.level||'')===lv && (!gp||String(r.class_group||'').toUpperCase()===gp) && (!dp||String(r.department||'')===dp) && r.index_number; }).map(function(r){ return {i:String(r.index_number).trim().toUpperCase(),n:String(r.name||'').trim(),f:String(r.gender||'')==='Female'}; });
       var seen={}; _rg.pool=_rg.pool.filter(function(s){ if(seen[s.i]) return false; seen[s.i]=1; return true; });
-      _rg.title='Level '+lv+(gp?' Class '+gp:'')+(dp?' '+dp:'');
+      _rg.editId=null; rgEditNote(); _rg.title='Level '+lv+(gp?' Class '+gp:'')+(dp?' '+dp:'');
     }
     var fz=again?(_rg.fz||{}):{}, kept=again?_rg.groups.map(function(g,gi){return fz[gi]?g:null;}):[], lock={}; kept.forEach(function(g){ if(g) g.forEach(function(s){ lock[s.i]=1; }); });
     var pool=_rg.pool.filter(function(s){ return !lock[s.i]; }); if(!pool.length){ m.textContent='No students match those choices.'; b.disabled=false; return; }
+    pool.forEach(function(s){ delete s.l; });
     var size=Math.max(2,Math.min(50,parseInt(document.getElementById('rgSize').value,10)||5));
     for(var i=pool.length-1;i>0;i--){ var k=rgRand(i+1), t=pool[i]; pool[i]=pool[k]; pool[k]=t; }
     var gc=Math.ceil(pool.length/size), base=Math.floor(pool.length/gc), extra=pool.length%gc, caps=[];
@@ -3039,27 +3041,38 @@ async function rgSend(){
   var n=_rg.groups.reduce(function(a,g){return a+g.length;},0), ct=document.getElementById('rgContacts').checked;
   if(!confirm('Send these '+_rg.groups.length+' groups to '+n+' students for '+course+(title?' ('+title+')':'')+'? Each student will see their group and the names of their group-mates'+(ct?', with their phone numbers and emails':'')+'.')) return;
   b.disabled=true; m.textContent='Sending...';
-  try{ var j=await rgCall({action:'grp_publish',course:course,title:title,contacts:ct,groups:_rg.groups.map(function(g){ return g.map(function(s){ return {i:s.i,n:s.n}; }); })}); m.textContent='Sent: '+j.groups+' groups, '+j.students+' students can now see their group.'; rgSent(); }
+  try{ var j=await rgCall({action:'grp_publish',course:course,title:title,contacts:ct,id:_rg.editId||undefined,groups:_rg.groups.map(function(g){ return g.map(function(s){ return s.l?{i:s.i,n:s.n,l:1}:{i:s.i,n:s.n}; }); })}); m.textContent=(j.updated?'Updated: ':'Sent: ')+j.groups+' groups, '+j.students+' students can now see their group.'; _rg.editId=j.id; rgEditNote(); rgSent(); }
   catch(e){ m.textContent=String(e.message||e); b.disabled=false; }
+}
+function rgEditNote(){ var b=document.getElementById('rgSendBtn'); if(b) b.textContent=_rg.editId?'Update the list students see':'Send to students'; }
+async function rgOpen(id){
+  var m=document.getElementById('rgSendMsg');
+  try{ var j=await rgCall({action:'grp_get',id:id});
+    _rg.groups=j.groups.map(function(g){ return g.map(function(s){ var x={i:s.i,n:s.n,f:false}; if(s.l) x.l=1; return x; }); });
+    _rg.pool=[]; _rg.groups.forEach(function(g){ g.forEach(function(s){ _rg.pool.push({i:s.i,n:s.n,f:false}); }); });
+    _rg.fz={}; _rg.groups.forEach(function(g,k){ _rg.fz[k]=1; }); _rg.title=j.course+(j.title?' '+j.title:''); _rg.editId=j.id;
+    document.getElementById('rgCourse').value=j.course||''; document.getElementById('rgTitle').value=j.title||''; var ct=document.getElementById('rgContacts'); if(ct) ct.checked=!!j.contacts;
+    document.getElementById('rgOut').classList.remove('hidden'); document.getElementById('rgMsg').textContent='Opened a list you sent. All groups are frozen: unfreeze any you want to reshuffle, set leaders, then press Update.'; rgShow(); rgEditNote(); document.getElementById('rgOut').scrollIntoView({behavior:'smooth'});
+  }catch(e){ alert(String(e.message||e)); }
 }
 async function rgSent(){
   var box=document.getElementById('rgSent'); if(!box) return; box.textContent='Loading...';
-  try{ var j=await rgCall({action:'grp_list'}); box.innerHTML=(j.sets||[]).length?j.sets.map(function(s){ return '<div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px"><b>'+escapeHtml(s.course)+'</b>'+(s.title?' &middot; '+escapeHtml(s.title):'')+'<div class="hint" style="margin:2px 0">'+s.groups+' groups, '+s.students+' students'+(s.contacts?' (contacts shared)':'')+' &middot; '+escapeHtml(new Date(s.at).toLocaleDateString())+'</div><button type="button" class="secondary" onclick="rgRemove(\''+s.id+'\')" style="padding:6px 12px">Remove from students</button></div>'; }).join(''):'<div class="hint">Nothing sent yet.</div>'; }
+  try{ var j=await rgCall({action:'grp_list'}); box.innerHTML=(j.sets||[]).length?j.sets.map(function(s){ return '<div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px"><b>'+escapeHtml(s.course)+'</b>'+(s.title?' &middot; '+escapeHtml(s.title):'')+'<div class="hint" style="margin:2px 0">'+s.groups+' groups, '+s.students+' students'+(s.contacts?' (contacts shared)':'')+' &middot; '+escapeHtml(new Date(s.at).toLocaleDateString())+'</div><button type="button" onclick="rgOpen(\''+s.id+'\')" style="padding:6px 12px;margin-right:6px">Open and change</button><button type="button" class="secondary" onclick="rgRemove(\''+s.id+'\')" style="padding:6px 12px">Remove from students</button></div>'; }).join(''):'<div class="hint">Nothing sent yet.</div>'; }
   catch(e){ box.textContent=String(e.message||e); }
 }
 async function rgRemove(id){ if(!confirm('Remove this list? Students will no longer see it.')) return; try{ await rgCall({action:'grp_delete',id:id}); }catch(e){ alert(String(e.message||e)); } rgSent(); }
 function rgName(ext){ return 'Groups-'+_rg.title.replace(/\s+/g,'-')+'-'+new Date().toISOString().split('T')[0]+'.'+ext; }
 function rgXlsx(){
   if(!_rg.groups.length) return;
-  var list=[['Group','No.','Index Number','Name']]; _rg.groups.forEach(function(g,gi){ g.forEach(function(s,si){ list.push(['Group '+(gi+1),si+1,s.i,s.n]); }); });
-  var wide=[]; var mx=Math.max.apply(null,_rg.groups.map(function(g){return g.length;})); wide.push(_rg.groups.map(function(g,gi){return 'Group '+(gi+1);})); for(var r=0;r<mx;r++) wide.push(_rg.groups.map(function(g){ return g[r]?g[r].i+'  '+g[r].n:''; }));
+  var list=[['Group','No.','Index Number','Name']]; _rg.groups.forEach(function(g,gi){ g.forEach(function(s,si){ list.push(['Group '+(gi+1),si+1,s.i,s.n+(s.l?' (Leader)':'')]); }); });
+  var wide=[]; var mx=Math.max.apply(null,_rg.groups.map(function(g){return g.length;})); wide.push(_rg.groups.map(function(g,gi){return 'Group '+(gi+1);})); for(var r=0;r<mx;r++) wide.push(_rg.groups.map(function(g){ return g[r]?g[r].i+'  '+g[r].n+(g[r].l?' (Leader)':''):''; }));
   var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(list),'Groups list'); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(wide),'Side by side');
   XLSX.writeFile(wb,rgName('xlsx')); rgMark();
 }
 function rgDoc(){
   if(!_rg.groups.length) return;
   var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Groups</title><style>body{font-family:Calibri,Arial,sans-serif}h1{font-size:18pt}h2{font-size:13pt;margin:14pt 0 4pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:4px 8px;font-size:11pt;text-align:left}</style></head><body><h1>Random groups: '+escapeHtml(_rg.title)+'</h1>';
-  _rg.groups.forEach(function(g,gi){ h+='<h2>Group '+(gi+1)+'</h2><table><tr><th style="width:8%">No.</th><th style="width:27%">Index Number</th><th>Name</th></tr>'+g.map(function(s,si){ return '<tr><td>'+(si+1)+'</td><td>'+escapeHtml(s.i)+'</td><td>'+escapeHtml(s.n)+'</td></tr>'; }).join('')+'</table>'; });
+  _rg.groups.forEach(function(g,gi){ h+='<h2>Group '+(gi+1)+'</h2><table><tr><th style="width:8%">No.</th><th style="width:27%">Index Number</th><th>Name</th></tr>'+g.map(function(s,si){ return '<tr><td>'+(si+1)+'</td><td>'+escapeHtml(s.i)+'</td><td>'+escapeHtml(s.n)+(s.l?' (Leader)':'')+'</td></tr>'; }).join('')+'</table>'; });
   h+='</body></html>';
   var u=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'})), a=document.createElement('a'); a.href=u; a.download=rgName('doc'); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },1500); rgMark();
 }

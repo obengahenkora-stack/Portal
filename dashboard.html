@@ -2487,7 +2487,10 @@ var _mgDone=false;
 async function loadMyGroups(){
   if(_mgDone||window._asTest||window._lookIdx) return; _mgDone=true;
   try{
-    var j=await _stu({action:'stu_grp_list'}); if(!j||!j.ok||!(j.groups||[]).length) return;
+    document.getElementById('myGroupsCard').classList.remove('hidden');
+    var j=await _stu({action:'stu_grp_list'});
+    if(!j||!j.ok){ document.getElementById('myGroupsList').innerHTML='<div style="color:var(--muted);font-size:.9rem;margin-top:6px">Could not check for your group just now. Refresh the page to try again.</div>'; return; }
+    if(!(j.groups||[]).length){ document.getElementById('myGroupsList').innerHTML='<div style="color:var(--muted);font-size:.9rem;margin-top:6px">No group yet. When your lecturer sends the groups for a course, your group number and group members will show here.</div>'; return; }
     var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
     window._mgData=j.groups;
     document.getElementById('myGroupsList').innerHTML=j.groups.map(function(g,gi){

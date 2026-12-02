@@ -3118,7 +3118,7 @@ async function rgMake(again){
     pool.forEach(function(s){ delete s.l; });
     var size=Math.max(2,Math.min(50,parseInt(document.getElementById('rgSize').value,10)||5));
     for(var i=pool.length-1;i>0;i--){ var k=rgRand(i+1), t=pool[i]; pool[i]=pool[k]; pool[k]=t; }
-    var gc=Math.ceil(pool.length/size), base=Math.floor(pool.length/gc), extra=pool.length%gc, caps=[];
+    var gc=Math.ceil(pool.length/size); if(pool.length>=2 && Math.floor(pool.length/gc)<2) gc=Math.floor(pool.length/2); var base=Math.floor(pool.length/gc), extra=pool.length%gc, caps=[];
     for(var g=0;g<gc;g++) caps.push(base+(g<extra?1:0));
     for(var c=caps.length-1;c>0;c--){ var cc=rgRand(c+1), ct=caps[c]; caps[c]=caps[cc]; caps[cc]=ct; }
     _rg.groups=caps.map(function(){ return []; });

@@ -2969,6 +2969,10 @@ async function hcDrop(btn){
 
 var _rg={groups:[],title:''};
 function rgRand(n){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
+function rgShow(){
+  document.getElementById('rgList').innerHTML=_rg.groups.map(function(g,gi){ var f=(_rg.fz||{})[gi]; return '<div style="border:1px solid '+(f?'#2e7d32':'#ddd')+';border-radius:8px;padding:8px;margin-top:8px'+(f?';background:rgba(46,125,50,.08)':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>Group '+(gi+1)+'</b> <span class="hint">('+g.length+')</span></span><button type="button" class="secondary" onclick="rgFz('+gi+')" style="padding:4px 10px;font-size:.8rem">'+(f?'Frozen - tap to unfreeze':'Freeze this group')+'</button></div>'+g.map(function(s){ return '<div class="hint" style="margin:2px 0">'+escapeHtml(s.i)+' &nbsp; '+escapeHtml(s.n)+'</div>'; }).join('')+'</div>'; }).join('');
+}
+function rgFz(gi){ _rg.fz=_rg.fz||{}; if(_rg.fz[gi]) delete _rg.fz[gi]; else _rg.fz[gi]=1; rgShow(); }
 async function rgMake(again){
   var b=document.getElementById('rgBtn'), m=document.getElementById('rgMsg'); b.disabled=true; m.textContent='Getting the class...';
   try{
@@ -2979,7 +2983,8 @@ async function rgMake(again){
       var seen={}; _rg.pool=_rg.pool.filter(function(s){ if(seen[s.i]) return false; seen[s.i]=1; return true; });
       _rg.title='Level '+lv+(gp?' Class '+gp:'')+(dp?' '+dp:'');
     }
-    var pool=_rg.pool.slice(); if(!pool.length){ m.textContent='No students match those choices.'; b.disabled=false; return; }
+    var fz=again?(_rg.fz||{}):{}, kept=again?_rg.groups.map(function(g,gi){return fz[gi]?g:null;}):[], lock={}; kept.forEach(function(g){ if(g) g.forEach(function(s){ lock[s.i]=1; }); });
+    var pool=_rg.pool.filter(function(s){ return !lock[s.i]; }); if(!pool.length){ m.textContent='No students match those choices.'; b.disabled=false; return; }
     var size=Math.max(2,Math.min(50,parseInt(document.getElementById('rgSize').value,10)||5));
     for(var i=pool.length-1;i>0;i--){ var k=rgRand(i+1), t=pool[i]; pool[i]=pool[k]; pool[k]=t; }
     var gc=Math.ceil(pool.length/size), base=Math.floor(pool.length/gc), extra=pool.length%gc, caps=[];
@@ -2995,8 +3000,9 @@ async function rgMake(again){
       note=' Women in each group: '+Math.min.apply(null,wc)+(Math.max.apply(null,wc)!==Math.min.apply(null,wc)?' to '+Math.max.apply(null,wc):'')+' ('+wom.length+' women in total).';
       _rg.groups.forEach(function(gr){ for(var q=gr.length-1;q>0;q--){ var w=rgRand(q+1), t2=gr[q]; gr[q]=gr[w]; gr[w]=t2; } });
     } else { var at=0; for(var g2=0;g2<gc;g2++){ _rg.groups[g2]=pool.slice(at,at+caps[g2]); at+=caps[g2]; } }
+    if(kept.some(function(g){return g;})){ var ng=_rg.groups.slice(), out=[], nf={}; kept.forEach(function(g,gi){ if(g){ nf[out.length]=1; out.push(g); } else if(ng.length) out.push(ng.shift()); }); while(ng.length) out.push(ng.shift()); _rg.groups=out; _rg.fz=nf; } else _rg.fz={};
     m.textContent=pool.length+' students in '+gc+' groups (sizes '+Math.min.apply(null,caps)+(Math.max.apply(null,caps)!==Math.min.apply(null,caps)?' to '+Math.max.apply(null,caps):'')+'). Nobody is left alone.'+note;
-    document.getElementById('rgList').innerHTML=_rg.groups.map(function(g,gi){ return '<div style="border:1px solid #ddd;border-radius:8px;padding:8px;margin-top:8px"><b>Group '+(gi+1)+'</b> <span class="hint">('+g.length+')</span>'+g.map(function(s){ return '<div class="hint" style="margin:2px 0">'+escapeHtml(s.i)+' &nbsp; '+escapeHtml(s.n)+'</div>'; }).join('')+'</div>'; }).join('');
+    rgShow();
     _rg.dl=false; var sb=document.getElementById('rgSendBtn'); if(sb) sb.disabled=true; var sh=document.getElementById('rgSendHint'); if(sh) sh.textContent='Download first, then send. Each student sees their own group and their group-mates\' names on their dashboard.';
     document.getElementById('rgOut').classList.remove('hidden');
   }catch(e){ m.textContent=String((e&&e.message)||e); }

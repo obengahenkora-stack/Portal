@@ -338,6 +338,31 @@
 <meta name="apple-mobile-web-app-title" content="Obeng-Ahenkora Ph.D.">
 <script src="db-sync.js?v=13"></script>
 <script src="filestore.js"></script>
+<style>
+#rgCard .rg-hero{margin:-4px -4px 14px;padding:18px 18px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#2f7a4a,#1f6f8b 60%,#5b4cc2);box-shadow:0 10px 24px rgba(31,95,139,.25)}
+#rgCard .rg-hero-t{font-family:Fraunces,serif;font-size:1.5rem;font-weight:700;line-height:1.1}
+#rgCard .rg-hero-s{opacity:.92;font-size:.9rem;margin-top:4px}
+#rgCard .rg-step{display:flex;align-items:center;gap:10px;margin:16px 0 8px;font-size:.98rem}
+#rgCard .rg-n{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#2f7a4a,#1f6f8b);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex:none}
+#rgCard .rg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#rgCard .rg-size{display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:.92rem}
+#rgCard .rg-size input{width:84px;margin:0;text-align:center;font-weight:700;font-size:1.1rem}
+#rgCard .rg-chips{display:grid;gap:8px}
+#rgCard .rg-chip{display:flex!important;align-items:flex-start;gap:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;margin:0!important;text-transform:none!important;letter-spacing:0!important;font-family:inherit!important;font-size:.92rem!important;color:inherit!important;background:rgba(255,255,255,.55);transition:border-color .15s,background .15s}
+#rgCard .rg-chip:has(input:checked){border-color:#2f7a4a;background:rgba(47,122,74,.09)}
+#rgCard .rg-chip input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#2f7a4a}
+#rgCard .rg-chip b{display:block;font-weight:700}
+#rgCard .rg-chip small{display:block;color:var(--muted);font-weight:400;font-size:.8rem;margin-top:2px}
+#rgCard .rg-go{width:100%;margin-top:14px;padding:14px;border-radius:14px;font-size:1.05rem;font-weight:700;background:linear-gradient(135deg,#2f7a4a,#1f6f8b);box-shadow:0 8px 18px rgba(31,95,139,.25)}
+#rgCard .rg-go:disabled{opacity:.45;box-shadow:none}
+#rgCard .rg-msg{margin-top:8px;font-size:.85rem;color:var(--muted);min-height:1em}
+#rgCard .rg-bar{display:flex;gap:8px;flex-wrap:wrap}
+#rgCard .rg-box{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:rgba(255,255,255,.5)}
+#rgCard .rg-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
+#rgCard .rg-g{border:1.5px solid var(--line);border-left:6px solid var(--gc,#2f7a4a);border-radius:12px;padding:10px;background:#fff}
+#rgCard .rg-g.fz{background:rgba(47,122,74,.08);border-color:#2f7a4a}
+#rgCard .rg-sum{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--accent)}
+</style>
 </head>
 <body>
 
@@ -820,21 +845,29 @@
     </div>
 
     <div class="card" id="rgCard">
-      <label>Random Groups</label>
-      <div class="hint">Pick a class, choose how many students go in each group, and the portal mixes them randomly. Then download the groups as Excel or Word.</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+      <div class="rg-hero"><div class="rg-hero-t">Random Groups</div><div class="rg-hero-s">Pick a class, set the rules, shuffle, then send each student their group.</div></div>
+      <div class="rg-step"><span class="rg-n">1</span><b>Who is in the groups?</b></div>
+      <div class="rg-grid">
         <select id="rgLevel"><option value="100">Level 100</option><option value="200">Level 200</option><option value="300">Level 300</option><option value="400">Level 400</option></select>
         <select id="rgGroup"><option value="">Whole level</option><option value="A">Class A</option><option value="B">Class B</option><option value="C">Class C</option><option value="D">Class D</option></select>
         <select id="rgDept" style="grid-column:1/-1"><option value="">All programmes</option><option value="Civil Engineering">Civil Engineering</option><option value="Environmental Engineering">Environmental Engineering</option></select>
-        <div style="grid-column:1/-1;display:flex;align-items:center;gap:10px"><span class="hint" style="margin:0">Students per group</span><input type="number" id="rgSize" value="5" min="2" max="50" style="width:90px;margin:0"></div>
-        <label style="grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer"><input type="checkbox" id="rgMix" style="width:auto;margin:0"> Mix the classes: each group gets students from different classes, e.g. one from A and one from B (choose "Whole level")</label>
-        <label style="grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer"><input type="checkbox" id="rgSpread" checked style="width:auto;margin:0"> Spread the women evenly across the groups</label>
       </div>
-      <button type="button" id="rgBtn" onclick="rgMake()" style="margin-top:10px;width:100%">Make groups</button>
-      <div id="rgMsg" class="hint" style="margin-top:6px"></div>
-      <div id="rgOut" class="hidden" style="margin-top:8px">
-        <div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px">
-          <b style="font-size:.9rem">Make my own group</b>
+      <div class="rg-step"><span class="rg-n">2</span><b>How should they be mixed?</b></div>
+      <div class="rg-size"><span>Students per group</span><input type="number" id="rgSize" value="5" min="2" max="50"></div>
+      <div class="rg-chips">
+        <label class="rg-chip"><input type="checkbox" id="rgSpread" checked><span><b>Spread the women evenly</b><small>Same number of women in each group, as far as possible</small></span></label>
+        <label class="rg-chip"><input type="checkbox" id="rgMix"><span><b>Mix the classes</b><small>One from A, one from B in each group. Choose "Whole level"</small></span></label>
+      </div>
+      <button type="button" id="rgBtn" class="rg-go" onclick="rgMake()">Make groups</button>
+      <div id="rgMsg" class="rg-msg"></div>
+      <div id="rgOut" class="hidden" style="margin-top:12px">
+        <div class="rg-bar">
+          <button type="button" class="secondary" onclick="rgMake(true)">Shuffle again</button>
+          <button type="button" onclick="rgXlsx()">Download Excel</button>
+          <button type="button" onclick="rgDoc()">Download Word</button>
+        </div>
+        <div class="rg-box">
+          <b>Make my own group</b>
           <div class="hint">Search a student and tap to add, or type index numbers or names (one per line or separated by commas). They become a frozen group and everyone else is reshuffled.</div>
           <input type="text" id="rgFind" oninput="rgFind()" placeholder="Search by name or index number" style="margin-top:6px;width:100%">
           <div id="rgFindList" style="margin-top:4px"></div>
@@ -842,23 +875,18 @@
           <button type="button" class="secondary" onclick="rgAddFixed()" style="margin-top:6px">Freeze these as a group and reshuffle the rest</button>
           <div id="rgFixedMsg" class="hint" style="margin-top:4px"></div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="secondary" onclick="rgMake(true)">Shuffle again</button>
-          <button type="button" onclick="rgXlsx()">Download Excel</button>
-          <button type="button" onclick="rgDoc()">Download Word</button>
-        </div>
-        <div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px">
-          <b style="font-size:.9rem">Send to students</b>
-          <div class="hint" id="rgSendHint">Download first, then send. Each student sees their own group and their group-mates' names on their dashboard.</div>
+        <div id="rgList" class="rg-cards"></div>
+        <div class="rg-step" style="margin-top:16px"><span class="rg-n">3</span><b>Send to students</b></div>
+        <div class="rg-box">
+          <div class="hint" id="rgSendHint">Type the course name, then press the button below. Each student sees their own group, their group-mates and who the leader is.</div>
           <input type="text" id="rgCourse" placeholder="Course name, e.g. CIVE 201" maxlength="60" style="margin-top:6px">
           <input type="text" id="rgTitle" placeholder="What for? e.g. Group project (optional)" maxlength="80" style="margin-top:6px">
-          <label style="display:flex;align-items:center;gap:8px;font-size:.85rem;margin-top:8px;cursor:pointer"><input type="checkbox" id="rgContacts" checked style="width:auto;margin:0"> Share phone numbers and emails with group-mates (only members of the same group see them)</label>
-          <button type="button" id="rgSendBtn" onclick="rgSend()" style="margin-top:8px;width:100%" disabled>Send to students</button>
-          <div id="rgSendMsg" class="hint" style="margin-top:6px"></div>
+          <label class="rg-chip" style="margin-top:8px"><input type="checkbox" id="rgContacts" checked><span><b>Share phone numbers and emails</b><small>Only members of the same group see them</small></span></label>
+          <button type="button" id="rgSendBtn" class="rg-go" onclick="rgSend()" style="margin-top:10px" disabled>Send to students</button>
+          <div id="rgSendMsg" class="rg-msg"></div>
         </div>
-        <div id="rgList" style="margin-top:10px"></div>
       </div>
-      <details style="margin-top:12px" ontoggle="if(this.open) rgSent()"><summary class="hint" style="cursor:pointer">Lists already sent to students</summary><div id="rgSent" style="margin-top:6px"></div></details>
+      <details style="margin-top:14px" ontoggle="if(this.open) rgSent()"><summary class="rg-sum">Lists already sent to students</summary><div id="rgSent" style="margin-top:6px"></div></details>
     </div>
 
     <div class="card hidden" id="reportsCard">
@@ -2981,7 +3009,7 @@ var _rg={groups:[],title:''};
 function rgRand(n){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
 function rgShow(){
   var sb=document.getElementById('rgSendBtn'); if(sb) sb.disabled=!_rg.groups.length; var sh=document.getElementById('rgSendHint'); if(sh) sh.textContent='Type the course name, then press the button below. Each student sees their own group, their group-mates and who the leader is.';
-  document.getElementById('rgList').innerHTML=_rg.groups.map(function(g,gi){ var f=(_rg.fz||{})[gi]; return '<div style="border:1px solid '+(f?'#2e7d32':'#ddd')+';border-radius:8px;padding:8px;margin-top:8px'+(f?';background:rgba(46,125,50,.08)':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>Group '+(gi+1)+'</b> <span class="hint">('+g.length+')</span></span><button type="button" class="secondary" onclick="rgFz('+gi+')" style="padding:4px 10px;font-size:.8rem">'+(f?'Frozen - tap to unfreeze':'Freeze this group')+'</button></div>'+g.map(function(s,si){ return '<div class="hint" style="margin:2px 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><span'+(s.l?' style="font-weight:700;color:var(--text)"':'')+'>'+escapeHtml(s.i)+' &nbsp; '+escapeHtml(s.n)+(s.l?' &nbsp;(Leader)':'')+'</span><button type="button" class="secondary" onclick="rgLead('+gi+','+si+')" style="padding:2px 8px;font-size:.75rem">'+(s.l?'Remove leader':'Make leader')+'</button></div>'; }).join('')+'</div>'; }).join('');
+  document.getElementById('rgList').innerHTML=_rg.groups.map(function(g,gi){ var f=(_rg.fz||{})[gi]; return '<div class="rg-g'+(f?' fz':'')+'" style="--gc:hsl('+((gi*47)%360)+',55%,45%)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>Group '+(gi+1)+'</b> <span class="hint">('+g.length+')</span></span><button type="button" class="secondary" onclick="rgFz('+gi+')" style="padding:4px 10px;font-size:.8rem">'+(f?'Frozen - tap to unfreeze':'Freeze this group')+'</button></div>'+g.map(function(s,si){ return '<div class="hint" style="margin:2px 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><span'+(s.l?' style="font-weight:700;color:var(--text)"':'')+'>'+escapeHtml(s.i)+' &nbsp; '+escapeHtml(s.n)+(s.l?' &nbsp;(Leader)':'')+'</span><button type="button" class="secondary" onclick="rgLead('+gi+','+si+')" style="padding:2px 8px;font-size:.75rem">'+(s.l?'Remove leader':'Make leader')+'</button></div>'; }).join('')+'</div>'; }).join('');
 }
 function rgLead(gi,si){ var g=_rg.groups[gi], was=g[si].l; g.forEach(function(s){ delete s.l; }); if(!was) g[si].l=1; rgShow(); }
 function rgFind(){

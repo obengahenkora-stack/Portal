@@ -832,6 +832,13 @@
       <button type="button" id="rgBtn" onclick="rgMake()" style="margin-top:10px;width:100%">Make groups</button>
       <div id="rgMsg" class="hint" style="margin-top:6px"></div>
       <div id="rgOut" class="hidden" style="margin-top:8px">
+        <div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px">
+          <b style="font-size:.9rem">Make my own group</b>
+          <div class="hint">Type the index numbers (one per line or separated by commas). They become a frozen group and everyone else is reshuffled.</div>
+          <textarea id="rgFixed" rows="3" placeholder="e.g. UEN1234567, UEN2345678" style="margin-top:6px;width:100%"></textarea>
+          <button type="button" class="secondary" onclick="rgAddFixed()" style="margin-top:6px">Freeze these as a group and reshuffle the rest</button>
+          <div id="rgFixedMsg" class="hint" style="margin-top:4px"></div>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="secondary" onclick="rgMake(true)">Shuffle again</button>
           <button type="button" onclick="rgXlsx()">Download Excel</button>
@@ -2971,6 +2978,18 @@ var _rg={groups:[],title:''};
 function rgRand(n){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
 function rgShow(){
   document.getElementById('rgList').innerHTML=_rg.groups.map(function(g,gi){ var f=(_rg.fz||{})[gi]; return '<div style="border:1px solid '+(f?'#2e7d32':'#ddd')+';border-radius:8px;padding:8px;margin-top:8px'+(f?';background:rgba(46,125,50,.08)':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>Group '+(gi+1)+'</b> <span class="hint">('+g.length+')</span></span><button type="button" class="secondary" onclick="rgFz('+gi+')" style="padding:4px 10px;font-size:.8rem">'+(f?'Frozen - tap to unfreeze':'Freeze this group')+'</button></div>'+g.map(function(s){ return '<div class="hint" style="margin:2px 0">'+escapeHtml(s.i)+' &nbsp; '+escapeHtml(s.n)+'</div>'; }).join('')+'</div>'; }).join('');
+}
+function rgAddFixed(){
+  var m=document.getElementById('rgFixedMsg'), t=document.getElementById('rgFixed');
+  var ids=(t.value.toUpperCase().match(/[A-Z]{3}\d{7}/g)||[]).filter(function(x,k,a){return a.indexOf(x)===k;});
+  if(!ids.length){ m.textContent='Type at least one index number.'; return; }
+  var by={}; (_rg.pool||[]).forEach(function(s){ by[s.i]=s; });
+  var bad=ids.filter(function(i){return !by[i];}); if(bad.length){ m.textContent='Not in this class: '+bad.join(', '); return; }
+  var fz=_rg.fz||{}, locked={}; _rg.groups.forEach(function(g,gi){ if(fz[gi]) g.forEach(function(s){ locked[s.i]=1; }); });
+  var dup=ids.filter(function(i){return locked[i];}); if(dup.length){ m.textContent='Already in a frozen group: '+dup.join(', ')+'. Unfreeze that group first.'; return; }
+  var keep=[]; _rg.groups.forEach(function(g,gi){ if(fz[gi]) keep.push(g); });
+  keep.push(ids.map(function(i){return by[i];})); _rg.groups=keep; _rg.fz={}; keep.forEach(function(g,k){ _rg.fz[k]=1; });
+  t.value=''; m.textContent='Group of '+ids.length+' frozen.'; rgMake(true);
 }
 function rgFz(gi){ _rg.fz=_rg.fz||{}; if(_rg.fz[gi]) delete _rg.fz[gi]; else _rg.fz[gi]=1; rgShow(); }
 async function rgMake(again){

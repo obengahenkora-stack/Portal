@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script src="errlog.js"></script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.puter.com https://*.facebook.net https://*.facebook.com https://*.fbcdn.net https://*.twitter.com https://*.twimg.com https://*.x.com">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0d0b">
@@ -904,6 +904,13 @@
       </div>
     </div>
 
+    <div class="card hidden" id="errCard">
+      <label>Error Reports (owner)</label>
+      <div class="hint">Pages quietly report when something breaks for a student or lecturer. No names, index numbers or emails are kept. Reports older than 30 days are removed automatically.</div>
+      <button type="button" onclick="erLoad()" id="erBtn" style="margin-top:8px">Show reports</button>
+      <button type="button" onclick="erClear()" style="margin-top:8px;margin-left:6px;background:#fff;color:#b00020;border:1px solid #b00020">Clear all</button>
+      <div id="erOut" style="margin-top:12px"></div>
+    </div>
     <div class="card hidden" id="healthCard">
       <label>Data Health Check (owner)</label>
       <div class="hint">Looks for mistyped index numbers (O instead of 0, wrong letters, a name stuck on the number) and students with two accounts. Nothing changes until you press Fix.</div>
@@ -2070,6 +2077,7 @@ var _ATT_TILES=[
  {g:'Owner tools',id:'rosterEditCard',t:'Edit Class List',d:'Add, rename or remove students. Download lists.',i:'users'},
  {g:'Owner tools',id:'allSessionsCard',t:'All Saved Sessions',d:'See every session and who took it.',i:'list'},
  {g:'Owner tools',id:'practiceCard',t:'Practice Lab',d:'A safe test course to try everything.',i:'flask',c:'t-lab'},
+ {g:'Owner tools',id:'errCard',t:'Error Reports',d:'See what is breaking for students and staff.',i:'db'},
  {g:'Owner tools',id:'healthCard',t:'Data Health Check',d:'Find mistyped index numbers and double accounts.',i:'db'},
  {g:'Owner tools',id:'dbMigrateCard',t:'Database Upgrade',d:'Check, back up and migrate storage.',i:'db'},
  {g:'Owner tools',id:'attendanceCleanupCard',t:'End of Semester',d:'Clear records before a new semester.',i:'reset',c:'t-danger'}
@@ -2232,7 +2240,7 @@ async function onAuthReady(showToast){
   var _at=document.getElementById('atRiskCard'); if(_at){ _at.classList.remove('hidden'); try{ atrInit(); }catch(e){} }
   var _ex=document.getElementById('examCard'); if(_ex){ _ex.classList.remove('hidden'); try{ examInit(); }catch(e){} }
   var _sc=document.getElementById('selfieCard'); if(_sc){ _sc.classList.remove('hidden'); try{ sfInit(); }catch(e){} }
-  if(canManageRosters()){ document.getElementById('attendanceDeleteCard').classList.remove('hidden'); document.getElementById('attPdfCard').classList.remove('hidden'); if(isOwner()){ document.getElementById('healthCard').classList.remove('hidden'); document.getElementById('dbMigrateCard').classList.remove('hidden'); try{dbmStatus();}catch(e){} document.getElementById('allSessionsCard').classList.remove('hidden'); try{asLoad();}catch(e){} } document.getElementById('attendanceEditCard').classList.remove('hidden'); try{aeInit();}catch(e){} if(isOwner()){ document.getElementById('rosterEditCard').classList.remove('hidden'); try{reInit();}catch(e){} } } try{delAttInit();}catch(e){}
+  if(canManageRosters()){ document.getElementById('attendanceDeleteCard').classList.remove('hidden'); document.getElementById('attPdfCard').classList.remove('hidden'); if(isOwner()){ document.getElementById('healthCard').classList.remove('hidden'); document.getElementById('errCard').classList.remove('hidden'); document.getElementById('dbMigrateCard').classList.remove('hidden'); try{dbmStatus();}catch(e){} document.getElementById('allSessionsCard').classList.remove('hidden'); try{asLoad();}catch(e){} } document.getElementById('attendanceEditCard').classList.remove('hidden'); try{aeInit();}catch(e){} if(isOwner()){ document.getElementById('rosterEditCard').classList.remove('hidden'); try{reInit();}catch(e){} } } try{delAttInit();}catch(e){}
   lmInit();
   loadAttendanceCourseOptions();
   const dateInput = document.getElementById('attendanceDateInput');
@@ -2790,6 +2798,25 @@ var _hc=null;
 function hcDiff(a,b,cls){ var o='',n=Math.max(a.length,b.length); for(var k=0;k<a.length;k++){ var ch=escapeHtml(a[k]===' '?'␣':a[k]); o+=(b[k]!==a[k])?'<mark class="'+cls+'">'+ch+'</mark>':ch; } return o; }
 function hcSafe(t){ var n=String(t.from).toUpperCase().replace(/\s+/g,''); n=n.slice(0,3)+n.slice(3).replace(/O/g,'0'); return n===t.to; }
 function hcBadMail(e){ return !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(String(e||'')) || /@(email|gail|gmai)\./i.test(e||''); }
+
+function erEsc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+async function erLoad(){
+  var out=document.getElementById('erOut'); out.textContent='Loading…';
+  var r=await window._bkErrs({action:'list',days:7});
+  if(!r.ok){ out.textContent=r.error||'Could not load.'; return; }
+  var j=r.json, h='<div class="hint"><b>'+j.last24h+'</b> in the last 24 hours, <b>'+j.total+'</b> in 7 days.</div>';
+  if(!j.groups.length) h+='<div class="hint" style="margin-top:8px">No errors reported. All quiet.</div>';
+  j.groups.forEach(function(g){
+    var who=Object.keys(g.roles).map(function(k){return g.roles[k]+' '+k;}).join(', ');
+    h+='<div style="border:1px solid #ddd;border-radius:8px;padding:8px;margin-top:8px"><b>'+erEsc(g.msg)+'</b><div class="hint">'+erEsc(g.page)+' · '+g.count+' time'+(g.count>1?'s':'')+' · '+erEsc(who)+' · last '+erEsc(new Date(g.last).toLocaleString())+'</div><details><summary class="hint">Details</summary><pre style="white-space:pre-wrap;font-size:11px">'+erEsc(g.src+'\n'+g.stack+'\n'+g.ua)+'</pre></details></div>';
+  });
+  out.innerHTML=h;
+}
+async function erClear(){
+  if(!confirm('Delete all error reports?')) return;
+  var r=await window._bkErrs({action:'clear'});
+  document.getElementById('erOut').textContent=r.ok?('Cleared '+r.json.removed+' reports.'):(r.error||'Could not clear.');
+}
 async function hcScan(){
   var out=document.getElementById('hcOut'), b=document.getElementById('hcBtn'); out.innerHTML='<div class="empty">Scanning every record...</div>'; b.disabled=true;
   try{ var r=await window._bkHealth({action:'scan'}); if(!r.ok) throw new Error(r.error||'Could not scan'); _hc=r.json; _hc.tab=_hc.tab||'typos'; hcRender(); }

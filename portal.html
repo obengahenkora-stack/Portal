@@ -3016,24 +3016,27 @@ async function hcDrop(btn){
 /* Attendance home: download the class list (index number and name) by level, group and programme */
 
 var _rg={groups:[],title:''};
-function rgFillSrc(){
-  var sel=document.getElementById('rgSrc'); if(!sel||typeof data==='undefined'||!data.rosters) return;
-  var keys=Object.keys(data.rosters).filter(function(k){ return (data.rosters[k]||[]).length; }).sort(), cur=sel.value, bases={};
+var _rgRos={};
+async function rgLoadRos(){ try{ var d=await fetchSupabaseData(); if(d&&d.rosters) _rgRos=d.rosters; }catch(e){} return _rgRos; }
+async function rgFillSrc(){
+  var sel=document.getElementById('rgSrc'); if(!sel) return; await rgLoadRos(); if(!Object.keys(_rgRos).length) return;
+  var keys=Object.keys(_rgRos).filter(function(k){ return (_rgRos[k]||[]).length; }).sort(), cur=sel.value, bases={};
   keys.forEach(function(k){ var b=lmBase(k); (bases[b.toLowerCase()]=bases[b.toLowerCase()]||{label:b,n:0}).n++; });
   var h='<option value="">Choose a course class list...</option>';
   Object.keys(bases).sort().forEach(function(bk){ var b=bases[bk]; if(b.n>1) h+='<option value="b:'+escapeHtml(bk)+'">'+escapeHtml(b.label)+' (all classes)</option>'; });
-  keys.forEach(function(k){ h+='<option value="c:'+escapeHtml(k)+'">'+escapeHtml(k)+' ('+data.rosters[k].length+')</option>'; });
+  keys.forEach(function(k){ h+='<option value="c:'+escapeHtml(k)+'">'+escapeHtml(k)+' ('+_rgRos[k].length+')</option>'; });
   if(sel.getAttribute('data-n')!==String(keys.length)){ sel.innerHTML=h; sel.value=cur; sel.setAttribute('data-n',keys.length); }
 }
 async function rgAddMissing(){
+  await rgLoadRos();
   var m=document.getElementById('rgMissMsg'), src=(document.getElementById('rgSrc')||{}).value||'';
   if(!_rg.groups.length){ m.textContent='Open a sent list first (Lists already sent, then Open and change).'; return; }
   if(!src){ m.textContent='Choose the course class list at the top first.'; return; }
   try{
     var j=await teamApi({action:'stu_list'}); var gmap={}; ((j&&j.rows)||[]).forEach(function(r){ if(r.index_number) gmap[String(r.index_number).trim().toUpperCase()]=String(r.gender||'')==='Female'; });
-    var ks=Object.keys(data.rosters||{}).filter(function(k){ return src.indexOf('b:')===0?lmBase(k).toLowerCase()===src.slice(2):('c:'+k)===src; }), have={}, add=[], seen={};
+    var ks=Object.keys(_rgRos||{}).filter(function(k){ return src.indexOf('b:')===0?lmBase(k).toLowerCase()===src.slice(2):('c:'+k)===src; }), have={}, add=[], seen={};
     _rg.groups.forEach(function(g){ g.forEach(function(s){ have[s.i]=1; }); });
-    ks.forEach(function(k){ var cm=k.trim().match(/(?:^|[\s\-_(])([A-Za-z])\)?$/), cl=cm?cm[1].toUpperCase():''; (data.rosters[k]||[]).forEach(function(s){ var ix=String(s.indexNumber||'').trim().toUpperCase(); if(!ix||have[ix]||seen[ix]) return; seen[ix]=1; add.push({i:ix,n:String(s.name||'').trim(),f:!!gmap[ix],c:cl}); }); });
+    ks.forEach(function(k){ var cm=k.trim().match(/(?:^|[\s\-_(])([A-Za-z])\)?$/), cl=cm?cm[1].toUpperCase():''; (_rgRos[k]||[]).forEach(function(s){ var ix=String(s.indexNumber||'').trim().toUpperCase(); if(!ix||have[ix]||seen[ix]) return; seen[ix]=1; add.push({i:ix,n:String(s.name||'').trim(),f:!!gmap[ix],c:cl}); }); });
     if(!add.length){ m.textContent='Nobody is missing. Everyone on that class list is already in a group.'; return; }
     var open=[]; _rg.groups.forEach(function(g,gi){ if(!(_rg.fz||{})[gi]) open.push(gi); });
     if(!open.length){ m.textContent='Every group is frozen, so there is nowhere to add them. Unfreeze at least one group.'; return; }
@@ -3041,11 +3044,12 @@ async function rgAddMissing(){
     rgShow(); m.textContent='Added '+add.length+': '+add.map(function(s){return s.n||s.i;}).join(', ')+'. Now press the Update button to send the change.';
   }catch(e){ m.textContent=String(e.message||e); }
 }
-function rgRemoveExtra(){
+async function rgRemoveExtra(){
+  await rgLoadRos();
   var m=document.getElementById('rgMissMsg'), src=(document.getElementById('rgSrc')||{}).value||'';
   if(!_rg.groups.length){ m.textContent='Open a sent list first (Lists already sent, then Open and change).'; return; }
   if(!src){ m.textContent='Choose the course class list at the top first.'; return; }
-  var ok={}; Object.keys(data.rosters||{}).filter(function(k){ return src.indexOf('b:')===0?lmBase(k).toLowerCase()===src.slice(2):('c:'+k)===src; }).forEach(function(k){ (data.rosters[k]||[]).forEach(function(s){ var ix=String(s.indexNumber||'').trim().toUpperCase(); if(ix) ok[ix]=1; }); });
+  var ok={}; Object.keys(_rgRos||{}).filter(function(k){ return src.indexOf('b:')===0?lmBase(k).toLowerCase()===src.slice(2):('c:'+k)===src; }).forEach(function(k){ (_rgRos[k]||[]).forEach(function(s){ var ix=String(s.indexNumber||'').trim().toUpperCase(); if(ix) ok[ix]=1; }); });
   if(!Object.keys(ok).length){ m.textContent='That class list is empty.'; return; }
   var bad=[]; _rg.groups.forEach(function(g,gi){ g.forEach(function(s){ if(!ok[s.i]) bad.push({gi:gi,s:s}); }); });
   if(!bad.length){ m.textContent='Nobody extra. Everyone in the groups is on that class list.'; return; }
@@ -3094,10 +3098,10 @@ async function rgMake(again){
     if(!again||!_rg.pool){
       var j=await teamApi({action:'stu_list'}); if(!j||!j.ok) throw new Error((j&&j.error)||'Could not get the student list. Sign in from the Faculty Console first.');
       var src=(document.getElementById('rgSrc')||{}).value||'';
-      if(src){
+      if(src){ await rgLoadRos();
         var gmap={}; (j.rows||[]).forEach(function(r){ if(r.index_number) gmap[String(r.index_number).trim().toUpperCase()]=String(r.gender||'')==='Female'; });
-        var ks=Object.keys(data.rosters||{}).filter(function(k){ return src.indexOf('b:')===0?lmBase(k).toLowerCase()===src.slice(2):('c:'+k)===src; }), rows=[];
-        ks.forEach(function(k){ var cm=k.trim().match(/(?:^|[\s\-_(])([A-Za-z])\)?$/), cl=cm?cm[1].toUpperCase():''; (data.rosters[k]||[]).forEach(function(s){ var ix=String(s.indexNumber||'').trim().toUpperCase(); if(ix) rows.push({i:ix,n:String(s.name||'').trim(),f:!!gmap[ix],c:cl}); }); });
+        var ks=Object.keys(_rgRos||{}).filter(function(k){ return src.indexOf('b:')===0?lmBase(k).toLowerCase()===src.slice(2):('c:'+k)===src; }), rows=[];
+        ks.forEach(function(k){ var cm=k.trim().match(/(?:^|[\s\-_(])([A-Za-z])\)?$/), cl=cm?cm[1].toUpperCase():''; (_rgRos[k]||[]).forEach(function(s){ var ix=String(s.indexNumber||'').trim().toUpperCase(); if(ix) rows.push({i:ix,n:String(s.name||'').trim(),f:!!gmap[ix],c:cl}); }); });
         _rg.pool=rows; var seen0={}; _rg.pool=_rg.pool.filter(function(s){ if(seen0[s.i]) return false; seen0[s.i]=1; return true; });
         _rg.title=src.indexOf('b:')===0?(ks.length?lmBase(ks[0]):'Class')+' (all classes)':src.slice(2);
         var cc=document.getElementById('rgCourse'); if(cc&&!cc.value) cc.value=src.indexOf('b:')===0?(ks.length?lmBase(ks[0]):''):src.slice(2);

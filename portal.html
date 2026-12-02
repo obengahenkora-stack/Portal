@@ -870,6 +870,12 @@
           <button type="button" onclick="rgDoc()">Download Word</button>
         </div>
         <div class="rg-box">
+          <b>Someone missing from the groups?</b>
+          <div class="hint">Choose the course class list at the top, then press this. Everyone on the list who is not in a group is added to the smallest groups. Nobody already in a group is moved. Then press the Update button below.</div>
+          <button type="button" class="secondary" onclick="rgAddMissing()" style="margin-top:6px">Add the missing students</button>
+          <div id="rgMissMsg" class="hint" style="margin-top:4px"></div>
+        </div>
+        <div class="rg-box">
           <b>Make my own group</b>
           <div class="hint">Search a student and tap to add, or type index numbers or names (one per line or separated by commas). They become a frozen group and everyone else is reshuffled.</div>
           <input type="text" id="rgFind" oninput="rgFind()" placeholder="Search by name or index number" style="margin-top:6px;width:100%">
@@ -3017,6 +3023,20 @@ function rgFillSrc(){
   Object.keys(bases).sort().forEach(function(bk){ var b=bases[bk]; if(b.n>1) h+='<option value="b:'+escapeHtml(bk)+'">'+escapeHtml(b.label)+' (all classes)</option>'; });
   keys.forEach(function(k){ h+='<option value="c:'+escapeHtml(k)+'">'+escapeHtml(k)+' ('+data.rosters[k].length+')</option>'; });
   if(sel.getAttribute('data-n')!==String(keys.length)){ sel.innerHTML=h; sel.value=cur; sel.setAttribute('data-n',keys.length); }
+}
+async function rgAddMissing(){
+  var m=document.getElementById('rgMissMsg'), src=(document.getElementById('rgSrc')||{}).value||'';
+  if(!_rg.groups.length){ m.textContent='Open a sent list first (Lists already sent, then Open and change).'; return; }
+  if(!src){ m.textContent='Choose the course class list at the top first.'; return; }
+  try{
+    var j=await teamApi({action:'stu_list'}); var gmap={}; ((j&&j.rows)||[]).forEach(function(r){ if(r.index_number) gmap[String(r.index_number).trim().toUpperCase()]=String(r.gender||'')==='Female'; });
+    var ks=Object.keys(data.rosters||{}).filter(function(k){ return src.indexOf('b:')===0?lmBase(k).toLowerCase()===src.slice(2):('c:'+k)===src; }), have={}, add=[], seen={};
+    _rg.groups.forEach(function(g){ g.forEach(function(s){ have[s.i]=1; }); });
+    ks.forEach(function(k){ var cm=k.trim().match(/(?:^|[\s\-_(])([A-Za-z])\)?$/), cl=cm?cm[1].toUpperCase():''; (data.rosters[k]||[]).forEach(function(s){ var ix=String(s.indexNumber||'').trim().toUpperCase(); if(!ix||have[ix]||seen[ix]) return; seen[ix]=1; add.push({i:ix,n:String(s.name||'').trim(),f:!!gmap[ix],c:cl}); }); });
+    if(!add.length){ m.textContent='Nobody is missing. Everyone on that class list is already in a group.'; return; }
+    add.forEach(function(s){ var best=0,bs=null; _rg.groups.forEach(function(g,gi){ var sc=[g.length, s.f?g.filter(function(x){return x.f;}).length:0]; if(!bs||sc[0]<bs[0]||(sc[0]===bs[0]&&sc[1]<bs[1])){ bs=sc; best=gi; } }); _rg.groups[best].push(s); _rg.pool=(_rg.pool||[]); _rg.pool.push(s); });
+    rgShow(); m.textContent='Added '+add.length+': '+add.map(function(s){return s.n||s.i;}).join(', ')+'. Now press the Update button to send the change.';
+  }catch(e){ m.textContent=String(e.message||e); }
 }
 function rgSrcChg(){ _rg.pool=null; }
 (function(){ var n=0, t=setInterval(function(){ n++; try{ rgFillSrc(); }catch(e){} if(n>30) clearInterval(t); },2000); })();

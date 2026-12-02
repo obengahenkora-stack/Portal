@@ -78,6 +78,8 @@ button{font-family:inherit;cursor:pointer}
 </style>
 <script>try{if(localStorage.getItem("siteTheme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
 <script src="vendor/supabase-2.119.0.js"></script>
+<script>if(!window.supabase){document.write('<script src="vendor/supabase-2.119.0.js?r='+Date.now()+'"><\/script>');}</script>
+<script>if(!window.supabase){try{if(!sessionStorage.getItem("ceSbRetry")){sessionStorage.setItem("ceSbRetry","1");location.reload();}}catch(e){}}else{try{sessionStorage.removeItem("ceSbRetry");}catch(e){}}</script>
 </head>
 <body>
 

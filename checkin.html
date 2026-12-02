@@ -107,6 +107,8 @@
 </div>
 
 <script src="vendor/supabase-2.119.0.js"></script>
+<script>if(!window.supabase){document.write('<script src="vendor/supabase-2.119.0.js?r='+Date.now()+'"><\/script>');}</script>
+<script>if(!window.supabase){try{if(!sessionStorage.getItem("ceSbRetry")){sessionStorage.setItem("ceSbRetry","1");location.reload();}}catch(e){}}else{try{sessionStorage.removeItem("ceSbRetry");}catch(e){}}</script>
 <script>
 const SUPABASE_URL = "https://mdbhlndjuddymvderuun.supabase.co";
 const SUPABASE_KEY = "sb_publishable_K8BmlHVd_u4gIkx70yqxRw_PaZGnWnW";

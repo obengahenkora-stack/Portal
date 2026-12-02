@@ -3022,7 +3022,7 @@ async function rgMake(again){
     if(kept.some(function(g){return g;})){ var ng=_rg.groups.slice(), out=[], nf={}; kept.forEach(function(g,gi){ if(g){ nf[out.length]=1; out.push(g); } else if(ng.length) out.push(ng.shift()); }); while(ng.length) out.push(ng.shift()); _rg.groups=out; _rg.fz=nf; } else _rg.fz={};
     m.textContent=pool.length+' students in '+gc+' groups (sizes '+Math.min.apply(null,caps)+(Math.max.apply(null,caps)!==Math.min.apply(null,caps)?' to '+Math.max.apply(null,caps):'')+'). Nobody is left alone.'+note;
     rgShow();
-    _rg.dl=false; var sb=document.getElementById('rgSendBtn'); if(sb) sb.disabled=true; var sh=document.getElementById('rgSendHint'); if(sh) sh.textContent='Download first, then send. Each student sees their own group and their group-mates\' names on their dashboard.';
+    _rg.dl=false; var sb=document.getElementById('rgSendBtn'); if(sb) sb.disabled=false; var sh=document.getElementById('rgSendHint'); if(sh) sh.textContent='Type the course name, then press Send. Each student sees their own group and their group-mates\' names on their dashboard.';
     document.getElementById('rgOut').classList.remove('hidden');
   }catch(e){ m.textContent=String((e&&e.message)||e); }
   b.disabled=false;

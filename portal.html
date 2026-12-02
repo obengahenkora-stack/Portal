@@ -836,8 +836,17 @@
           <button type="button" onclick="rgXlsx()">Download Excel</button>
           <button type="button" onclick="rgDoc()">Download Word</button>
         </div>
+        <div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px">
+          <b style="font-size:.9rem">Send to students</b>
+          <div class="hint" id="rgSendHint">Download first, then send. Each student sees their own group and their group-mates' names on their dashboard.</div>
+          <input type="text" id="rgCourse" placeholder="Course name, e.g. CIVE 201" maxlength="60" style="margin-top:6px">
+          <input type="text" id="rgTitle" placeholder="What for? e.g. Group project (optional)" maxlength="80" style="margin-top:6px">
+          <button type="button" id="rgSendBtn" onclick="rgSend()" style="margin-top:8px;width:100%" disabled>Send to students</button>
+          <div id="rgSendMsg" class="hint" style="margin-top:6px"></div>
+        </div>
         <div id="rgList" style="margin-top:10px"></div>
       </div>
+      <details style="margin-top:12px" ontoggle="if(this.open) rgSent()"><summary class="hint" style="cursor:pointer">Lists already sent to students</summary><div id="rgSent" style="margin-top:6px"></div></details>
     </div>
 
     <div class="card hidden" id="reportsCard">
@@ -2966,24 +2975,46 @@ async function rgMake(again){
     for(var g=0;g<gc;g++){ var n=base+(g<extra?1:0); _rg.groups.push(pool.slice(at,at+n)); at+=n; }
     m.textContent=pool.length+' students in '+gc+' groups (sizes '+base+(extra?' to '+(base+1):'')+'). Each group is as even as possible, so nobody is left alone.';
     document.getElementById('rgList').innerHTML=_rg.groups.map(function(g,gi){ return '<div style="border:1px solid #ddd;border-radius:8px;padding:8px;margin-top:8px"><b>Group '+(gi+1)+'</b> <span class="hint">('+g.length+')</span>'+g.map(function(s){ return '<div class="hint" style="margin:2px 0">'+escapeHtml(s.i)+' &nbsp; '+escapeHtml(s.n)+'</div>'; }).join('')+'</div>'; }).join('');
+    _rg.dl=false; var sb=document.getElementById('rgSendBtn'); if(sb) sb.disabled=true; var sh=document.getElementById('rgSendHint'); if(sh) sh.textContent='Download first, then send. Each student sees their own group and their group-mates\' names on their dashboard.';
     document.getElementById('rgOut').classList.remove('hidden');
   }catch(e){ m.textContent=String((e&&e.message)||e); }
   b.disabled=false;
 }
+function rgMark(){ _rg.dl=true; var b=document.getElementById('rgSendBtn'); if(b) b.disabled=false; var h=document.getElementById('rgSendHint'); if(h) h.textContent='Downloaded. Now type the course name and press Send. Students will see their group on their dashboard.'; }
+async function rgCall(payload){
+  var s=(await supabaseClient.auth.getSession()).data.session; if(!s) throw new Error('Sign in first.');
+  var r=await fetch(SUPABASE_URL+'/functions/v1/exams',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':s.access_token},body:JSON.stringify(payload)});
+  var j=await r.json(); if(!j||!j.ok) throw new Error((j&&j.error)||'Could not reach the server.'); return j;
+}
+async function rgSend(){
+  var m=document.getElementById('rgSendMsg'), b=document.getElementById('rgSendBtn'), course=document.getElementById('rgCourse').value.trim(), title=document.getElementById('rgTitle').value.trim();
+  if(!_rg.groups.length) return; if(course.length<2){ m.textContent='Type the course name first.'; return; }
+  var n=_rg.groups.reduce(function(a,g){return a+g.length;},0);
+  if(!confirm('Send these '+_rg.groups.length+' groups to '+n+' students for '+course+(title?' ('+title+')':'')+'? Each student will see their group and the names of their group-mates.')) return;
+  b.disabled=true; m.textContent='Sending...';
+  try{ var j=await rgCall({action:'grp_publish',course:course,title:title,groups:_rg.groups.map(function(g){ return g.map(function(s){ return {i:s.i,n:s.n}; }); })}); m.textContent='Sent: '+j.groups+' groups, '+j.students+' students can now see their group.'; rgSent(); }
+  catch(e){ m.textContent=String(e.message||e); b.disabled=false; }
+}
+async function rgSent(){
+  var box=document.getElementById('rgSent'); if(!box) return; box.textContent='Loading...';
+  try{ var j=await rgCall({action:'grp_list'}); box.innerHTML=(j.sets||[]).length?j.sets.map(function(s){ return '<div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px"><b>'+escapeHtml(s.course)+'</b>'+(s.title?' &middot; '+escapeHtml(s.title):'')+'<div class="hint" style="margin:2px 0">'+s.groups+' groups, '+s.students+' students &middot; '+escapeHtml(new Date(s.at).toLocaleDateString())+'</div><button type="button" class="secondary" onclick="rgRemove(\''+s.id+'\')" style="padding:6px 12px">Remove from students</button></div>'; }).join(''):'<div class="hint">Nothing sent yet.</div>'; }
+  catch(e){ box.textContent=String(e.message||e); }
+}
+async function rgRemove(id){ if(!confirm('Remove this list? Students will no longer see it.')) return; try{ await rgCall({action:'grp_delete',id:id}); }catch(e){ alert(String(e.message||e)); } rgSent(); }
 function rgName(ext){ return 'Groups-'+_rg.title.replace(/\s+/g,'-')+'-'+new Date().toISOString().split('T')[0]+'.'+ext; }
 function rgXlsx(){
   if(!_rg.groups.length) return;
   var list=[['Group','No.','Index Number','Name']]; _rg.groups.forEach(function(g,gi){ g.forEach(function(s,si){ list.push(['Group '+(gi+1),si+1,s.i,s.n]); }); });
   var wide=[]; var mx=Math.max.apply(null,_rg.groups.map(function(g){return g.length;})); wide.push(_rg.groups.map(function(g,gi){return 'Group '+(gi+1);})); for(var r=0;r<mx;r++) wide.push(_rg.groups.map(function(g){ return g[r]?g[r].i+'  '+g[r].n:''; }));
   var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(list),'Groups list'); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(wide),'Side by side');
-  XLSX.writeFile(wb,rgName('xlsx'));
+  XLSX.writeFile(wb,rgName('xlsx')); rgMark();
 }
 function rgDoc(){
   if(!_rg.groups.length) return;
   var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Groups</title><style>body{font-family:Calibri,Arial,sans-serif}h1{font-size:18pt}h2{font-size:13pt;margin:14pt 0 4pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:4px 8px;font-size:11pt;text-align:left}</style></head><body><h1>Random groups: '+escapeHtml(_rg.title)+'</h1>';
   _rg.groups.forEach(function(g,gi){ h+='<h2>Group '+(gi+1)+'</h2><table><tr><th style="width:8%">No.</th><th style="width:27%">Index Number</th><th>Name</th></tr>'+g.map(function(s,si){ return '<tr><td>'+(si+1)+'</td><td>'+escapeHtml(s.i)+'</td><td>'+escapeHtml(s.n)+'</td></tr>'; }).join('')+'</table>'; });
   h+='</body></html>';
-  var u=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'})), a=document.createElement('a'); a.href=u; a.download=rgName('doc'); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },1500);
+  var u=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'})), a=document.createElement('a'); a.href=u; a.download=rgName('doc'); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },1500); rgMark();
 }
 async function clDownload(){
   var b=document.getElementById('clDlBtn'), m=document.getElementById('clDlMsg'); b.disabled=true; m.textContent='Getting the list...';

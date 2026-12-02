@@ -477,6 +477,11 @@ html.sh-pre #shLoad{display:block}
     <button class="secondary" onclick="studentSignOut()">Sign Out</button>
   </div>
 
+  <div class="card hidden" id="myGroupsCard">
+    <label>My groups</label>
+    <div id="myGroupsList"></div>
+  </div>
+
 <style id="adminDarkCss">
   /* Owner hub design: follows the dark / light switch. Off while viewing a student. */
   html[data-theme="dark"].ah-d:not(.ah-view){--bg:#0A1220;--page:#0A1220;--card:#111C31;--ink:#F2F5FA;--muted:#8C9AB5;--line:#1F2D49;--contrast:#16233C;--navy:#F2F5FA;--ahbar:#1B2943;--ahchip:#16233C;--ahline2:#2A3854;--ahdanger:#FF8A80;--ahdangerline:#7A2A2A}
@@ -1155,7 +1160,7 @@ async function _binCall(payload){
   }catch(e){}
   if(window._asTest) payload=Object.assign({},payload,{asTest:window._asTest});
   var body=JSON.stringify(payload), r=null, lastErr=null;
-  var act=String(payload&&payload.action||''), isOe=act.indexOf('stu_oe_')===0;
+  var act=String(payload&&payload.action||''), isOe=act.indexOf('stu_oe_')===0||act.indexOf('stu_grp_')===0;
   /* the assignment list and the student's own excuse list are answered by the lighter, cached service first (it remembers the shared files for a minute); if it fails for any reason the main service answers as before */
   if((act==='stu_as_list'||act==='stu_exc_mine') && h['x-student-token'] && !window._asTest && !window._lookIdx && !window._adminViaStaff){
     try{
@@ -2477,7 +2482,20 @@ var _AV_M='<svg viewBox="0 0 100 130" aria-hidden="true"><g class="dn">'
  +'<path d="M43 50 Q50 57 57 50" stroke="#1d1512" stroke-width="2.2" fill="none" stroke-linecap="round"/></g></g>'
  +'<g class="dn-sp" fill="#f4c542"><path d="M8 20 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>'
  +'<g class="dn-sp" fill="#f4c542" style="animation-delay:.5s"><path d="M92 40 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z"/></g></svg>';
+var _mgDone=false;
+async function loadMyGroups(){
+  if(_mgDone||window._asTest||window._lookIdx) return; _mgDone=true;
+  try{
+    var j=await _stu({action:'stu_grp_list'}); if(!j||!j.ok||!(j.groups||[]).length) return;
+    var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
+    document.getElementById('myGroupsList').innerHTML=j.groups.map(function(g){
+      return '<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px"><div style="font-weight:800">'+esc(g.course)+(g.title?' &middot; '+esc(g.title):'')+'</div><div style="font-size:1.05rem;margin:4px 0">You are in <b>Group '+g.group+'</b> <span style="color:var(--muted);font-size:.85rem">of '+g.total+'</span></div><div style="font-size:.88rem;color:var(--muted)">Members</div>'+g.members.map(function(m){ return '<div style="font-size:.92rem;padding:2px 0'+(m.me?';font-weight:700':'')+'">'+esc(m.n||'Student')+(m.me?' (you)':'')+'</div>'; }).join('')+'</div>';
+    }).join('');
+    document.getElementById('myGroupsCard').classList.remove('hidden');
+  }catch(e){}
+}
 function renderWelcome(){
+  setTimeout(loadMyGroups,600);
   var a=studentCurrentAccount, box=document.getElementById('welcomeAvatar'), line=document.getElementById('welcomeLine');
   if(!box||!line) return;
   var first=a&&a.name?String(a.name).trim().split(/\s+/)[0]:'';

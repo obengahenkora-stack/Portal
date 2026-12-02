@@ -847,16 +847,19 @@
     <div class="card" id="rgCard">
       <div class="rg-hero"><div class="rg-hero-t">Random Groups</div><div class="rg-hero-s">Pick a class, set the rules, shuffle, then send each student their group.</div></div>
       <div class="rg-step"><span class="rg-n">1</span><b>Who is in the groups?</b></div>
-      <div class="rg-grid">
+      <select id="rgSrc" onmousedown="rgFillSrc()" onfocus="rgFillSrc()" onchange="rgSrcChg()" style="width:100%;margin-bottom:8px"><option value="">Choose a course class list...</option></select>
+      <div class="hint" style="margin:-2px 0 8px">The class list is the official list you uploaded for that course. Choose "(all classes)" to put classes A, B and C together.</div>
+      <details id="rgOld"><summary class="rg-sum">Or pick from all registered students instead</summary>
+      <div class="rg-grid" style="margin-top:8px">
         <select id="rgLevel"><option value="100">Level 100</option><option value="200">Level 200</option><option value="300">Level 300</option><option value="400">Level 400</option></select>
         <select id="rgGroup"><option value="">Whole level</option><option value="A">Class A</option><option value="B">Class B</option><option value="C">Class C</option><option value="D">Class D</option></select>
         <select id="rgDept" style="grid-column:1/-1"><option value="">All programmes</option><option value="Civil Engineering">Civil Engineering</option><option value="Environmental Engineering">Environmental Engineering</option></select>
-      </div>
+      </div></details>
       <div class="rg-step"><span class="rg-n">2</span><b>How should they be mixed?</b></div>
       <div class="rg-size"><span>Students per group</span><input type="number" id="rgSize" value="5" min="2" max="50"></div>
       <div class="rg-chips">
         <label class="rg-chip"><input type="checkbox" id="rgSpread" checked><span><b>Spread the women evenly</b><small>Same number of women in each group, as far as possible</small></span></label>
-        <label class="rg-chip"><input type="checkbox" id="rgMix"><span><b>Mix the classes</b><small>One from A, one from B in each group. Choose "Whole level"</small></span></label>
+        <label class="rg-chip"><input type="checkbox" id="rgMix"><span><b>Mix the classes</b><small>One from A, one from B in each group. Choose a class list marked "(all classes)"</small></span></label>
       </div>
       <button type="button" id="rgBtn" class="rg-go" onclick="rgMake()">Make groups</button>
       <div id="rgMsg" class="rg-msg"></div>
@@ -3006,6 +3009,17 @@ async function hcDrop(btn){
 /* Attendance home: download the class list (index number and name) by level, group and programme */
 
 var _rg={groups:[],title:''};
+function rgFillSrc(){
+  var sel=document.getElementById('rgSrc'); if(!sel||typeof data==='undefined'||!data.rosters) return;
+  var keys=Object.keys(data.rosters).filter(function(k){ return (data.rosters[k]||[]).length; }).sort(), cur=sel.value, bases={};
+  keys.forEach(function(k){ var b=lmBase(k); (bases[b.toLowerCase()]=bases[b.toLowerCase()]||{label:b,n:0}).n++; });
+  var h='<option value="">Choose a course class list...</option>';
+  Object.keys(bases).sort().forEach(function(bk){ var b=bases[bk]; if(b.n>1) h+='<option value="b:'+escapeHtml(bk)+'">'+escapeHtml(b.label)+' (all classes)</option>'; });
+  keys.forEach(function(k){ h+='<option value="c:'+escapeHtml(k)+'">'+escapeHtml(k)+' ('+data.rosters[k].length+')</option>'; });
+  if(sel.getAttribute('data-n')!==String(keys.length)){ sel.innerHTML=h; sel.value=cur; sel.setAttribute('data-n',keys.length); }
+}
+function rgSrcChg(){ _rg.pool=null; }
+(function(){ var n=0, t=setInterval(function(){ n++; try{ rgFillSrc(); }catch(e){} if(n>30) clearInterval(t); },2000); })();
 function rgRand(n){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
 function rgShow(){
   var sb=document.getElementById('rgSendBtn'); if(sb) sb.disabled=!_rg.groups.length; var sh=document.getElementById('rgSendHint'); if(sh) sh.textContent='Type the course name, then press the button below. Each student sees their own group, their group-mates and who the leader is.';
@@ -3043,10 +3057,20 @@ async function rgMake(again){
   try{
     if(!again||!_rg.pool){
       var j=await teamApi({action:'stu_list'}); if(!j||!j.ok) throw new Error((j&&j.error)||'Could not get the student list. Sign in from the Faculty Console first.');
+      var src=(document.getElementById('rgSrc')||{}).value||'';
+      if(src){
+        var gmap={}; (j.rows||[]).forEach(function(r){ if(r.index_number) gmap[String(r.index_number).trim().toUpperCase()]=String(r.gender||'')==='Female'; });
+        var ks=Object.keys(data.rosters||{}).filter(function(k){ return src.indexOf('b:')===0?lmBase(k).toLowerCase()===src.slice(2):('c:'+k)===src; }), rows=[];
+        ks.forEach(function(k){ var cm=k.trim().match(/(?:^|[\s\-_(])([A-Za-z])\)?$/), cl=cm?cm[1].toUpperCase():''; (data.rosters[k]||[]).forEach(function(s){ var ix=String(s.indexNumber||'').trim().toUpperCase(); if(ix) rows.push({i:ix,n:String(s.name||'').trim(),f:!!gmap[ix],c:cl}); }); });
+        _rg.pool=rows; var seen0={}; _rg.pool=_rg.pool.filter(function(s){ if(seen0[s.i]) return false; seen0[s.i]=1; return true; });
+        _rg.title=src.indexOf('b:')===0?(ks.length?lmBase(ks[0]):'Class')+' (all classes)':src.slice(2);
+        var cc=document.getElementById('rgCourse'); if(cc&&!cc.value) cc.value=src.indexOf('b:')===0?(ks.length?lmBase(ks[0]):''):src.slice(2);
+      } else {
       var lv=document.getElementById('rgLevel').value, gp=document.getElementById('rgGroup').value, dp=document.getElementById('rgDept').value;
       _rg.pool=(j.rows||[]).filter(function(r){ return String(r.level||'')===lv && (!gp||String(r.class_group||'').toUpperCase()===gp) && (!dp||String(r.department||'')===dp) && r.index_number; }).map(function(r){ return {i:String(r.index_number).trim().toUpperCase(),n:String(r.name||'').trim(),f:String(r.gender||'')==='Female',c:String(r.class_group||'').toUpperCase()}; });
       var seen={}; _rg.pool=_rg.pool.filter(function(s){ if(seen[s.i]) return false; seen[s.i]=1; return true; });
-      _rg.editId=null; rgEditNote(); _rg.title='Level '+lv+(gp?' Class '+gp:'')+(dp?' '+dp:'');
+      _rg.title='Level '+lv+(gp?' Class '+gp:'')+(dp?' '+dp:''); }
+      _rg.editId=null; rgEditNote();
     }
     var fz=again?(_rg.fz||{}):{}, kept=again?_rg.groups.map(function(g,gi){return fz[gi]?g:null;}):[], lock={}; kept.forEach(function(g){ if(g) g.forEach(function(s){ lock[s.i]=1; }); });
     var pool=_rg.pool.filter(function(s){ return !lock[s.i]; }); if(!pool.length){ m.textContent='No students match those choices.'; b.disabled=false; return; }

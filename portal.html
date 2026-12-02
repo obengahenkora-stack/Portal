@@ -127,7 +127,7 @@
     box-shadow:3px 3px 0 rgba(43,36,32,0.06);
   }
   .pane-off{display:none !important;}
-  body:not(.lch-ok) #teacherView .card:not(#tchTilesWrap):not(#attTilesWrap),body:not(.lch-ok) #attendanceView .card:not(#tchTilesWrap):not(#attTilesWrap){display:none !important}
+  body:not(.lch-ok) #teacherView .card:not(#tchTilesWrap):not(#attTilesWrap),body:not(.lch-ok) #attendanceView .card:not(#tchTilesWrap):not(#attTilesWrap),body:not(.lch-ok) #ownerView .card:not(#ownTilesWrap){display:none !important}
   .att-group{font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px;}
   .att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;}
   #attChecklistBlock.only-pres .attendance-row:not(.pres){display:none !important}
@@ -425,6 +425,7 @@
       <button type="button" class="att-tile" onclick="switchTab('teacher')" style="--g1:#0ea5e9;--g2:#6366f1;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span class="att-tt">Assessment Portal</span><span class="att-td">Upload scores, manage students, view reports.</span></button>
       <button type="button" class="att-tile" onclick="switchTab('attendance')" style="--g1:#10b981;--g2:#0ea5e9;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="att-tt">Attendance Portal</span><span class="att-td">QR check-in, tag scanning, rosters, summaries.</span></button>
       <button type="button" id="hubExamTile" class="att-tile hidden" onclick="switchTab('oexam')" style="--g1:#14b8a6;--g2:#6366f1;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/><path d="M9 15l2 2 4-4"/></svg></span><span class="att-tt">Exams &amp; Assignments</span><span class="att-td">Online exams with camera checks, and coursework with deadlines.</span></button>
+      <button type="button" id="hubOwnerTile" class="att-tile hidden" onclick="switchTab('owner')" style="--g1:#64748b;--g2:#0f172a;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.2-.5-.5-2.2z"/></svg></span><span class="att-tt">Owner Tools</span><span class="att-td">Fix and look after the whole portal.</span></button>
       <button type="button" class="att-tile" onclick="switchTab('chat')" style="--g1:#8b5cf6;--g2:#ec4899;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="att-tt">Chat <span id="hubChatBadge" style="display:none;background:#f43f5e;color:#fff;border-radius:999px;font-size:.72rem;font-weight:700;padding:2px 9px;margin-left:6px;text-transform:none;letter-spacing:0"></span></span><span class="att-td">Message students and colleagues. See who is online.</span></button>
       <button type="button" class="att-tile" onclick="switchTab('qa')" style="--g1:#f59e0b;--g2:#ef4444;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span class="att-tt">Q&amp;A Board</span><span class="att-td">See student questions and post answers.</span></button>
       <a id="hubStudentTile" class="att-tile hidden" href="dashboard.html" style="--g1:#06b6d4;--g2:#3b82f6;text-decoration:none;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span class="att-tt">Students Dashboard</span><span class="att-td">Registered students, search by index number, view any student's page.</span></a>
@@ -822,6 +823,17 @@
       <button class="secondary" id="clearAllReportsBtn" onclick="clearAllReports()" style="margin-bottom:12px;">Clear All Reports</button>
       <div id="reportsTable"></div>
     </div>
+  </div>
+
+  <!-- OWNER TOOLS VIEW -->
+  <div id="ownerView" class="hidden">
+    <button class="navback" onclick="switchTab('hub')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>Faculty Console</button>
+    <div id="ownTilesWrap">
+      <div class="att-title">Owner Tools</div>
+      <div class="hint" style="margin-bottom:4px;">For fixing and looking after the whole portal. Only you see this.</div>
+      <div id="ownTiles"></div>
+    </div>
+    <button class="navback hidden" id="ownBackBar" onclick="ownGo(null)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>All attendance tools</button>
   </div>
 
   <!-- ATTENDANCE VIEW -->
@@ -1836,7 +1848,7 @@ function hubGreet(){
 setInterval(hubGreet,2000); document.addEventListener('DOMContentLoaded',function(){ setTimeout(hubGreet,500); });
 function exaGo(id){ ['onlineExamCard','assignCard'].forEach(function(c){ var e=document.getElementById(c); if(e) e.classList.toggle('pane-off', c!==id); }); var t=document.getElementById('exaTiles'),b=document.getElementById('exaBack'); if(t) t.classList.toggle('pane-off',!!id); if(b) b.classList.toggle('hidden',!id); window.scrollTo(0,0); }
 function switchTab(tab){
-  if((tab==='attendance'||tab==='teacher') && !window._authGate && typeof supabaseClient!=='undefined'){
+  if((tab==='attendance'||tab==='teacher'||tab==='owner') && !window._authGate && typeof supabaseClient!=='undefined'){
     try{ supabaseClient.auth.getSession().then(function(r){ if(!r||!r.data||!r.data.session){ window._authGate=1; try{ switchTab('hub'); }finally{ window._authGate=0; } } }).catch(function(){}); }catch(e){}
   }
   document.getElementById('hubView').classList.toggle('hidden', tab!=='hub');
@@ -1844,13 +1856,14 @@ function switchTab(tab){
   document.getElementById('attendanceView').classList.toggle('hidden', tab!=='attendance');
   var _cv=document.getElementById('chatView'); if(_cv) _cv.classList.toggle('hidden', tab!=='chat');
   var _ov=document.getElementById('oexamView'); if(_ov) _ov.classList.toggle('hidden', tab!=='oexam'); if(tab==='oexam'){ exaGo(null); if(window.oeInit) window.oeInit(); }
+  var _wv=document.getElementById('ownerView'); if(_wv) _wv.classList.toggle('hidden', tab!=='owner');
   var _qv=document.getElementById('qaView'); if(_qv) _qv.classList.toggle('hidden', tab!=='qa'); if(tab==='qa' && window.pqaOpen) window.pqaOpen();
   try{ if(window.ChatUI){ if(tab==='chat') ChatUI.embed(document.getElementById('portalChatCard')); else ChatUI.unembed(); } }catch(e){}
-  document.getElementById('navPortal').classList.toggle('active', tab==='hub' || tab==='teacher' || tab==='attendance' || tab==='chat' || tab==='qa' || tab==='oexam');
+  document.getElementById('navPortal').classList.toggle('active', tab==='hub' || tab==='teacher' || tab==='attendance' || tab==='owner' || tab==='chat' || tab==='qa' || tab==='oexam');
   if(tab === 'attendance'){
     loadAttendanceSummaryCourseOptions();
   }
-  if(tab === 'attendance'){ attGo(null); } if(tab === 'teacher'){ tchGo(null); }
+  if(tab === 'attendance'){ attGo(null); } if(tab === 'teacher'){ tchGo(null); } if(tab === 'owner'){ if(!isOwner()){ switchTab('hub'); return; } ownGo(null); }
 }
 
 
@@ -2072,15 +2085,17 @@ var _ATT_TILES=[
  {g:'Records',id:'signupRosterCard',t:'Class List from Sign-ups',d:'Pick a level and class; registered students fill in.',i:'users'},
  {g:'Records',id:'rosterUploadCard',t:'Upload Class List',d:'Add a course list from Excel or CSV.',i:'upload'},
  {g:'Records',id:'attPdfCard',t:'Import from PDF',d:'Bring in attendance from a PDF sheet.',i:'file'},
- {g:'Records',id:'attendanceDeleteCard',t:'Delete a Session',d:'Remove one date for a course.',i:'trash',c:'t-danger'},
- {g:'Owner tools',id:'renameCourseCard',t:'Rename a Course',d:'Fix a course name everywhere at once.',i:'edit'},
- {g:'Owner tools',id:'rosterEditCard',t:'Edit Class List',d:'Add, rename or remove students. Download lists.',i:'users'},
- {g:'Owner tools',id:'allSessionsCard',t:'All Saved Sessions',d:'See every session and who took it.',i:'list'},
- {g:'Owner tools',id:'practiceCard',t:'Practice Lab',d:'A safe test course to try everything.',i:'flask',c:'t-lab'},
- {g:'Owner tools',id:'errCard',t:'Error Reports',d:'See what is breaking for students and staff.',i:'db'},
- {g:'Owner tools',id:'healthCard',t:'Data Health Check',d:'Find mistyped index numbers and double accounts.',i:'db'},
- {g:'Owner tools',id:'dbMigrateCard',t:'Database Upgrade',d:'Check, back up and migrate storage.',i:'db'},
- {g:'Owner tools',id:'attendanceCleanupCard',t:'End of Semester',d:'Clear records before a new semester.',i:'reset',c:'t-danger'}
+ {g:'Records',id:'attendanceDeleteCard',t:'Delete a Session',d:'Remove one date for a course.',i:'trash',c:'t-danger'}
+];
+var _OWN_TILES=[
+ {g:'Fix and maintain',id:'renameCourseCard',t:'Rename a Course',d:'Fix a course name everywhere at once.',i:'edit'},
+ {g:'Fix and maintain',id:'rosterEditCard',t:'Edit Class List',d:'Add, rename or remove students. Download lists.',i:'users'},
+ {g:'Fix and maintain',id:'allSessionsCard',t:'All Saved Sessions',d:'See every session and who took it.',i:'list'},
+ {g:'Fix and maintain',id:'practiceCard',t:'Practice Lab',d:'A safe test course to try everything.',i:'flask',c:'t-lab'},
+ {g:'Fix and maintain',id:'errCard',t:'Error Reports',d:'See what is breaking for students and staff.',i:'db'},
+ {g:'Fix and maintain',id:'healthCard',t:'Data Health Check',d:'Find mistyped index numbers and double accounts.',i:'db'},
+ {g:'Fix and maintain',id:'dbMigrateCard',t:'Database Upgrade',d:'Check, back up and migrate storage.',i:'db'},
+ {g:'Fix and maintain',id:'attendanceCleanupCard',t:'End of Semester',d:'Clear records before a new semester.',i:'reset',c:'t-danger'}
 ];
 var _TCH_TILES=[
  {g:'Scores',id:'uploadCard',t:'Upload Scores',d:'Add an assessment from a sheet or by pasting.',i:'upload',c:'t-go'},
@@ -2106,7 +2121,8 @@ var _TCH_TILES=[
 ];
 var _LCH={
  att:{tiles:_ATT_TILES,box:'attTiles',wrap:'attTilesWrap',back:'attBackBar',cur:null},
- tch:{tiles:_TCH_TILES,box:'tchTiles',wrap:'tchTilesWrap',back:'tchBackBar',cur:null}
+ tch:{tiles:_TCH_TILES,box:'tchTiles',wrap:'tchTilesWrap',back:'tchBackBar',cur:null},
+ own:{tiles:_OWN_TILES,box:'ownTiles',wrap:'ownTilesWrap',back:'ownBackBar',cur:null}
 };
 function _attCard(id){return document.getElementById(id);}
 function lchRender(k){
@@ -2137,24 +2153,29 @@ function lchGo(k,id){
   try{ if(L.cur==='uploadCard'){ loadUploadCourses(); try{ loadMyPending(); }catch(e){} } if(L.cur==='gradebookCard') loadGradebookCourses(); }catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function attRenderTiles(){ lchRender('att'); lchRender('tch'); }
+
+/* move the owner-only cards into the Owner Tools page */
+function ownMoveCards(){ var v=document.getElementById('ownerView'); if(!v) return; ['renameCourseCard','rosterEditCard','allSessionsCard','practiceCard','errCard','healthCard','dbMigrateCard','attendanceCleanupCard'].forEach(function(id){ var e=document.getElementById(id); if(e && e.parentNode!==v) v.appendChild(e); }); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ownMoveCards); else ownMoveCards();
+function attRenderTiles(){ lchRender('att'); lchRender('tch'); lchRender('own'); }
 function attGo(id){ lchGo('att',id); }
 function tchGo(id){ lchGo('tch',id); }
+function ownGo(id){ lchGo('own',id); }
 
 /* ===== Remember where you were after a refresh ===== */
 (function(){
-  var K='ceNavPortal', saved=null, ready=false, cur={tab:'hub',att:null,tch:null};
+  var K='ceNavPortal', saved=null, ready=false, cur={tab:'hub',att:null,tch:null,own:null};
   try{ saved=JSON.parse(sessionStorage.getItem(K)||'null'); }catch(e){}
   function save(){ if(!ready) return; try{ sessionStorage.setItem(K,JSON.stringify(cur)); }catch(e){} }
   var _sw=switchTab, _lg=lchGo;
-  switchTab=function(t){ _sw(t); cur.tab=t; cur.att=null; cur.tch=null; save(); };
+  switchTab=function(t){ _sw(t); cur.tab=t; cur.att=null; cur.tch=null; cur.own=null; save(); };
   lchGo=function(k,id){ _lg(k,id); cur[k]=_LCH[k].cur; save(); };
   var want=(saved && saved.tab && saved.tab!=='hub') ? saved : null;
   window._navWant=want;
   function goTab(){ try{ if(want) switchTab(want.tab); }catch(e){} }
   // show the saved page straight away (no flash of the main page)
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',goTab); else goTab();
-  var tries=0, k=want ? (want.tab==='attendance'?'att':want.tab==='teacher'?'tch':null) : null, id=k?want[k]:null;
+  var tries=0, k=want ? (want.tab==='attendance'?'att':want.tab==='teacher'?'tch':want.tab==='owner'?'own':null) : null, id=k?want[k]:null;
   var iv=setInterval(function(){
     tries++;
     var el=id?document.getElementById(id):null;
@@ -2226,7 +2247,7 @@ async function onAuthReady(showToast){
   document.getElementById('reportsCard').classList.remove('hidden');
   document.getElementById('logoutBtn').classList.remove('hidden');
   document.getElementById('hubTiles').classList.remove('hidden');
-  if(isOwner()){ document.getElementById('hubStudentTile').classList.remove('hidden'); }
+  if(isOwner()){ document.getElementById('hubStudentTile').classList.remove('hidden'); try{ document.getElementById('hubOwnerTile').classList.remove('hidden'); }catch(e){} }
   document.getElementById('changePasscodeCard').classList.remove('hidden');
 
   if(showToast) showWelcomeToast(currentUserName || currentUserEmail || 'there');

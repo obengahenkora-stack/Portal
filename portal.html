@@ -2090,6 +2090,13 @@ var _ATT_TILES=[
  {g:'Records',id:'attendanceDeleteCard',t:'Delete a Session',d:'Remove one date for a course.',i:'trash',c:'t-danger'}
 ];
 var _OWN_TILES=[
+ {g:'Portal-wide',id:'activityCard',t:'Activity Log',d:'What TAs uploaded, added and changed.',i:'list'},
+ {g:'Portal-wide',id:'teamAccessCard',t:'Team Access',d:'Who can sign in and their role.',i:'users'},
+ {g:'Portal-wide',id:'settingsCard',t:'Device Lock',d:'Student lookup device settings.',i:'db'},
+ {g:'Portal-wide',id:'backupCard',t:'Backup Data',d:'Download a copy of all results.',i:'upload'},
+ {g:'Portal-wide',id:'restoreCard',t:'Restore Backup',d:'Bring back data from a backup file.',i:'reset'},
+ {g:'Portal-wide',id:'digestCard',t:'Weekly Digest',d:'Email summary of new reports.',i:'file'},
+ {g:'Portal-wide',id:'deleteCourseCard',t:'Delete Course Results',d:'Remove all results for a course.',i:'trash',c:'t-danger'},
  {g:'Fix and maintain',id:'renameCourseCard',t:'Rename a Course',d:'Fix a course name everywhere at once.',i:'edit'},
  {g:'Fix and maintain',id:'rosterEditCard',t:'Edit Class List',d:'Add, rename or remove students. Download lists.',i:'users'},
  {g:'Fix and maintain',id:'allSessionsCard',t:'All Saved Sessions',d:'See every session and who took it.',i:'list'},
@@ -2112,13 +2119,6 @@ var _TCH_TILES=[
  {g:'Teaching',id:'manageCoursesCard',t:'Manage Courses',d:'Courses students can report issues on.',i:'list'},
  {g:'Teaching',id:'reportsCard',t:'Issue Reports',d:'Read and reply to student reports.',i:'users'},
  {g:'Administration',id:'pendingCard',t:'Pending Approvals',d:'Review TA uploads before students see them.',i:'check'},
- {g:'Administration',id:'activityCard',t:'Activity Log',d:'What TAs uploaded, added and changed.',i:'list'},
- {g:'Administration',id:'teamAccessCard',t:'Team Access',d:'Who can sign in and their role.',i:'users'},
- {g:'Administration',id:'settingsCard',t:'Device Lock',d:'Student lookup device settings.',i:'db'},
- {g:'Administration',id:'backupCard',t:'Backup Data',d:'Download a copy of all results.',i:'upload'},
- {g:'Administration',id:'restoreCard',t:'Restore Backup',d:'Bring back data from a backup file.',i:'reset'},
- {g:'Administration',id:'digestCard',t:'Weekly Digest',d:'Email summary of new reports.',i:'file'},
- {g:'Administration',id:'deleteCourseCard',t:'Delete Course Results',d:'Remove all results for a course.',i:'trash',c:'t-danger'},
  {g:'My account',id:'changePasscodeCard',t:'Change Password',d:'Set a new password for your account.',i:'check'}
 ];
 var _LCH={
@@ -2157,7 +2157,7 @@ function lchGo(k,id){
 }
 
 /* move the owner-only cards into the Owner Tools page */
-function ownMoveCards(){ var v=document.getElementById('ownerView'); if(!v) return; ['renameCourseCard','rosterEditCard','allSessionsCard','practiceCard','errCard','healthCard','dbMigrateCard','attendanceCleanupCard'].forEach(function(id){ var e=document.getElementById(id); if(e && e.parentNode!==v) v.appendChild(e); }); }
+function ownMoveCards(){ var v=document.getElementById('ownerView'); if(!v) return; ['activityCard','teamAccessCard','settingsCard','backupCard','restoreCard','digestCard','deleteCourseCard','renameCourseCard','rosterEditCard','allSessionsCard','practiceCard','errCard','healthCard','dbMigrateCard','attendanceCleanupCard'].forEach(function(id){ var e=document.getElementById(id); if(e && e.parentNode!==v) v.appendChild(e); }); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ownMoveCards); else ownMoveCards();
 function attRenderTiles(){ lchRender('att'); lchRender('tch'); lchRender('own'); }
 function attGo(id){ lchGo('att',id); }

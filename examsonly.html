@@ -96,10 +96,24 @@ button{font-family:inherit;cursor:pointer}
       <div class="fld"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input type="password" id="exPw" autocomplete="current-password" placeholder="Your password"><button type="button" class="eye" id="exEye" onclick="exEye()">SHOW</button></div>
       <button type="button" class="pri" id="exBtn" onclick="exSignIn()">Sign in to my exams</button>
       <div id="exMsg" class="msg"></div>
+      <div class="sub" style="text-align:center;margin-top:14px"><a class="lnk" href="#" onclick="labMode(true);return false" id="labLink">Exam lab computer? Staff sign-in</a></div>
       <div class="sub" style="text-align:center;margin-top:14px">Forgot password, or no account yet? <a class="lnk" href="dashboard.html">Use the student dashboard</a></div>
     </div>
     <div class="pts"><span>Camera required</span><span>Timer on the server</span><span>Works on phone</span></div>
     <div class="foot">&#128274; obeng-ahenkora.xyz &middot; UENR Civil &amp; Environmental Engineering</div>
+  </div>
+
+  <div id="labCard" class="hidden">
+    <div class="hero"><div class="brand"><img src="icon-192.png" alt=""><div><b>Obeng-Ahenkora</b><span>obeng-ahenkora.xyz</span></div></div><h1>Exam Lab</h1><p>Type your index number and the exam code</p></div>
+    <div class="auth">
+      <label for="labIdx">Index number</label>
+      <div class="fld"><input type="text" id="labIdx" autocomplete="off" autocapitalize="characters" placeholder="e.g. UEB0123456" style="padding-left:14px"></div>
+      <label for="labCode">Exam code</label>
+      <div class="fld"><input type="text" id="labCode" autocomplete="off" autocapitalize="characters" placeholder="Shown on the board" style="padding-left:14px"></div>
+      <button type="button" class="pri" id="labBtn" onclick="labEnter()">Open my exam</button>
+      <div id="labMsg" class="msg"></div>
+      <div class="sub" style="text-align:center;margin-top:14px"><a class="lnk" href="#" onclick="labStaffOut();return false">Lock this computer (staff)</a></div>
+    </div>
   </div>
 
   <div id="listCard" class="hidden">
@@ -117,12 +131,16 @@ var STUDENT_AUTH_URL="https://qqnsbuirelhwfrshafay.supabase.co", STUDENT_AUTH_KE
 var ADMIN_EMAIL="obengahenkora@gmail.com";
 var supabaseClient=null;
 try{ supabaseClient=window.supabase.createClient(STUDENT_AUTH_URL,STUDENT_AUTH_KEY,{auth:{persistSession:true,autoRefreshToken:true}}); }catch(e){}
+var staffClient=null;
+try{ staffClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'sb-exam-lab-staff'}}); }catch(e){}
+var _labStaff=false;
+function labTok(){ try{ return sessionStorage.getItem('ceLabTok')||''; }catch(e){ return ''; } }
 function $(i){ return document.getElementById(i); }
 function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
 /* same server routing as the dashboard: the list goes to the exams function, a running exam goes to the fast Cloudflare service, with the old route as a fallback */
 async function _stu(payload){
-  var st=(await supabaseClient.auth.getSession()).data.session;
+  var st=labTok()?null:(await supabaseClient.auth.getSession()).data.session;
   var h={'Content-Type':'application/json',apikey:SUPABASE_KEY};
   if(st&&st.access_token) h['x-student-token']=st.access_token;
   var body=JSON.stringify(payload), r=null, lastErr=null;
@@ -131,6 +149,7 @@ async function _stu(payload){
   var CFU='https://exams-api.obengahenkora.workers.dev/', pk='oeBk_'+(payload&&payload.id), pin='';
   var viaCf=isOe && act!=='stu_oe_list' && payload && payload.id;
   if(viaCf){ try{ pin=localStorage.getItem(pk)||''; }catch(e){} if(pin==='sb') viaCf=false; }
+  var lt=labTok(); if(lt){ h['x-lab-token']=lt; viaCf=false; delete h['x-student-token']; SBU=SUPABASE_URL+'/functions/v1/exams'; }
   var url=viaCf?CFU:SBU, trial=(viaCf && pin!=='cf');
   for(var n=0;n<(trial?1:4)&&!r;n++){
     if(n) await new Promise(function(ok){ setTimeout(ok,n*1500); });
@@ -154,7 +173,10 @@ async function _stu(payload){
 function show(id,on){ var e=$(id); if(e) e.classList.toggle('hidden',!on); }
 async function exStart(){
   $('wrapAll').style.cssText=''; show('boot',true); show('authCard',false); show('listCard',false); show('noAcct',false); show('meBar',false);
+  show('labCard',false);
+  if(labTok()){ labResume(); return; }
   var s=null; try{ s=(await supabaseClient.auth.getSession()).data.session; }catch(e){}
+  if(!s && await labStaffOk()){ show('boot',false); show('labCard',true); $('wrapAll').style.cssText='max-width:none;padding:0'; try{ $('labIdx').focus(); }catch(e){} return; }
   if(!s){ show('boot',false); show('authCard',true); $('wrapAll').style.cssText='max-width:none;padding:0'; return; }
   var em=String(s.user.email||'').toLowerCase();
   if(em===ADMIN_EMAIL){ show('boot',false); $('noAcct').innerHTML='<b>This is the owner account.</b><div class="sub" style="margin-top:6px">Use the staff pages. <a class="lnk" href="#" onclick="exSignOut();return false">Sign out</a></div>'; show('noAcct',true); return; }
@@ -183,7 +205,48 @@ function decorate(){
 }
 try{ new MutationObserver(function(){ decorate(); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 function loadExams(){ var tries=0; (function w(){ if(typeof window.oesInit==='function') window.oesInit(); else if(tries++<40) setTimeout(w,150); })(); }
+var _staffForm=false;
+function labMode(on){ _staffForm=!!on; var l=$('labLink'); if(l) l.textContent=on?'Back to student sign-in':'Exam lab computer? Staff sign-in'; if(l) l.onclick=function(){ labMode(!_staffForm); return false; }; $('exBtn').textContent=on?'Sign in this lab computer':'Sign in to my exams'; $('exEmail').placeholder=on?'exam lab staff email':'you@school.edu'; $('exMsg').textContent=''; }
+async function labStaffOk(){
+  try{
+    var s=(await staffClient.auth.getSession()).data.session; if(!s) return false;
+    var r=await fetch(SUPABASE_URL+'/functions/v1/exams',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':s.access_token},body:JSON.stringify({action:'lab_who'})});
+    var j=await r.json(); _labStaff=!!(j&&j.ok); return _labStaff;
+  }catch(e){ return false; }
+}
+async function labEnter(){
+  var m=$('labMsg'), idx=$('labIdx').value.trim(), code=$('labCode').value.trim();
+  if(!idx||!code){ m.className='msg err'; m.textContent='Type your index number and the exam code.'; return; }
+  m.className='msg'; m.textContent='Checking...'; $('labBtn').disabled=true;
+  try{
+    var s=(await staffClient.auth.getSession()).data.session; if(!s) throw new Error('This computer was signed out. Ask the invigilator.');
+    var r=await fetch(SUPABASE_URL+'/functions/v1/exams',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':s.access_token},body:JSON.stringify({action:'lab_enter',index:idx,code:code})});
+    var j=await r.json(); if(!j||!j.ok) throw new Error((j&&j.error)||'Could not open the exam.');
+    try{ sessionStorage.setItem('ceLabTok',j.token); sessionStorage.setItem('ceLabMe',JSON.stringify({name:j.name||'',index:j.index||idx})); }catch(e){ throw new Error('This browser blocks storage. Use Chrome or Edge.'); }
+    $('labCode').value=''; $('labIdx').value=''; m.textContent='';
+    exStart();
+  }catch(e){ m.className='msg err'; m.textContent=e.message||'Something went wrong.'; }
+  $('labBtn').disabled=false;
+}
+function labResume(){
+  window._lab=true; var me={}; try{ me=JSON.parse(sessionStorage.getItem('ceLabMe')||'{}'); }catch(e){}
+  show('boot',false);
+  $('meName').textContent=me.name||me.index||'Student'; $('meAv').textContent=(String(me.name||me.index||'?').trim().split(/\s+/).slice(0,2).map(function(w){return w[0]||'';}).join('')||'?').toUpperCase(); $('meIdx').textContent='Index number \u00b7 '+(me.index||'');
+  var so=document.querySelector('#meBar .so'); if(so) so.textContent='Finish';
+  $('wrapAll').style.cssText='margin-top:-52px;position:relative'; show('meBar',true); show('listCard',true); if(!$('oesBody')){ var d=document.createElement('div'); d.id='oesBody'; $('oesHold').appendChild(d); }
+  loadExams();
+}
+async function labStaffOut(){ if(!confirm('Lock this computer? A staff member must sign in again before students can use it.')) return; try{ await staffClient.auth.signOut(); }catch(e){} try{ sessionStorage.clear(); }catch(e){} location.reload(); }
 async function exSignIn(){
+  if(_staffForm){
+    var e2=$('exEmail').value.trim(), p2=$('exPw').value, m2=$('exMsg');
+    if(!e2||!p2){ m2.className='msg err'; m2.textContent='Enter the lab staff email and password.'; return; }
+    m2.className='msg'; m2.textContent='Signing in...'; $('exBtn').disabled=true;
+    var r2=await staffClient.auth.signInWithPassword({email:e2,password:p2}); $('exBtn').disabled=false;
+    if(r2.error){ m2.className='msg err'; m2.textContent=r2.error.message; return; }
+    if(!(await labStaffOk())){ try{ await staffClient.auth.signOut(); }catch(e){} m2.className='msg err'; m2.textContent='This account is not set up for the exam lab. Ask the owner to add it in Team Access.'; return; }
+    m2.textContent=''; $('exPw').value=''; exStart(); return;
+  }
   var email=$('exEmail').value.trim(), pw=$('exPw').value, m=$('exMsg');
   if(!email||!pw){ m.className='msg err'; m.textContent='Enter your email and password.'; return; }
   m.className='msg'; m.textContent='Signing in...'; $('exBtn').disabled=true;
@@ -193,10 +256,10 @@ async function exSignIn(){
   m.textContent=''; exStart();
 }
 async function exEye(){ var i=$('exPw'), b=$('exEye'); var h=i.type==='password'; i.type=h?'text':'password'; b.textContent=h?'HIDE':'SHOW'; }
-async function exSignOut(){ try{ await supabaseClient.auth.signOut(); }catch(e){} location.reload(); }
-document.addEventListener('keydown',function(e){ if(e.key==='Enter' && !$('authCard').classList.contains('hidden')) exSignIn(); });
+async function exSignOut(){ if(labTok()){ try{ sessionStorage.removeItem('ceLabTok'); sessionStorage.removeItem('ceLabMe'); }catch(e){} location.reload(); return; } try{ await supabaseClient.auth.signOut(); }catch(e){} location.reload(); }
+document.addEventListener('keydown',function(e){ if(e.key==='Enter'){ if(!$('authCard').classList.contains('hidden')) exSignIn(); else if(!$('labCard').classList.contains('hidden')) labEnter(); } });
 </script>
-<script src="oexam-stu.js?v=24"></script>
+<script src="oexam-stu.js?v=27"></script>
 <script>exStart();</script>
 </body>
 </html>

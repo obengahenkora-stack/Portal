@@ -65,7 +65,7 @@ function badge(l){
 
 /* ---------- running an exam ---------- */
 var S=null; // state of the running exam
-var GMARK=/\[\[(?:faceguard|sound|qtime=\d+|recheck=\d+)\]\]/ig;
+var GMARK=/\[\[(?:faceguard|sound|noportal|lab=[A-Za-z0-9]+|qtime=\d+|recheck=\d+)\]\]/ig;
 function rcOn(x){ var m=/\[\[recheck=(\d+)\]\]/i.exec((x&&x.instructions)||''); var n=m?parseInt(m[1],10):0; return Math.max(0,Math.min(3,n)); }
 function qtOn(x){ var m=/\[\[qtime=(\d+)\]\]/i.exec((x&&x.instructions)||''); var n=m?parseInt(m[1],10):0; return n>=10?Math.min(600,n):0; }
 function pStrict(x){ return !!(x&&/\[\[phonestrict\]\]/i.test(x.instructions||'')); }
@@ -193,7 +193,7 @@ window.oesStart=async function(){
   S.vid=$('oerVid'); var ph=shot('start');
   if(!ph){ m.innerHTML='<div class="msg err">The camera is not ready yet. Wait a second and try again.</div>'; go.disabled=false; return; }
   try{
-    var bio='off'; if(S.x.bioStart!==false){ m.innerHTML='<div class="msg ok">Confirm with your fingerprint or face...</div>'; bio=await bioCheck(); m.innerHTML='<div class="msg ok">Starting...</div>'; }
+    var bio='off'; if(S.x.bioStart!==false && !window._lab){ m.innerHTML='<div class="msg ok">Confirm with your fingerprint or face...</div>'; bio=await bioCheck(); m.innerHTML='<div class="msg ok">Starting...</div>'; }
     var cam=''; try{ cam=(S.stream.getVideoTracks()[0]||{}).label||''; }catch(e){}
     var j=await _stu({action:'stu_oe_start',id:S.x.id,device:device(),code:($('oerCode')||{}).value||'',photo:ph,bio:bio,cam:cam}); _off=j.now-Date.now(); S.me=j.me||null;
     S.q=j.questions; S.ans=j.answers||{}; S.cur=Math.min(j.cur||0,S.q.length-1); S.deadline=Date.parse(j.deadline); S.leaves=j.leaves||0; S.max=j.exam.maxLeaves; S.oneWay=j.exam.oneWay||!!qtOn(S.x); S.qT=qtOn(S.x); S.qAtSrv=(S.qT&&j.qAt)?Date.parse(j.qAt):0; if(S.qT&&j.qAt) S.cur=Math.min(S.q.length-1,Math.max(S.cur,j.qCur||0)); S.running=true; S.hiddenAt=0; S.pasteN=0;

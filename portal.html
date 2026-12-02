@@ -819,6 +819,27 @@
       <div id="courseListDisplay" style="margin-top:14px;"></div>
     </div>
 
+    <div class="card" id="rgCard">
+      <label>Random Groups</label>
+      <div class="hint">Pick a class, choose how many students go in each group, and the portal mixes them randomly. Then download the groups as Excel or Word.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <select id="rgLevel"><option value="100">Level 100</option><option value="200">Level 200</option><option value="300">Level 300</option><option value="400">Level 400</option></select>
+        <select id="rgGroup"><option value="">Whole level</option><option value="A">Class A</option><option value="B">Class B</option><option value="C">Class C</option><option value="D">Class D</option></select>
+        <select id="rgDept" style="grid-column:1/-1"><option value="">All programmes</option><option value="Civil Engineering">Civil Engineering</option><option value="Environmental Engineering">Environmental Engineering</option></select>
+        <div style="grid-column:1/-1;display:flex;align-items:center;gap:10px"><span class="hint" style="margin:0">Students per group</span><input type="number" id="rgSize" value="5" min="2" max="50" style="width:90px;margin:0"></div>
+      </div>
+      <button type="button" id="rgBtn" onclick="rgMake()" style="margin-top:10px;width:100%">Make groups</button>
+      <div id="rgMsg" class="hint" style="margin-top:6px"></div>
+      <div id="rgOut" class="hidden" style="margin-top:8px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="secondary" onclick="rgMake(true)">Shuffle again</button>
+          <button type="button" onclick="rgXlsx()">Download Excel</button>
+          <button type="button" onclick="rgDoc()">Download Word</button>
+        </div>
+        <div id="rgList" style="margin-top:10px"></div>
+      </div>
+    </div>
+
     <div class="card hidden" id="reportsCard">
       <label>Student Issue Reports (<span id="reportCount">0</span>)</label>
       <button class="secondary" id="clearAllReportsBtn" onclick="clearAllReports()" style="margin-bottom:12px;">Clear All Reports</button>
@@ -2137,6 +2158,7 @@ var _TCH_TILES=[
  {g:'Scores',id:'transferScoresCard',t:'Transfer Between Files',d:'Copy columns from one Excel file to another.',i:'reset'},
  {g:'Teaching',id:'lectureMaterialsCard',t:'Lecture Hall',d:'Post materials and announcements to students.',i:'file',c:'t-go'},
  {g:'Teaching',id:'manageCoursesCard',t:'Manage Courses',d:'Courses students can report issues on.',i:'list'},
+ {g:'Teaching',id:'rgCard',t:'Random Groups',d:'Mix a class into groups of 5 (or any size) and download.',i:'users'},
  {g:'Teaching',id:'reportsCard',t:'Issue Reports',d:'Read and reply to student reports.',i:'users'},
  {g:'Administration',id:'pendingCard',t:'Pending Approvals',d:'Review TA uploads before students see them.',i:'check'},
  {g:'My account',id:'changePasscodeCard',t:'Change Password',d:'Set a new password for your account.',i:'check'}
@@ -2924,6 +2946,44 @@ async function hcDrop(btn){
 }
 
 /* Attendance home: download the class list (index number and name) by level, group and programme */
+
+var _rg={groups:[],title:''};
+function rgRand(n){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
+async function rgMake(again){
+  var b=document.getElementById('rgBtn'), m=document.getElementById('rgMsg'); b.disabled=true; m.textContent='Getting the class...';
+  try{
+    if(!again||!_rg.pool){
+      var j=await teamApi({action:'stu_list'}); if(!j||!j.ok) throw new Error((j&&j.error)||'Could not get the student list. Sign in from the Faculty Console first.');
+      var lv=document.getElementById('rgLevel').value, gp=document.getElementById('rgGroup').value, dp=document.getElementById('rgDept').value;
+      _rg.pool=(j.rows||[]).filter(function(r){ return String(r.level||'')===lv && (!gp||String(r.class_group||'').toUpperCase()===gp) && (!dp||String(r.department||'')===dp) && r.index_number; }).map(function(r){ return {i:String(r.index_number).trim().toUpperCase(),n:String(r.name||'').trim()}; });
+      _rg.title='Level '+lv+(gp?' Class '+gp:'')+(dp?' '+dp:'');
+    }
+    var pool=_rg.pool.slice(); if(!pool.length){ m.textContent='No students match those choices.'; b.disabled=false; return; }
+    var size=Math.max(2,Math.min(50,parseInt(document.getElementById('rgSize').value,10)||5));
+    for(var i=pool.length-1;i>0;i--){ var k=rgRand(i+1), t=pool[i]; pool[i]=pool[k]; pool[k]=t; }
+    var gc=Math.ceil(pool.length/size), base=Math.floor(pool.length/gc), extra=pool.length%gc, at=0; _rg.groups=[];
+    for(var g=0;g<gc;g++){ var n=base+(g<extra?1:0); _rg.groups.push(pool.slice(at,at+n)); at+=n; }
+    m.textContent=pool.length+' students in '+gc+' groups (sizes '+base+(extra?' to '+(base+1):'')+'). Each group is as even as possible, so nobody is left alone.';
+    document.getElementById('rgList').innerHTML=_rg.groups.map(function(g,gi){ return '<div style="border:1px solid #ddd;border-radius:8px;padding:8px;margin-top:8px"><b>Group '+(gi+1)+'</b> <span class="hint">('+g.length+')</span>'+g.map(function(s){ return '<div class="hint" style="margin:2px 0">'+escapeHtml(s.i)+' &nbsp; '+escapeHtml(s.n)+'</div>'; }).join('')+'</div>'; }).join('');
+    document.getElementById('rgOut').classList.remove('hidden');
+  }catch(e){ m.textContent=String((e&&e.message)||e); }
+  b.disabled=false;
+}
+function rgName(ext){ return 'Groups-'+_rg.title.replace(/\s+/g,'-')+'-'+new Date().toISOString().split('T')[0]+'.'+ext; }
+function rgXlsx(){
+  if(!_rg.groups.length) return;
+  var list=[['Group','No.','Index Number','Name']]; _rg.groups.forEach(function(g,gi){ g.forEach(function(s,si){ list.push(['Group '+(gi+1),si+1,s.i,s.n]); }); });
+  var wide=[]; var mx=Math.max.apply(null,_rg.groups.map(function(g){return g.length;})); wide.push(_rg.groups.map(function(g,gi){return 'Group '+(gi+1);})); for(var r=0;r<mx;r++) wide.push(_rg.groups.map(function(g){ return g[r]?g[r].i+'  '+g[r].n:''; }));
+  var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(list),'Groups list'); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(wide),'Side by side');
+  XLSX.writeFile(wb,rgName('xlsx'));
+}
+function rgDoc(){
+  if(!_rg.groups.length) return;
+  var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Groups</title><style>body{font-family:Calibri,Arial,sans-serif}h1{font-size:18pt}h2{font-size:13pt;margin:14pt 0 4pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:4px 8px;font-size:11pt;text-align:left}</style></head><body><h1>Random groups: '+escapeHtml(_rg.title)+'</h1>';
+  _rg.groups.forEach(function(g,gi){ h+='<h2>Group '+(gi+1)+'</h2><table><tr><th style="width:8%">No.</th><th style="width:27%">Index Number</th><th>Name</th></tr>'+g.map(function(s,si){ return '<tr><td>'+(si+1)+'</td><td>'+escapeHtml(s.i)+'</td><td>'+escapeHtml(s.n)+'</td></tr>'; }).join('')+'</table>'; });
+  h+='</body></html>';
+  var u=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'})), a=document.createElement('a'); a.href=u; a.download=rgName('doc'); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },1500);
+}
 async function clDownload(){
   var b=document.getElementById('clDlBtn'), m=document.getElementById('clDlMsg'); b.disabled=true; m.textContent='Getting the list...';
   try{

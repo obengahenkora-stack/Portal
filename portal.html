@@ -362,6 +362,7 @@
     <span id="whoInDot" style="width:11px;height:11px;border-radius:50%;background:#9aa3ad;flex:none;"></span>
     <span id="whoInText" style="font-weight:700;">Not signed in</span>
     <span id="whoInSub" style="color:var(--muted);"></span>
+    <label id="keepInWrap" style="margin-left:auto;display:none;align-items:center;gap:6px;font-size:.82rem;font-weight:600;cursor:pointer"><input type="checkbox" id="keepIn" style="width:auto;margin:0" onchange="keepInSet(this.checked)"> Keep this computer signed in</label>
   </div>
 
   <!-- HUB LANDING VIEW -->
@@ -1439,9 +1440,14 @@ function showSessionWarn(){
   document.getElementById('sessStay').onclick=markSessionStart;
   document.getElementById('sessOut').onclick=sessionLogout;
 }
+function keepInOn(){ try{ return localStorage.getItem('ceKeepIn')==='1'; }catch(e){ return false; } }
+function keepInSet(on){ try{ if(on) localStorage.setItem('ceKeepIn','1'); else localStorage.removeItem('ceKeepIn'); }catch(e){} markSessionStart(); }
 async function checkSessionTimeout(){
   const { data: { session } } = await supabaseClient.auth.getSession();
+  var _kw=document.getElementById('keepInWrap'), _kc=document.getElementById('keepIn');
+  if(_kw) _kw.style.display=session?'flex':'none'; if(_kc) _kc.checked=keepInOn();
   if(!session) return;
+  if(keepInOn()){ markSessionStart(); return; }
   const loginTime = localStorage.getItem('session_login_time');
   if(!loginTime){
     markSessionStart();

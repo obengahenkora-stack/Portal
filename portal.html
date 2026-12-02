@@ -920,6 +920,12 @@
       </div>
     </div>
 
+    <div class="card hidden" id="loadCard">
+      <label>Exam capacity test (owner)</label>
+      <div class="hint">Sends 100 pretend students to the exam service at the same moment and reports how many were answered and how fast. It only reads, so nothing is saved and no real student is affected. Run it a day before a big exam.</div>
+      <button type="button" onclick="ltRun()" id="ltBtn" style="margin-top:8px">Run test</button>
+      <div id="ltOut" style="margin-top:10px"></div>
+    </div>
     <div class="card hidden" id="errCard">
       <label>Error Reports (owner)</label>
       <div class="hint">Pages quietly report when something breaks for a student or lecturer. No names, index numbers or emails are kept. Reports older than 30 days are removed automatically.</div>
@@ -2113,6 +2119,7 @@ var _OWN_TILES=[
  {g:'Fix and maintain',id:'allSessionsCard',t:'All Saved Sessions',d:'See every session and who took it.',i:'list'},
  {g:'Fix and maintain',id:'practiceCard',t:'Practice Lab',d:'A safe test course to try everything.',i:'flask',c:'t-lab'},
  {g:'Fix and maintain',id:'errCard',t:'Error Reports',d:'See what is breaking for students and staff.',i:'db'},
+ {g:'Fix and maintain',id:'loadCard',t:'Exam Capacity Test',d:'Check the exam service can carry a full lab.',i:'db'},
  {g:'Fix and maintain',id:'healthCard',t:'Data Health Check',d:'Find mistyped index numbers and double accounts.',i:'db'},
  {g:'Fix and maintain',id:'dbMigrateCard',t:'Database Upgrade',d:'Check, back up and migrate storage.',i:'db'},
  {g:'Fix and maintain',id:'attendanceCleanupCard',t:'End of Semester',d:'Clear records before a new semester.',i:'reset',c:'t-danger'}
@@ -2168,7 +2175,7 @@ function lchGo(k,id){
 }
 
 /* move the owner-only cards into the Owner Tools page */
-function ownMoveCards(){ var v=document.getElementById('ownerView'); if(!v) return; ['activityCard','teamAccessCard','settingsCard','backupCard','restoreCard','digestCard','deleteCourseCard','renameCourseCard','rosterEditCard','allSessionsCard','practiceCard','errCard','healthCard','dbMigrateCard','attendanceCleanupCard'].forEach(function(id){ var e=document.getElementById(id); if(e && e.parentNode!==v) v.appendChild(e); }); }
+function ownMoveCards(){ var v=document.getElementById('ownerView'); if(!v) return; ['loadCard','activityCard','teamAccessCard','settingsCard','backupCard','restoreCard','digestCard','deleteCourseCard','renameCourseCard','rosterEditCard','allSessionsCard','practiceCard','errCard','healthCard','dbMigrateCard','attendanceCleanupCard'].forEach(function(id){ var e=document.getElementById(id); if(e && e.parentNode!==v) v.appendChild(e); }); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ownMoveCards); else ownMoveCards();
 function attRenderTiles(){ lchRender('att'); lchRender('tch'); lchRender('own'); }
 function attGo(id){ lchGo('att',id); }
@@ -2274,7 +2281,7 @@ async function onAuthReady(showToast){
   var _at=document.getElementById('atRiskCard'); if(_at){ _at.classList.remove('hidden'); try{ atrInit(); }catch(e){} }
   var _ex=document.getElementById('examCard'); if(_ex){ _ex.classList.remove('hidden'); try{ examInit(); }catch(e){} }
   var _sc=document.getElementById('selfieCard'); if(_sc){ _sc.classList.remove('hidden'); try{ sfInit(); }catch(e){} }
-  if(canManageRosters()){ document.getElementById('attendanceDeleteCard').classList.remove('hidden'); document.getElementById('attPdfCard').classList.remove('hidden'); if(isOwner()){ document.getElementById('healthCard').classList.remove('hidden'); document.getElementById('errCard').classList.remove('hidden'); document.getElementById('dbMigrateCard').classList.remove('hidden'); try{dbmStatus();}catch(e){} document.getElementById('allSessionsCard').classList.remove('hidden'); try{asLoad();}catch(e){} } document.getElementById('attendanceEditCard').classList.remove('hidden'); try{aeInit();}catch(e){} if(isOwner()){ document.getElementById('rosterEditCard').classList.remove('hidden'); try{reInit();}catch(e){} } } try{delAttInit();}catch(e){}
+  if(canManageRosters()){ document.getElementById('attendanceDeleteCard').classList.remove('hidden'); document.getElementById('attPdfCard').classList.remove('hidden'); if(isOwner()){ document.getElementById('healthCard').classList.remove('hidden'); document.getElementById('errCard').classList.remove('hidden'); document.getElementById('loadCard').classList.remove('hidden'); document.getElementById('dbMigrateCard').classList.remove('hidden'); try{dbmStatus();}catch(e){} document.getElementById('allSessionsCard').classList.remove('hidden'); try{asLoad();}catch(e){} } document.getElementById('attendanceEditCard').classList.remove('hidden'); try{aeInit();}catch(e){} if(isOwner()){ document.getElementById('rosterEditCard').classList.remove('hidden'); try{reInit();}catch(e){} } } try{delAttInit();}catch(e){}
   lmInit();
   loadAttendanceCourseOptions();
   const dateInput = document.getElementById('attendanceDateInput');
@@ -2850,6 +2857,22 @@ async function erClear(){
   if(!confirm('Delete all error reports?')) return;
   var r=await window._bkErrs({action:'clear'});
   document.getElementById('erOut').textContent=r.ok?('Cleared '+r.json.removed+' reports.'):(r.error||'Could not clear.');
+}
+
+async function ltRun(){
+  var out=document.getElementById('ltOut'), btn=document.getElementById('ltBtn'), N=100;
+  btn.disabled=true; out.textContent='Running...';
+  try{
+    var s=(await supabaseClient.auth.getSession()).data.session; if(!s) throw new Error('Sign in first.');
+    var url=SUPABASE_URL+'/functions/v1/exams', t0=performance.now(), times=[], ok=0, bad=0, codes={};
+    var one=function(i){ var a=performance.now(); return fetch(url,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':s.access_token},body:JSON.stringify({action:'stu_oe_list',asTest:'TEST00'+(1+i%8)})}).then(function(r){ times.push(performance.now()-a); if(r.ok) ok++; else { bad++; codes[r.status]=(codes[r.status]||0)+1; } return r.text(); }).catch(function(){ times.push(performance.now()-a); bad++; codes.net=(codes.net||0)+1; }); };
+    var all=[]; for(var i=0;i<N;i++) all.push(one(i)); await Promise.all(all);
+    times.sort(function(a,b){return a-b;});
+    var med=times[Math.floor(times.length/2)], p95=times[Math.floor(times.length*0.95)], mx=times[times.length-1];
+    var good=ok>=N*0.98 && p95<8000;
+    out.innerHTML='<div style="font-weight:700;color:'+(good?'#0a7a3d':'#b4281e')+'">'+(good?'Passed':'Needs attention')+'</div><div class="hint">'+ok+' of '+N+' answered. Typical '+(med/1000).toFixed(1)+' s, slowest 1 in 20: '+(p95/1000).toFixed(1)+' s, slowest '+(mx/1000).toFixed(1)+' s. Whole test took '+((performance.now()-t0)/1000).toFixed(1)+' s.'+(bad?' Failed: '+JSON.stringify(codes):'')+'</div>';
+  }catch(e){ out.textContent=e.message||'Test could not run.'; }
+  btn.disabled=false;
 }
 async function hcScan(){
   var out=document.getElementById('hcOut'), b=document.getElementById('hcBtn'); out.innerHTML='<div class="empty">Scanning every record...</div>'; b.disabled=true;

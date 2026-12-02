@@ -827,6 +827,7 @@
         <select id="rgGroup"><option value="">Whole level</option><option value="A">Class A</option><option value="B">Class B</option><option value="C">Class C</option><option value="D">Class D</option></select>
         <select id="rgDept" style="grid-column:1/-1"><option value="">All programmes</option><option value="Civil Engineering">Civil Engineering</option><option value="Environmental Engineering">Environmental Engineering</option></select>
         <div style="grid-column:1/-1;display:flex;align-items:center;gap:10px"><span class="hint" style="margin:0">Students per group</span><input type="number" id="rgSize" value="5" min="2" max="50" style="width:90px;margin:0"></div>
+        <label style="grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer"><input type="checkbox" id="rgMix" style="width:auto;margin:0"> Mix the classes: each group gets students from different classes, e.g. one from A and one from B (choose "Whole level")</label>
         <label style="grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;cursor:pointer"><input type="checkbox" id="rgSpread" checked style="width:auto;margin:0"> Spread the women evenly across the groups</label>
       </div>
       <button type="button" id="rgBtn" onclick="rgMake()" style="margin-top:10px;width:100%">Make groups</button>
@@ -834,7 +835,9 @@
       <div id="rgOut" class="hidden" style="margin-top:8px">
         <div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px">
           <b style="font-size:.9rem">Make my own group</b>
-          <div class="hint">Type the index numbers (one per line or separated by commas). They become a frozen group and everyone else is reshuffled.</div>
+          <div class="hint">Search a student and tap to add, or type index numbers or names (one per line or separated by commas). They become a frozen group and everyone else is reshuffled.</div>
+          <input type="text" id="rgFind" oninput="rgFind()" placeholder="Search by name or index number" style="margin-top:6px;width:100%">
+          <div id="rgFindList" style="margin-top:4px"></div>
           <textarea id="rgFixed" rows="3" placeholder="e.g. UEN1234567, UEN2345678" style="margin-top:6px;width:100%"></textarea>
           <button type="button" class="secondary" onclick="rgAddFixed()" style="margin-top:6px">Freeze these as a group and reshuffle the rest</button>
           <div id="rgFixedMsg" class="hint" style="margin-top:4px"></div>
@@ -2980,9 +2983,22 @@ function rgShow(){
   document.getElementById('rgList').innerHTML=_rg.groups.map(function(g,gi){ var f=(_rg.fz||{})[gi]; return '<div style="border:1px solid '+(f?'#2e7d32':'#ddd')+';border-radius:8px;padding:8px;margin-top:8px'+(f?';background:rgba(46,125,50,.08)':'')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>Group '+(gi+1)+'</b> <span class="hint">('+g.length+')</span></span><button type="button" class="secondary" onclick="rgFz('+gi+')" style="padding:4px 10px;font-size:.8rem">'+(f?'Frozen - tap to unfreeze':'Freeze this group')+'</button></div>'+g.map(function(s,si){ return '<div class="hint" style="margin:2px 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><span'+(s.l?' style="font-weight:700;color:var(--text)"':'')+'>'+escapeHtml(s.i)+' &nbsp; '+escapeHtml(s.n)+(s.l?' &nbsp;(Leader)':'')+'</span><button type="button" class="secondary" onclick="rgLead('+gi+','+si+')" style="padding:2px 8px;font-size:.75rem">'+(s.l?'Remove leader':'Make leader')+'</button></div>'; }).join('')+'</div>'; }).join('');
 }
 function rgLead(gi,si){ var g=_rg.groups[gi], was=g[si].l; g.forEach(function(s){ delete s.l; }); if(!was) g[si].l=1; rgShow(); }
+function rgFind(){
+  var q=document.getElementById('rgFind').value.trim().toLowerCase(), box=document.getElementById('rgFindList');
+  if(q.length<2){ box.innerHTML=''; return; }
+  var r=(_rg.pool||[]).filter(function(s){ return s.n.toLowerCase().indexOf(q)>=0||s.i.toLowerCase().indexOf(q)>=0; }).slice(0,8);
+  box.innerHTML=r.length?r.map(function(s){ return '<button type="button" class="secondary" onclick="rgPick(\''+s.i+'\')" style="display:block;width:100%;text-align:left;padding:5px 8px;margin-top:3px;font-size:.82rem">'+escapeHtml(s.n)+' &middot; '+escapeHtml(s.i)+(s.c?' &middot; Class '+escapeHtml(s.c):'')+'</button>'; }).join(''):'<div class="hint">No match.</div>';
+}
+function rgPick(i){ var t=document.getElementById('rgFixed'); if(t.value.toUpperCase().indexOf(i)<0) t.value=(t.value?t.value.replace(/\s+$/,'')+'\n':'')+i; document.getElementById('rgFind').value=''; document.getElementById('rgFindList').innerHTML=''; }
 function rgAddFixed(){
   var m=document.getElementById('rgFixedMsg'), t=document.getElementById('rgFixed');
-  var ids=(t.value.toUpperCase().match(/[A-Z]{3}\d{7}/g)||[]).filter(function(x,k,a){return a.indexOf(x)===k;});
+  var ids=[], unk=[];
+  t.value.split(/[\n,;]+/).map(function(x){return x.trim();}).filter(Boolean).forEach(function(tok){
+    var ix=tok.toUpperCase().replace(/\s+/g,''); if(/^[A-Z]{3}\d{7}$/.test(ix)){ ids.push(ix); return; }
+    var q=tok.toLowerCase(), hit=(_rg.pool||[]).filter(function(s){ return s.n.toLowerCase().indexOf(q)>=0; });
+    if(hit.length===1) ids.push(hit[0].i); else unk.push(tok+(hit.length>1?' ('+hit.length+' students match, be more exact)':' (not found)')); });
+  if(unk.length){ m.textContent='Check: '+unk.join('; '); return; }
+  ids=ids.filter(function(x,k,a){return a.indexOf(x)===k;});
   if(!ids.length){ m.textContent='Type at least one index number.'; return; }
   var by={}; (_rg.pool||[]).forEach(function(s){ by[s.i]=s; });
   var bad=ids.filter(function(i){return !by[i];}); if(bad.length){ m.textContent='Not in this class: '+bad.join(', '); return; }
@@ -2999,7 +3015,7 @@ async function rgMake(again){
     if(!again||!_rg.pool){
       var j=await teamApi({action:'stu_list'}); if(!j||!j.ok) throw new Error((j&&j.error)||'Could not get the student list. Sign in from the Faculty Console first.');
       var lv=document.getElementById('rgLevel').value, gp=document.getElementById('rgGroup').value, dp=document.getElementById('rgDept').value;
-      _rg.pool=(j.rows||[]).filter(function(r){ return String(r.level||'')===lv && (!gp||String(r.class_group||'').toUpperCase()===gp) && (!dp||String(r.department||'')===dp) && r.index_number; }).map(function(r){ return {i:String(r.index_number).trim().toUpperCase(),n:String(r.name||'').trim(),f:String(r.gender||'')==='Female'}; });
+      _rg.pool=(j.rows||[]).filter(function(r){ return String(r.level||'')===lv && (!gp||String(r.class_group||'').toUpperCase()===gp) && (!dp||String(r.department||'')===dp) && r.index_number; }).map(function(r){ return {i:String(r.index_number).trim().toUpperCase(),n:String(r.name||'').trim(),f:String(r.gender||'')==='Female',c:String(r.class_group||'').toUpperCase()}; });
       var seen={}; _rg.pool=_rg.pool.filter(function(s){ if(seen[s.i]) return false; seen[s.i]=1; return true; });
       _rg.editId=null; rgEditNote(); _rg.title='Level '+lv+(gp?' Class '+gp:'')+(dp?' '+dp:'');
     }
@@ -3012,13 +3028,16 @@ async function rgMake(again){
     for(var g=0;g<gc;g++) caps.push(base+(g<extra?1:0));
     for(var c=caps.length-1;c>0;c--){ var cc=rgRand(c+1), ct=caps[c]; caps[c]=caps[cc]; caps[cc]=ct; }
     _rg.groups=caps.map(function(){ return []; });
-    var spread=document.getElementById('rgSpread').checked, note='';
-    if(spread){
-      var wom=pool.filter(function(s){return s.f;}), oth=pool.filter(function(s){return !s.f;});
-      wom.forEach(function(s){ var best=-1,bw=1e9,bf=-1; _rg.groups.forEach(function(gr,gi){ if(gr.length>=caps[gi]) return; var w=gr.filter(function(x){return x.f;}).length; if(w<bw||(w===bw&&(caps[gi]-gr.length)>bf)){ bw=w; bf=caps[gi]-gr.length; best=gi; } }); _rg.groups[best].push(s); });
-      oth.forEach(function(s){ var best=-1,bf=-1; _rg.groups.forEach(function(gr,gi){ var fr=caps[gi]-gr.length; if(fr>bf){ bf=fr; best=gi; } }); _rg.groups[best].push(s); });
-      var wc=_rg.groups.map(function(gr){ return gr.filter(function(x){return x.f;}).length; });
-      note=' Women in each group: '+Math.min.apply(null,wc)+(Math.max.apply(null,wc)!==Math.min.apply(null,wc)?' to '+Math.max.apply(null,wc):'')+' ('+wom.length+' women in total).';
+    var spread=document.getElementById('rgSpread').checked, mix=document.getElementById('rgMix').checked, note='';
+    if(spread||mix){
+      var wom=pool.filter(function(s){return s.f;});
+      var ord=spread?wom.concat(pool.filter(function(s){return !s.f;})):pool.slice();
+      ord.forEach(function(s){ var best=-1,bs=null; _rg.groups.forEach(function(gr,gi){ if(gr.length>=caps[gi]) return;
+        var sc=[(spread&&s.f)?gr.filter(function(x){return x.f;}).length:0, mix?gr.filter(function(x){return x.c===s.c;}).length:0, -(caps[gi]-gr.length)];
+        if(!bs||sc[0]<bs[0]||(sc[0]===bs[0]&&(sc[1]<bs[1]||(sc[1]===bs[1]&&sc[2]<bs[2])))){ bs=sc; best=gi; } }); _rg.groups[best].push(s); });
+      if(spread){ var wc=_rg.groups.map(function(gr){ return gr.filter(function(x){return x.f;}).length; });
+        note=' Women in each group: '+Math.min.apply(null,wc)+(Math.max.apply(null,wc)!==Math.min.apply(null,wc)?' to '+Math.max.apply(null,wc):'')+' ('+wom.length+' women in total).'; }
+      if(mix) note+=' Classes are mixed in each group.';
       _rg.groups.forEach(function(gr){ for(var q=gr.length-1;q>0;q--){ var w=rgRand(q+1), t2=gr[q]; gr[q]=gr[w]; gr[w]=t2; } });
     } else { var at=0; for(var g2=0;g2<gc;g2++){ _rg.groups[g2]=pool.slice(at,at+caps[g2]); at+=caps[g2]; } }
     if(kept.some(function(g){return g;})){ var ng=_rg.groups.slice(), out=[], nf={}; kept.forEach(function(g,gi){ if(g){ nf[out.length]=1; out.push(g); } else if(ng.length) out.push(ng.shift()); }); while(ng.length) out.push(ng.shift()); _rg.groups=out; _rg.fz=nf; } else _rg.fz={};

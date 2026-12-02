@@ -1901,6 +1901,7 @@ function hubGreet(){
 setInterval(hubGreet,2000); document.addEventListener('DOMContentLoaded',function(){ setTimeout(hubGreet,500); });
 function exaGo(id){ ['onlineExamCard','assignCard'].forEach(function(c){ var e=document.getElementById(c); if(e) e.classList.toggle('pane-off', c!==id); }); var t=document.getElementById('exaTiles'),b=document.getElementById('exaBack'); if(t) t.classList.toggle('pane-off',!!id); if(b) b.classList.toggle('hidden',!id); window.scrollTo(0,0); }
 function switchTab(tab){
+  try{ if(!window._restoring) sessionStorage.setItem('ce_tab',tab); }catch(e){}
   if((tab==='attendance'||tab==='teacher'||tab==='owner') && !window._authGate && typeof supabaseClient!=='undefined'){
     try{ supabaseClient.auth.getSession().then(function(r){ if(!r||!r.data||!r.data.session){ window._authGate=1; try{ switchTab('hub'); }finally{ window._authGate=0; } } }).catch(function(){}); }catch(e){}
   }
@@ -1919,6 +1920,14 @@ function switchTab(tab){
   if(tab === 'attendance'){ attGo(null); } if(tab === 'teacher'){ tchGo(null); } if(tab === 'owner'){ if(!isOwner()){ switchTab('hub'); return; } ownGo(null); }
 }
 
+
+// after a refresh, return to the section you were in (once sign-in is ready)
+(function(){ var saved=''; try{ saved=sessionStorage.getItem('ce_tab')||''; }catch(e){}
+  if(!saved||saved==='hub') return; var tries=0;
+  var t=setInterval(function(){ tries++; if(tries>40){ clearInterval(t); return; }
+    if(typeof supabaseClient==='undefined'||typeof isOwner!=='function') return;
+    supabaseClient.auth.getSession().then(function(r){ if(!r||!r.data||!r.data.session||!currentUserRole||(saved==='owner'&&!isOwner())) return; if(window._restDone) return; window._restDone=1; clearInterval(t); window._restoring=1; try{ switchTab(saved); }finally{ window._restoring=0; } }).catch(function(){});
+  },500); })();
 
 function attMode(m){
   document.querySelectorAll('#attModes button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-m')===m); });

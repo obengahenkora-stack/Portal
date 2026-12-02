@@ -3093,6 +3093,7 @@ function rgAddFixed(){
 }
 function rgFz(gi){ _rg.fz=_rg.fz||{}; if(_rg.fz[gi]) delete _rg.fz[gi]; else _rg.fz[gi]=1; rgShow(); }
 async function rgMake(again){
+  if(!again && _rg.groups.length && Object.keys(_rg.fz||{}).length && confirm('You have '+Object.keys(_rg.fz).length+' frozen group(s). Keep them as they are and reshuffle only the others?\n\nOK = keep the frozen groups.\nCancel = start again from nothing.')) again=true;
   var b=document.getElementById('rgBtn'), m=document.getElementById('rgMsg'); b.disabled=true; m.textContent='Getting the class...';
   try{
     if(!again||!_rg.pool){

@@ -362,6 +362,7 @@
     <span id="whoInDot" style="width:11px;height:11px;border-radius:50%;background:#9aa3ad;flex:none;"></span>
     <span id="whoInText" style="font-weight:700;">Not signed in</span>
     <span id="whoInSub" style="color:var(--muted);"></span>
+    <span id="deskWrap" style="display:none;align-items:center;gap:6px;flex-basis:100%;font-size:.82rem;font-weight:600">Who is at this desk now? <input type="text" id="deskName" placeholder="Type the person's name" maxlength="60" style="width:200px;margin:0;padding:6px 10px" oninput="deskSet(this.value)"><span id="deskHint" style="color:#b4281e;font-weight:600"></span></span>
     <label id="keepInWrap" style="margin-left:auto;display:none;align-items:center;gap:6px;font-size:.82rem;font-weight:600;cursor:pointer"><input type="checkbox" id="keepIn" style="width:auto;margin:0" onchange="keepInSet(this.checked)"> Keep this computer signed in</label>
   </div>
 
@@ -1441,11 +1442,15 @@ function showSessionWarn(){
   document.getElementById('sessOut').onclick=sessionLogout;
 }
 function keepInOn(){ try{ return localStorage.getItem('ceKeepIn')==='1'; }catch(e){ return false; } }
+function deskGet(){ try{ return keepInOn()?(localStorage.getItem('ceDeskName')||'').trim():''; }catch(e){ return ''; } }
+function deskSet(v){ try{ localStorage.setItem('ceDeskName',String(v||'').trim().slice(0,60)); }catch(e){} deskHintUpd(); }
+function deskHintUpd(){ var h=document.getElementById('deskHint'); if(h) h.textContent=(keepInOn()&&!deskGet())?'Type a name so records show who did the work.':''; }
 function keepInSet(on){ try{ if(on) localStorage.setItem('ceKeepIn','1'); else localStorage.removeItem('ceKeepIn'); }catch(e){} markSessionStart(); }
 async function checkSessionTimeout(){
   const { data: { session } } = await supabaseClient.auth.getSession();
   var _kw=document.getElementById('keepInWrap'), _kc=document.getElementById('keepIn');
   if(_kw) _kw.style.display=session?'flex':'none'; if(_kc) _kc.checked=keepInOn();
+  var _dw=document.getElementById('deskWrap'); if(_dw){ var _on=!!session&&keepInOn(); _dw.style.display=_on?'flex':'none'; var _dn=document.getElementById('deskName'); if(_on&&_dn&&document.activeElement!==_dn&&_dn.value!==(localStorage.getItem('ceDeskName')||'')) _dn.value=localStorage.getItem('ceDeskName')||''; deskHintUpd(); }
   if(!session) return;
   if(keepInOn()){ markSessionStart(); return; }
   const loginTime = localStorage.getItem('session_login_time');
@@ -1595,7 +1600,7 @@ function auditNote(p){
   else detail=(p.title||(p.as&&p.as.title)||(p.exam&&p.exam.title)||'');
   supabaseClient.auth.getSession().then(({data:{session}})=>{
     if(!session) return;
-    fetch(SUPABASE_URL+'/functions/v1/audit',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':session.access_token},body:JSON.stringify({action:'audit_add',what:M[a],detail:String(detail||'').slice(0,200),course:String(course||'').slice(0,80)})}).catch(()=>{});
+    fetch(SUPABASE_URL+'/functions/v1/audit',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':session.access_token},body:JSON.stringify({action:'audit_add',what:M[a],detail:String((deskGet()?'By '+deskGet()+'. ':'')+(detail||'')).slice(0,200),course:String(course||'').slice(0,80)})}).catch(()=>{});
   }).catch(()=>{});
 }
 async function auditApi(payload){
@@ -4296,7 +4301,8 @@ setInterval(updateLiveDateTime, 1000 * 30);
 
 function _actor(){
   const nm=(currentUserName && currentUserName!=='Owner')?currentUserName:(window._whoOwnerName||currentUserName||currentUserEmail||'Unknown');
-  return { name:nm, email:currentUserEmail||'', role:currentUserRole||'', at:new Date().toISOString() };
+  var dk=deskGet();
+  return { name:dk?(dk+' ('+nm+')'):nm, email:currentUserEmail||'', role:currentUserRole||'', at:new Date().toISOString() };
 }
 function _stamp(rec, prev, how){
   const a=_actor(); if(how) a.how=how;

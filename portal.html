@@ -428,7 +428,6 @@
       <button type="button" id="hubOwnerTile" class="att-tile hidden" onclick="switchTab('owner')" style="--g1:#64748b;--g2:#0f172a;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.2-.5-.5-2.2z"/></svg></span><span class="att-tt">Owner Tools</span><span class="att-td">Fix and look after the whole portal.</span></button>
       <button type="button" class="att-tile" onclick="switchTab('chat')" style="--g1:#8b5cf6;--g2:#ec4899;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="att-tt">Chat <span id="hubChatBadge" style="display:none;background:#f43f5e;color:#fff;border-radius:999px;font-size:.72rem;font-weight:700;padding:2px 9px;margin-left:6px;text-transform:none;letter-spacing:0"></span></span><span class="att-td">Message students and colleagues. See who is online.</span></button>
       <button type="button" class="att-tile" onclick="switchTab('qa')" style="--g1:#f59e0b;--g2:#ef4444;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span class="att-tt">Q&amp;A Board</span><span class="att-td">See student questions and post answers.</span></button>
-      <a id="hubStudentTile" class="att-tile hidden" href="dashboard.html" style="--g1:#06b6d4;--g2:#3b82f6;text-decoration:none;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span class="att-tt">Students Dashboard</span><span class="att-td">Registered students, search by index number, view any student's page.</span></a>
     </div>
     </div>
   </div>
@@ -832,6 +831,9 @@
       <div class="att-title">Owner Tools</div>
       <div class="hint" style="margin-bottom:4px;">For fixing and looking after the whole portal. Only you see this.</div>
       <div id="ownTiles"></div>
+      <div class="att-group">Students</div><div class="att-grid">
+<a id="hubStudentTile" class="att-tile hidden" href="dashboard.html" style="--g1:#06b6d4;--g2:#3b82f6;text-decoration:none;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span class="att-tt">Students Dashboard</span><span class="att-td">Registered students, search by index number, view any student's page.</span></a>
+      </div>
     </div>
     <button class="navback hidden" id="ownBackBar" onclick="ownGo(null)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>All attendance tools</button>
   </div>

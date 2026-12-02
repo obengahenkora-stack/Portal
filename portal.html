@@ -842,6 +842,7 @@
           <div class="hint" id="rgSendHint">Download first, then send. Each student sees their own group and their group-mates' names on their dashboard.</div>
           <input type="text" id="rgCourse" placeholder="Course name, e.g. CIVE 201" maxlength="60" style="margin-top:6px">
           <input type="text" id="rgTitle" placeholder="What for? e.g. Group project (optional)" maxlength="80" style="margin-top:6px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:.85rem;margin-top:8px;cursor:pointer"><input type="checkbox" id="rgContacts" checked style="width:auto;margin:0"> Share phone numbers and emails with group-mates (only members of the same group see them)</label>
           <button type="button" id="rgSendBtn" onclick="rgSend()" style="margin-top:8px;width:100%" disabled>Send to students</button>
           <div id="rgSendMsg" class="hint" style="margin-top:6px"></div>
         </div>
@@ -3001,15 +3002,15 @@ async function rgCall(payload){
 async function rgSend(){
   var m=document.getElementById('rgSendMsg'), b=document.getElementById('rgSendBtn'), course=document.getElementById('rgCourse').value.trim(), title=document.getElementById('rgTitle').value.trim();
   if(!_rg.groups.length) return; if(course.length<2){ m.textContent='Type the course name first.'; return; }
-  var n=_rg.groups.reduce(function(a,g){return a+g.length;},0);
-  if(!confirm('Send these '+_rg.groups.length+' groups to '+n+' students for '+course+(title?' ('+title+')':'')+'? Each student will see their group and the names of their group-mates.')) return;
+  var n=_rg.groups.reduce(function(a,g){return a+g.length;},0), ct=document.getElementById('rgContacts').checked;
+  if(!confirm('Send these '+_rg.groups.length+' groups to '+n+' students for '+course+(title?' ('+title+')':'')+'? Each student will see their group and the names of their group-mates'+(ct?', with their phone numbers and emails':'')+'.')) return;
   b.disabled=true; m.textContent='Sending...';
-  try{ var j=await rgCall({action:'grp_publish',course:course,title:title,groups:_rg.groups.map(function(g){ return g.map(function(s){ return {i:s.i,n:s.n}; }); })}); m.textContent='Sent: '+j.groups+' groups, '+j.students+' students can now see their group.'; rgSent(); }
+  try{ var j=await rgCall({action:'grp_publish',course:course,title:title,contacts:ct,groups:_rg.groups.map(function(g){ return g.map(function(s){ return {i:s.i,n:s.n}; }); })}); m.textContent='Sent: '+j.groups+' groups, '+j.students+' students can now see their group.'; rgSent(); }
   catch(e){ m.textContent=String(e.message||e); b.disabled=false; }
 }
 async function rgSent(){
   var box=document.getElementById('rgSent'); if(!box) return; box.textContent='Loading...';
-  try{ var j=await rgCall({action:'grp_list'}); box.innerHTML=(j.sets||[]).length?j.sets.map(function(s){ return '<div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px"><b>'+escapeHtml(s.course)+'</b>'+(s.title?' &middot; '+escapeHtml(s.title):'')+'<div class="hint" style="margin:2px 0">'+s.groups+' groups, '+s.students+' students &middot; '+escapeHtml(new Date(s.at).toLocaleDateString())+'</div><button type="button" class="secondary" onclick="rgRemove(\''+s.id+'\')" style="padding:6px 12px">Remove from students</button></div>'; }).join(''):'<div class="hint">Nothing sent yet.</div>'; }
+  try{ var j=await rgCall({action:'grp_list'}); box.innerHTML=(j.sets||[]).length?j.sets.map(function(s){ return '<div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px"><b>'+escapeHtml(s.course)+'</b>'+(s.title?' &middot; '+escapeHtml(s.title):'')+'<div class="hint" style="margin:2px 0">'+s.groups+' groups, '+s.students+' students'+(s.contacts?' (contacts shared)':'')+' &middot; '+escapeHtml(new Date(s.at).toLocaleDateString())+'</div><button type="button" class="secondary" onclick="rgRemove(\''+s.id+'\')" style="padding:6px 12px">Remove from students</button></div>'; }).join(''):'<div class="hint">Nothing sent yet.</div>'; }
   catch(e){ box.textContent=String(e.message||e); }
 }
 async function rgRemove(id){ if(!confirm('Remove this list? Students will no longer see it.')) return; try{ await rgCall({action:'grp_delete',id:id}); }catch(e){ alert(String(e.message||e)); } rgSent(); }

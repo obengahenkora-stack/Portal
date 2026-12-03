@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ce-portal-v276';
+const CACHE_NAME = 'ce-portal-v277';
 const urlsToCache = [
   'index.html',
   'theme.css',
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (event) => {
   if(url.indexOf('supabase.co') >= 0 || url.indexOf('jsonbin.io') >= 0){ return; }
   // Network-first. Every successful page/script is remembered so the portal can open offline later.
   event.respondWith(
-    fetch(req).then((res) => {
+    fetch(req, { cache: 'no-cache' }).then((res) => {
       if(res && (res.ok || res.type === 'opaque')){
         const copy = res.clone();
         caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});

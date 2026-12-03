@@ -2114,7 +2114,7 @@ async function submitIssueReport(){
     const rr = await _binCall({action:'report_add', course:course, issue:issue, email:email});
     if(!rr || !rr.ok) throw new Error((rr && rr.error) || "Could not save your report. Please try again.");
 
-    if(window.emailjs){
+    if(false && window.emailjs){ // alerts now go out as one daily summary (alert function)
       try{
         const _to = (rr.notify && rr.notify.length) ? rr.notify : ['obengahenkora@gmail.com'];
         for(const _t of _to){

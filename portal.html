@@ -3227,37 +3227,51 @@ async function gwCall(p){
 async function gwOpen(id){
   var box=document.getElementById('gwPanel'); box.innerHTML='<div class="hint">Loading...</div>'; _gw.id=id;
   try{ var j=await gwCall({action:'gw_get',id:id}); _gw.groups=j.groups; var w=j.work;
-    _gw.vers=w&&w.versions&&w.versions.length?w.versions.map(function(v){return v.t;}):[''];
-    _gw.title=w?w.title:''; _gw.due=w?w.due:''; _gw.had=!!w; gwDraw(w); }
+    _gw.vers=w&&w.versions&&w.versions.length?w.versions.map(function(v){return {t:v.t||'',f:v.f||null};}):[{t:'',f:null}];
+    _gw.title=w?w.title:''; _gw.due=w?w.due:''; _gw.had=!!w; gwDraw(); }
   catch(e){ box.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
 }
-function gwKeep(){ var t=document.getElementById('gwTitle'), d=document.getElementById('gwDue'); if(t) _gw.title=t.value; if(d) _gw.due=d.value; document.querySelectorAll('.gwV').forEach(function(x,i){ _gw.vers[i]=x.value; }); }
-function gwDraw(w){
+function gwKeep(){ var t=document.getElementById('gwTitle'), d=document.getElementById('gwDue'); if(t) _gw.title=t.value; if(d) _gw.due=d.value; document.querySelectorAll('.gwV').forEach(function(x,i){ if(_gw.vers[i]) _gw.vers[i].t=x.value; }); }
+function gwSize(n){ return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'; }
+function gwDraw(){
   var many=_gw.vers.length>1;
   var h='<div class="dp-item" style="border-left-color:#6d28d9;margin-top:12px"><b>Coursework for these '+_gw.groups+' groups</b>'
-   +'<div class="hint" style="margin:4px 0 8px">One task for everyone, or add versions (A, B, C). Each group is given one version at random, shared out evenly. Students see only their own.</div>'
+   +'<div class="hint" style="margin:4px 0 8px">One task for everyone, or add versions (A, B, C). Each group is given one version at random, shared out evenly. Students see only their own. A version can have text, a file, or both.</div>'
    +'<input type="text" id="gwTitle" placeholder="Title, e.g. Assignment 2" value="'+escapeHtml(_gw.title||'')+'">'
    +'<input type="text" id="gwDue" placeholder="Deadline (optional), e.g. Friday 12 Dec, 5pm" value="'+escapeHtml(_gw.due||'')+'">'
-   +_gw.vers.map(function(v,i){ return '<div style="margin-top:8px"><b>'+(many?'Version '+String.fromCharCode(65+i):'Coursework')+'</b>'+(many?' <a href="#" onclick="gwDel('+i+');return false" style="font-size:.85rem;color:#b00020">remove</a>':'')+'<textarea class="gwV" rows="4" placeholder="Type the instructions students must follow">'+escapeHtml(v)+'</textarea></div>'; }).join('')
-   +(_gw.vers.length<8?'<button type="button" class="secondary" style="margin-top:8px" onclick="gwAdd()">+ Add another version</button>':'')
+   +_gw.vers.map(function(v,i){ return '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)"><b>'+(many?'Version '+String.fromCharCode(65+i):'Coursework')+'</b>'+(many?' <a href="#" onclick="gwDel('+i+');return false" style="font-size:.85rem;color:#b00020">remove</a>':'')
+     +'<textarea class="gwV" rows="3" placeholder="Short instructions (optional if you attach a file)">'+escapeHtml(v.t||'')+'</textarea>'
+     +'<div style="margin-top:6px">'+(v.f?'<span style="font-size:.9rem">&#128206; '+escapeHtml(v.f.n)+' ('+gwSize(v.f.s)+')</span> <a href="#" onclick="gwNoFile('+i+');return false" style="font-size:.85rem;color:#b00020">remove file</a>':'<label class="secondary" style="display:inline-block;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0">Attach a file (PDF or Word)<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg" style="display:none" onchange="gwFile('+i+',this)"></label>')+'</div></div>'; }).join('')
+   +(_gw.vers.length<8?'<button type="button" class="secondary" style="margin-top:10px" onclick="gwAdd()">+ Add another version</button>':'')
    +'<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="background:#6d28d9" onclick="gwSave(false)">'+(_gw.had?'Send again and reshuffle':'Send to groups')+'</button>'
-   +(_gw.had?'<button type="button" class="secondary" onclick="gwSave(true)">Update the text only (keep who got what)</button><button type="button" class="secondary" onclick="gwClear()">Remove coursework</button>':'')+'</div>'
+   +(_gw.had?'<button type="button" class="secondary" onclick="gwSave(true)">Update only (keep who got what)</button><button type="button" class="secondary" onclick="gwClear()">Remove coursework</button>':'')+'</div>'
    +'<div id="gwMsg" style="margin-top:8px"></div></div>';
   document.getElementById('gwPanel').innerHTML=h;
 }
-function gwAdd(){ gwKeep(); _gw.vers.push(''); gwDraw(); }
-function gwDel(i){ gwKeep(); _gw.vers.splice(i,1); if(!_gw.vers.length) _gw.vers=['']; gwDraw(); }
+function gwAdd(){ gwKeep(); _gw.vers.push({t:'',f:null}); gwDraw(); }
+function gwDel(i){ gwKeep(); _gw.vers.splice(i,1); if(!_gw.vers.length) _gw.vers=[{t:'',f:null}]; gwDraw(); }
+function gwNoFile(i){ gwKeep(); _gw.vers[i].f=null; gwDraw(); }
+async function gwFile(i,inp){
+  var f=inp.files&&inp.files[0]; if(!f) return; gwKeep(); var m=document.getElementById('gwMsg');
+  if(f.size>10*1048576){ m.innerHTML='<div class="msg err">That file is over 10 MB. Make it smaller and try again.</div>'; return; }
+  try{ m.textContent='Uploading '+f.name+'...';
+    var u=await gwCall({action:'gw_upload_url',id:_gw.id,name:f.name});
+    var up=await supabaseClient.storage.from('private-data').uploadToSignedUrl(u.path,u.token,f,{contentType:f.type||'application/octet-stream'});
+    if(up.error) throw new Error(up.error.message||'Upload failed.');
+    _gw.vers[i].f={p:u.path,n:f.name,s:f.size}; gwDraw(); document.getElementById('gwMsg').innerHTML='<div class="msg ok">File attached. Tap Send to groups to share it.</div>'; }
+  catch(e){ m.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
+}
 async function gwSave(keep){
   gwKeep(); var m=document.getElementById('gwMsg');
-  var vs=_gw.vers.map(function(t){return {t:t};}).filter(function(v){return v.t.trim();});
+  var vs=_gw.vers.filter(function(v){return (v.t||'').trim()||v.f;});
   if(!(_gw.title||'').trim()){ m.innerHTML='<div class="msg err">Give the coursework a title.</div>'; return; }
-  if(!vs.length){ m.innerHTML='<div class="msg err">Type the coursework.</div>'; return; }
+  if(!vs.length){ m.innerHTML='<div class="msg err">Type the coursework or attach a file.</div>'; return; }
   if(!keep && _gw.had && !confirm('This shares the versions out again, so some groups may get a different version from before. Continue?')) return;
   try{ m.textContent='Sending...'; var j=await gwCall({action:'gw_save',id:_gw.id,title:_gw.title,due:_gw.due,versions:vs,keep:!!keep}); _gw.had=true;
     m.innerHTML='<div class="msg ok">Sent. '+j.counts.map(function(c){return (j.counts.length>1?'Version '+c.k+': ':'')+c.groups+' groups';}).join(', ')+'. Students see it on their dashboard.</div>'; }
   catch(e){ m.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
 }
-async function gwClear(){ if(!confirm('Remove the coursework? Students will no longer see it.')) return; try{ await gwCall({action:'gw_clear',id:_gw.id}); _gw.had=false; _gw.vers=['']; _gw.title=''; _gw.due=''; gwDraw(); }catch(e){ alert(e.message||String(e)); } }
+async function gwClear(){ if(!confirm('Remove the coursework? Students will no longer see it.')) return; try{ await gwCall({action:'gw_clear',id:_gw.id}); _gw.had=false; _gw.vers=[{t:'',f:null}]; _gw.title=''; _gw.due=''; gwDraw(); }catch(e){ alert(e.message||String(e)); } }
 
 async function rgRemove(id){ if(!confirm('Remove this list? Students will no longer see it.')) return; try{ await rgCall({action:'grp_delete',id:id}); }catch(e){ alert(String(e.message||e)); } rgSent(); }
 function rgName(ext){ return 'Groups-'+_rg.title.replace(/\s+/g,'-')+'-'+new Date().toISOString().split('T')[0]+'.'+ext; }

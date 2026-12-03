@@ -851,6 +851,13 @@
       <div id="courseListDisplay" style="margin-top:14px;"></div>
     </div>
 
+    <div class="card" id="dupCard">
+      <label>Duplicate results</label>
+      <div class="hint">Finds a student's assessment saved twice. Exact copies can be removed in one tap; where the marks differ you pick the right one.</div>
+      <button type="button" onclick="dupScan()">Scan for duplicates</button>
+      <div id="dupOut" style="margin-top:12px"></div>
+    </div>
+
     <div class="card" id="rgCard">
       <div class="rg-hero"><div class="rg-hero-t">Random Groups</div><div class="rg-hero-s">Pick a class, set the rules, shuffle, then send each student their group.</div></div>
       <div class="rg-step"><span class="rg-n">1</span><b>Who is in the groups?</b></div>
@@ -4335,6 +4342,47 @@ async function _fetchBinReal(){
     try{ _binMem={stamp:stamp,text:JSON.stringify(bin)}; sessionStorage.setItem('binCacheS1',JSON.stringify(_binMem)); }catch(e){}
   }
   return bin;
+}
+
+
+/* ===== Duplicate results (owner) ===== */
+var _dup=null;
+function _dupKey(r){return [String(r.indexNumber||'').toLowerCase().replace(/[^a-z0-9]/g,''),String(r.course||'').toLowerCase(),String(r.assessmentName==null?'':r.assessmentName).trim().toLowerCase()].join('|');}
+async function dupScan(){
+  var o=document.getElementById('dupOut'); o.innerHTML='Scanning...';
+  try{
+    _binFresh=null; _binMem=null; try{ sessionStorage.removeItem('binCacheS1'); }catch(e){}
+    var bin=await fetchBin(), recs=bin.records||[], g={};
+    recs.forEach(function(r){ var k=_dupKey(r); (g[k]=g[k]||[]).push(r); });
+    var same=[], diff=[];
+    Object.keys(g).forEach(function(k){ var a=g[k]; if(a.length<2) return; (new Set(a.map(function(x){return String(x.score);})).size>1?diff:same).push(a); });
+    var junk=recs.filter(function(r){return /^\d+$/.test(String(r.assessmentName==null?'':r.assessmentName).trim());});
+    _dup={bin:bin,same:same,diff:diff,junk:junk};
+    var h='<div><b>'+same.length+'</b> exact copies (same marks) &nbsp; <b>'+diff.length+'</b> with different marks &nbsp; <b>'+junk.length+'</b> number-named</div>';
+    if(same.length||junk.length) h+='<button type="button" style="margin-top:10px" onclick="dupClean()">Remove exact copies'+(junk.length?' and number-named rows':'')+'</button>';
+    diff.forEach(function(a,i){
+      var r=a[0];
+      h+='<div style="margin-top:12px;padding:10px;border:1px solid #ddd;border-radius:12px"><b>'+esc(r.indexNumber)+'</b><br>'+esc(r.course||'')+' &middot; '+esc(r.assessmentName)+'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'
+        +a.map(function(x,j){return '<button type="button" style="margin:0;padding:8px 14px" onclick="dupKeep('+i+','+j+')">Keep '+esc(String(x.score))+'</button>';}).join('')+'</div></div>';
+    });
+    if(!same.length&&!diff.length&&!junk.length) h='No duplicates found.';
+    o.innerHTML=h;
+  }catch(e){ o.innerHTML='Could not scan: '+esc(e.message||String(e)); }
+}
+async function dupSave(drop){
+  var bin=_dup.bin; bin.records=(bin.records||[]).filter(function(r){return drop.indexOf(r)<0;});
+  await saveBin(bin);
+}
+async function dupClean(){
+  if(!_dup) return;
+  var drop=[]; _dup.same.forEach(function(a){ drop=drop.concat(a.slice(0,-1)); }); drop=drop.concat(_dup.junk);
+  if(!confirm('Remove '+drop.length+' rows? Exact copies keep one; number-named rows are deleted.')) return;
+  try{ await dupSave(drop); await dupScan(); }catch(e){ alert(e.message); }
+}
+async function dupKeep(i,j){
+  var a=_dup.diff[i]; if(!a) return;
+  if(!confirm('Keep '+a[j].score+' for '+a[j].indexNumber+' and delete the other?')) return;
+  try{ await dupSave(a.filter(function(_,x){return x!==j;})); await dupScan(); }catch(e){ alert(e.message); }
 }
 
 async function saveBin(binData){

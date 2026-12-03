@@ -896,6 +896,8 @@
       <div id="rgOut" class="hidden" style="margin-top:12px">
         <div class="rg-bar">
           <button type="button" class="secondary" onclick="rgMake(true)">Shuffle again</button>
+          <button type="button" style="background:#2e7d32" onclick="rgAutoLead()">Pick leaders automatically</button>
+          <button type="button" class="secondary" onclick="rgClearLead()">Clear leaders</button>
           <button type="button" class="secondary" onclick="rgFzAll(true)">Freeze all groups</button>
           <button type="button" class="secondary" onclick="rgFzAll(false)">Unfreeze all</button>
           <button type="button" onclick="rgXlsx()">Download Excel</button>
@@ -3136,6 +3138,11 @@ function rgAddFixed(){
   keep.push(ids.map(function(i){return by[i];})); _rg.groups=keep; _rg.fz={}; keep.forEach(function(g,k){ _rg.fz[k]=1; });
   t.value=''; m.textContent='Group of '+ids.length+' frozen.'; rgMake(true);
 }
+function rgAutoLead(){
+  var n=0, had=0; (_rg.groups||[]).forEach(function(g){ if(!g.length) return; if(g.some(function(s){return s.l;})){ had++; return; } g[Math.floor(Math.random()*g.length)].l=1; n++; });
+  rgShow(); var h=document.getElementById('rgSendHint'); var msg='Leaders picked for '+n+' group'+(n===1?'':'s')+(had?' ('+had+' already had one and were left alone)':'')+'. Press the Send or Update button so students see it and leaders can hand in.'; if(h) h.textContent=msg; else alert(msg);
+}
+function rgClearLead(){ if(!confirm('Remove the leader from every group?')) return; (_rg.groups||[]).forEach(function(g){ g.forEach(function(s){ delete s.l; }); }); rgShow(); }
 function rgFzAll(on){ _rg.fz={}; if(on) _rg.groups.forEach(function(g,k){ _rg.fz[k]=1; }); rgShow(); }
 function rgFz(gi){ _rg.fz=_rg.fz||{}; if(_rg.fz[gi]) delete _rg.fz[gi]; else _rg.fz[gi]=1; rgShow(); }
 async function rgMake(again){

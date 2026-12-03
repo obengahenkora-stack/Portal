@@ -3228,10 +3228,10 @@ async function gwOpen(id){
   var box=document.getElementById('gwPanel'); box.innerHTML='<div class="hint">Loading...</div>'; _gw.id=id;
   try{ var j=await gwCall({action:'gw_get',id:id}); _gw.groups=j.groups; var w=j.work;
     _gw.vers=w&&w.versions&&w.versions.length?w.versions.map(function(v){return {t:v.t||'',f:v.f||null};}):[{t:'',f:null}];
-    _gw.title=w?w.title:''; _gw.due=w?w.due:''; _gw.had=!!w; _gw.lists=[]; try{ var l=await gwCall({action:'gw_list'}); _gw.lists=(l.lists||[]).filter(function(x){return x.id!==id;}); }catch(e){} gwDraw(); }
+    _gw.title=w?w.title:''; _gw.due=w?w.due:''; _gw.submit=!!(w&&w.submit); _gw.had=!!w; _gw.lists=[]; try{ var l=await gwCall({action:'gw_list'}); _gw.lists=(l.lists||[]).filter(function(x){return x.id!==id;}); }catch(e){} gwDraw(); }
   catch(e){ box.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
 }
-function gwKeep(){ var t=document.getElementById('gwTitle'), d=document.getElementById('gwDue'); if(t) _gw.title=t.value; if(d) _gw.due=d.value; document.querySelectorAll('.gwV').forEach(function(x,i){ if(_gw.vers[i]) _gw.vers[i].t=x.value; }); }
+function gwKeep(){ var t=document.getElementById('gwTitle'), d=document.getElementById('gwDue'); if(t) _gw.title=t.value; if(d) _gw.due=d.value; var sb=document.getElementById('gwSubmit'); if(sb) _gw.submit=sb.checked; document.querySelectorAll('.gwV').forEach(function(x,i){ if(_gw.vers[i]) _gw.vers[i].t=x.value; }); }
 function gwSize(n){ return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'; }
 function gwDraw(){
   var many=_gw.vers.length>1;
@@ -3244,9 +3244,10 @@ function gwDraw(){
      +'<textarea class="gwV" rows="3" placeholder="Short instructions (optional if you attach a file)">'+escapeHtml(v.t||'')+'</textarea>'
      +'<div style="margin-top:6px">'+(v.f?'<span style="font-size:.9rem">&#128206; '+escapeHtml(v.f.n)+' ('+gwSize(v.f.s)+')</span> <a href="#" onclick="gwNoFile('+i+');return false" style="font-size:.85rem;color:#b00020">remove file</a>':'<label class="secondary" style="display:inline-block;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0">Attach a file (PDF or Word)<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg" style="display:none" onchange="gwFile('+i+',this)"></label>')+'</div></div>'; }).join('')
    +(_gw.vers.length<8?'<button type="button" class="secondary" style="margin-top:10px" onclick="gwAdd()">+ Add another version</button>':'')
+   +'<label style="display:flex!important;gap:10px;align-items:flex-start;margin-top:12px;text-transform:none;letter-spacing:0;font-family:inherit;font-size:.92rem;cursor:pointer"><input type="checkbox" id="gwSubmit" style="width:auto;margin:3px 0 0" '+(_gw.submit?'checked':'')+'><span><b>Let groups hand in their report online</b><br><span class="hint">The group leader gets the hand-in button. If a group has no leader, any member can hand in. Set leaders in Open and change.</span></span></label>'
    +'<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="background:#1f9d55" onclick="gwExcel(_gw.id)">Download Excel</button><button type="button" style="background:#6d28d9" onclick="gwSave(false)">'+(_gw.had?'Send again':'Send to groups')+'</button>'
    +(_gw.had?'<button type="button" style="background:#be185d" onclick="gwSave(false)">Reshuffle the versions</button><button type="button" class="secondary" onclick="gwSave(true)">Update only (keep who got what)</button><button type="button" class="secondary" onclick="gwClear()">Remove coursework</button>':'')+'</div>'
-   +'<div id="gwMsg" style="margin-top:8px"></div></div>';
+   +'<div id="gwMsg" style="margin-top:8px"></div>'+(_gw.had&&_gw.submit?'<div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)"><button type="button" class="secondary" onclick="gwSubs()">See what groups have handed in</button><div id="gwSubs" style="margin-top:8px"></div></div>':'')+'</div>';
   document.getElementById('gwPanel').innerHTML=h;
 }
 function gwAdd(){ gwKeep(); _gw.vers.push({t:'',f:null}); gwDraw(); }
@@ -3268,7 +3269,7 @@ async function gwSave(keep){
   if(!(_gw.title||'').trim()){ m.innerHTML='<div class="msg err">Give the coursework a title.</div>'; return; }
   if(!vs.length){ m.innerHTML='<div class="msg err">Type the coursework or attach a file.</div>'; return; }
   if(!keep && _gw.had && !confirm('This shares the versions out again, so some groups may get a different version from before. Continue?')) return;
-  try{ m.textContent='Sending...'; var j=await gwCall({action:'gw_save',id:_gw.id,title:_gw.title,due:_gw.due,versions:vs,keep:!!keep}); _gw.had=true; var _t=j.counts.map(function(c){return (j.counts.length>1?'Version '+c.k+': ':'')+c.groups+' groups';}).join(', '); gwDraw(); document.getElementById('gwMsg').innerHTML='<div class="msg ok">Sent. '+_t+'. Students see it on their dashboard. Tap Reshuffle the versions to share them out again.</div>'; return;
+  try{ m.textContent='Sending...'; var j=await gwCall({action:'gw_save',id:_gw.id,title:_gw.title,due:_gw.due,versions:vs,submit:!!_gw.submit,keep:!!keep}); _gw.had=true; var _t=j.counts.map(function(c){return (j.counts.length>1?'Version '+c.k+': ':'')+c.groups+' groups';}).join(', '); gwDraw(); document.getElementById('gwMsg').innerHTML='<div class="msg ok">Sent. '+_t+'. Students see it on their dashboard. Tap Reshuffle the versions to share them out again.</div>'; return;
     m.innerHTML='<div class="msg ok">Sent. '+j.counts.map(function(c){return (j.counts.length>1?'Version '+c.k+': ':'')+c.groups+' groups';}).join(', ')+'. Students see it on their dashboard.</div>'; }
   catch(e){ m.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
 }
@@ -3280,19 +3281,27 @@ async function gwCopy(){
   catch(e){ m.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
 }
 
+
+async function gwSubs(){
+  var box=document.getElementById('gwSubs'); box.textContent='Loading...';
+  try{ var g=await rgCall({action:'grp_get',id:_gw.id}); var j=await gwCall({action:'gw_subs',id:_gw.id}); var done=j.subs.filter(function(x){return x;}).length;
+    box.innerHTML='<div><b>'+done+'</b> of '+j.subs.length+' groups have handed in</div>'+j.subs.map(function(x,i){ var lead=((g.groups[i]||[]).filter(function(m){return m.l;})[0]||{}).n;
+      return '<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem"><b>Group '+(i+1)+'</b>'+(lead?' <span class="hint">leader: '+escapeHtml(lead)+'</span>':'')+'<br>'+(x?(x.file&&x.file.url?'<a href="'+escapeHtml(x.file.url)+'" download>'+escapeHtml(x.file.n)+'</a> ':'')+'<span class="hint">by '+escapeHtml(x.by||'')+', '+escapeHtml(new Date(x.at).toLocaleString())+(x.n>1?' (handed in '+x.n+' times)':'')+'</span>':'<span style="color:#b00020">Not yet</span>')+'</div>'; }).join(''); }
+  catch(e){ box.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
+}
 async function gwExcel(id){
   try{
-    var g=await rgCall({action:'grp_get',id:id}); var w=null; try{ w=(await gwCall({action:'gw_get',id:id})).work; }catch(e){}
+    var g=await rgCall({action:'grp_get',id:id}); var w=null; try{ w=(await gwCall({action:'gw_get',id:id})).work; }catch(e){} var sb=[]; if(w&&w.submit){ try{ sb=(await gwCall({action:'gw_subs',id:id})).subs||[]; }catch(e){} }
     var rows=[], sum=[];
     (g.groups||[]).forEach(function(mem,gi){
       var vi=null, v=null; if(w&&w.versions&&w.versions.length){ vi=(w.assign&&gi<w.assign.length)?w.assign[gi]:gi%w.versions.length; v=w.versions[vi]||w.versions[0]; }
       var ver=v?(w.versions.length>1?'Version '+v.k:'All groups'):'';
       var topic=v?((v.f&&v.f.n)?v.f.n.replace(/\.[A-Za-z0-9]+$/,'').replace(/_/g,' '):(v.t||'').split('\n')[0].slice(0,120)):'';
-      sum.push({'Group':gi+1,'Members':mem.length,'Version':ver,'Coursework title':w?w.title:'','Topic / file':topic,'Deadline':w?w.due:'','Leader':(mem.filter(function(m){return m.l;})[0]||{}).n||'','Member names':mem.map(function(m){return m.n||m.i;}).join('; ')});
-      mem.forEach(function(m){ rows.push({'Group':gi+1,'Name':m.n||'','Index number':m.i,'Role':m.l?'Leader':'Member','Version':ver,'Coursework title':w?w.title:'','Topic / file':topic,'Deadline':w?w.due:''}); });
+      sum.push({'Group':gi+1,'Members':mem.length,'Version':ver,'Coursework title':w?w.title:'','Topic / file':topic,'Deadline':w?w.due:'','Leader':(mem.filter(function(m){return m.l;})[0]||{}).n||'','Handed in':w&&w.submit?(sb[gi]?'Yes':'No'):'','Handed in by':sb[gi]?sb[gi].by:'','Handed in at':sb[gi]?new Date(sb[gi].at).toLocaleString():'','Report file':sb[gi]&&sb[gi].file?sb[gi].file.n:'','Member names':mem.map(function(m){return m.n||m.i;}).join('; ')});
+      mem.forEach(function(m){ rows.push({'Group':gi+1,'Name':m.n||'','Index number':m.i,'Role':m.l?'Leader':'Member','Version':ver,'Coursework title':w?w.title:'','Topic / file':topic,'Deadline':w?w.due:'','Handed in':w&&w.submit?(sb[gi]?'Yes':'No'):''}); });
     });
     var wb=XLSX.utils.book_new();
-    var a=XLSX.utils.json_to_sheet(sum); a['!cols']=[{wch:7},{wch:9},{wch:12},{wch:34},{wch:44},{wch:22},{wch:26},{wch:80}];
+    var a=XLSX.utils.json_to_sheet(sum); a['!cols']=[{wch:7},{wch:9},{wch:12},{wch:34},{wch:44},{wch:22},{wch:26},{wch:10},{wch:26},{wch:20},{wch:30},{wch:80}];
     var b=XLSX.utils.json_to_sheet(rows); b['!cols']=[{wch:7},{wch:34},{wch:14},{wch:9},{wch:12},{wch:34},{wch:44},{wch:22}];
     XLSX.utils.book_append_sheet(wb,a,'Groups'); XLSX.utils.book_append_sheet(wb,b,'Every student');
     var nm=String(g.course||'groups').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);

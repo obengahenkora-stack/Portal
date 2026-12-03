@@ -339,6 +339,18 @@
 <script src="db-sync.js?v=13"></script>
 <script src="filestore.js"></script>
 <style>
+
+#dupCard .dp-hero{margin:-4px -4px 14px;padding:18px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#c2410c,#be185d 60%,#6d28d9);box-shadow:0 10px 24px rgba(190,24,93,.22)}
+#dupCard .dp-t{font-family:Fraunces,serif;font-size:1.5rem;font-weight:700;line-height:1.1}
+#dupCard .dp-s{opacity:.92;font-size:.9rem;margin-top:4px}
+#dupCard .dp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+#dupCard .dp-stat{padding:12px 8px;border-radius:14px;background:rgba(255,255,255,.6);border:1.5px solid var(--line);text-align:center;font-size:.8rem}
+#dupCard .dp-stat b{display:block;font-size:1.6rem;font-family:Fraunces,serif;line-height:1.1}
+#dupCard .dp-item{margin-top:12px;padding:14px;border:1.5px solid var(--line);border-left:5px solid #be185d;border-radius:14px;background:rgba(255,255,255,.6)}
+#dupCard .dp-idx{font-weight:800;font-size:1.05rem}
+#dupCard .dp-what{font-size:.88rem;opacity:.8;margin-top:2px}
+#dupCard .dp-btns{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+#dupCard .dp-btns button{margin:0;padding:10px 18px;border-radius:12px;font-size:.95rem;text-transform:none;letter-spacing:0}
 #rgCard .rg-hero{margin:-4px -4px 14px;padding:18px 18px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#2f7a4a,#1f6f8b 60%,#5b4cc2);box-shadow:0 10px 24px rgba(31,95,139,.25)}
 #rgCard .rg-hero-t{font-family:Fraunces,serif;font-size:1.5rem;font-weight:700;line-height:1.1}
 #rgCard .rg-hero-s{opacity:.92;font-size:.9rem;margin-top:4px}
@@ -852,9 +864,8 @@
     </div>
 
     <div class="card hidden" id="dupCard">
-      <label>Duplicate results</label>
-      <div class="hint">Finds a student's assessment saved twice. Exact copies can be removed in one tap; where the marks differ you pick the right one.</div>
-      <button type="button" onclick="dupScan()">Scan for duplicates</button>
+      <div class="dp-hero"><div class="dp-t">Duplicate Results</div><div class="dp-s">Finds an assessment saved twice for the same student. Remove exact copies in one tap, and pick the right mark where they differ.</div></div>
+      <button type="button" class="dp-scan" onclick="dupScan()">Scan for duplicates</button>
       <div id="dupOut" style="margin-top:12px"></div>
     </div>
 
@@ -4359,12 +4370,12 @@ async function dupScan(){
     Object.keys(g).forEach(function(k){ var a=g[k]; if(a.length<2) return; (new Set(a.map(function(x){return String(x.score);})).size>1?diff:same).push(a); });
     var junk=recs.filter(function(r){return /^\d+$/.test(String(r.assessmentName==null?'':r.assessmentName).trim());});
     _dup={bin:bin,same:same,diff:diff,junk:junk};
-    var h='<div><b>'+same.length+'</b> exact copies (same marks) &nbsp; <b>'+diff.length+'</b> with different marks &nbsp; <b>'+junk.length+'</b> number-named (not touched)</div>';
-    if(same.length) h+='<button type="button" style="margin-top:10px" onclick="dupClean()">Remove exact copies'+'</button>';
+    var h='<div class="dp-stats"><div class="dp-stat"><b>'+same.length+'</b>exact copies</div><div class="dp-stat"><b>'+diff.length+'</b>different marks</div><div class="dp-stat"><b>'+junk.length+'</b>number-named<br>(not touched)</div></div>';
+    if(same.length) h+='<button type="button" style="margin-top:10px" onclick="dupClean()">Remove exact copies</button>';
     diff.forEach(function(a,i){
       var r=a[0];
-      h+='<div style="margin-top:12px;padding:10px;border:1px solid #ddd;border-radius:12px"><b>'+escapeHtml(r.indexNumber)+'</b><br>'+escapeHtml(r.course||'')+' &middot; '+escapeHtml(r.assessmentName)+'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'
-        +a.map(function(x,j){return '<button type="button" style="margin:0;padding:8px 14px" onclick="dupKeep('+i+','+j+')">Keep '+escapeHtml(String(x.score))+'</button>';}).join('')+'</div></div>';
+      h+='<div class="dp-item"><div class="dp-idx">'+escapeHtml(r.indexNumber)+'</div><div class="dp-what">'+escapeHtml(r.course||'')+' &middot; '+escapeHtml(r.assessmentName)+'</div><div class="dp-btns">'
+        +a.map(function(x,j){return '<button type="button" onclick="dupKeep('+i+','+j+')">Keep '+escapeHtml(String(x.score))+'</button>';}).join('')+'</div></div>';
     });
     if(!same.length&&!diff.length) h='No duplicates found.';
     o.innerHTML=h;

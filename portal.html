@@ -3213,7 +3213,7 @@ async function rgOpen(id){
 }
 async function rgSent(){
   var box=document.getElementById('rgSent'); if(!box) return; box.textContent='Loading...';
-  try{ var j=await rgCall({action:'grp_list'}); box.innerHTML=(j.sets||[]).length?j.sets.map(function(s){ return '<div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px"><b>'+escapeHtml(s.course)+'</b>'+(s.title?' &middot; '+escapeHtml(s.title):'')+'<div class="hint" style="margin:2px 0">'+s.groups+' groups, '+s.students+' students'+(s.contacts?' (contacts shared)':'')+' &middot; '+escapeHtml(new Date(s.at).toLocaleDateString())+'</div><button type="button" onclick="rgOpen(\''+s.id+'\')" style="padding:6px 12px;margin-right:6px">Open and change</button><button type="button" onclick="gwOpen(\''+s.id+'\')" style="padding:6px 12px;margin-right:6px;background:#6d28d9">Coursework</button><button type="button" class="secondary" onclick="rgRemove(\''+s.id+'\')" style="padding:6px 12px">Remove from students</button></div>'; }).join(''):'<div class="hint">Nothing sent yet.</div>'; }
+  try{ var j=await rgCall({action:'grp_list'}); box.innerHTML=(j.sets||[]).length?j.sets.map(function(s){ return '<div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px"><b>'+escapeHtml(s.course)+'</b>'+(s.title?' &middot; '+escapeHtml(s.title):'')+'<div class="hint" style="margin:2px 0">'+s.groups+' groups, '+s.students+' students'+(s.contacts?' (contacts shared)':'')+' &middot; '+escapeHtml(new Date(s.at).toLocaleDateString())+'</div><button type="button" onclick="rgOpen(\''+s.id+'\')" style="padding:6px 12px;margin-right:6px">Open and change</button><button type="button" onclick="gwOpen(\''+s.id+'\')" style="padding:6px 12px;margin-right:6px;background:#6d28d9">Coursework</button><button type="button" onclick="gwExcel(\''+s.id+'\')" style="padding:6px 12px;margin-right:6px;background:#1f9d55">Download Excel</button><button type="button" class="secondary" onclick="rgRemove(\''+s.id+'\')" style="padding:6px 12px">Remove from students</button></div>'; }).join(''):'<div class="hint">Nothing sent yet.</div>'; }
   catch(e){ box.textContent=String(e.message||e); }
 }
 
@@ -3244,7 +3244,7 @@ function gwDraw(){
      +'<textarea class="gwV" rows="3" placeholder="Short instructions (optional if you attach a file)">'+escapeHtml(v.t||'')+'</textarea>'
      +'<div style="margin-top:6px">'+(v.f?'<span style="font-size:.9rem">&#128206; '+escapeHtml(v.f.n)+' ('+gwSize(v.f.s)+')</span> <a href="#" onclick="gwNoFile('+i+');return false" style="font-size:.85rem;color:#b00020">remove file</a>':'<label class="secondary" style="display:inline-block;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0">Attach a file (PDF or Word)<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg" style="display:none" onchange="gwFile('+i+',this)"></label>')+'</div></div>'; }).join('')
    +(_gw.vers.length<8?'<button type="button" class="secondary" style="margin-top:10px" onclick="gwAdd()">+ Add another version</button>':'')
-   +'<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="background:#6d28d9" onclick="gwSave(false)">'+(_gw.had?'Send again':'Send to groups')+'</button>'
+   +'<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="background:#1f9d55" onclick="gwExcel(_gw.id)">Download Excel</button><button type="button" style="background:#6d28d9" onclick="gwSave(false)">'+(_gw.had?'Send again':'Send to groups')+'</button>'
    +(_gw.had?'<button type="button" style="background:#be185d" onclick="gwSave(false)">Reshuffle the versions</button><button type="button" class="secondary" onclick="gwSave(true)">Update only (keep who got what)</button><button type="button" class="secondary" onclick="gwClear()">Remove coursework</button>':'')+'</div>'
    +'<div id="gwMsg" style="margin-top:8px"></div></div>';
   document.getElementById('gwPanel').innerHTML=h;
@@ -3278,6 +3278,26 @@ async function gwCopy(){
   try{ m.textContent='Copying...'; var j=await gwCall({action:'gw_copy',id:_gw.id,from:f.value}); var t=j.counts.map(function(c){return (j.counts.length>1?'Version '+c.k+': ':'')+c.groups+' groups';}).join(', ');
     await gwOpen(_gw.id); document.getElementById('gwMsg').innerHTML='<div class="msg ok">Copied and sent. '+t+'. Students see it now.</div>'; }
   catch(e){ m.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
+}
+
+async function gwExcel(id){
+  try{
+    var g=await rgCall({action:'grp_get',id:id}); var w=null; try{ w=(await gwCall({action:'gw_get',id:id})).work; }catch(e){}
+    var rows=[], sum=[];
+    (g.groups||[]).forEach(function(mem,gi){
+      var vi=null, v=null; if(w&&w.versions&&w.versions.length){ vi=(w.assign&&gi<w.assign.length)?w.assign[gi]:gi%w.versions.length; v=w.versions[vi]||w.versions[0]; }
+      var ver=v?(w.versions.length>1?'Version '+v.k:'All groups'):'';
+      var topic=v?((v.f&&v.f.n)?v.f.n.replace(/\.[A-Za-z0-9]+$/,'').replace(/_/g,' '):(v.t||'').split('\n')[0].slice(0,120)):'';
+      sum.push({'Group':gi+1,'Members':mem.length,'Version':ver,'Coursework title':w?w.title:'','Topic / file':topic,'Deadline':w?w.due:'','Leader':(mem.filter(function(m){return m.l;})[0]||{}).n||'','Member names':mem.map(function(m){return m.n||m.i;}).join('; ')});
+      mem.forEach(function(m){ rows.push({'Group':gi+1,'Name':m.n||'','Index number':m.i,'Role':m.l?'Leader':'Member','Version':ver,'Coursework title':w?w.title:'','Topic / file':topic,'Deadline':w?w.due:''}); });
+    });
+    var wb=XLSX.utils.book_new();
+    var a=XLSX.utils.json_to_sheet(sum); a['!cols']=[{wch:7},{wch:9},{wch:12},{wch:34},{wch:44},{wch:22},{wch:26},{wch:80}];
+    var b=XLSX.utils.json_to_sheet(rows); b['!cols']=[{wch:7},{wch:34},{wch:14},{wch:9},{wch:12},{wch:34},{wch:44},{wch:22}];
+    XLSX.utils.book_append_sheet(wb,a,'Groups'); XLSX.utils.book_append_sheet(wb,b,'Every student');
+    var nm=String(g.course||'groups').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
+    XLSX.writeFile(wb,nm+'-groups-and-coursework.xlsx');
+  }catch(e){ alert('Could not make the Excel file: '+(e.message||String(e))); }
 }
 async function gwClear(){ if(!confirm('Remove the coursework? Students will no longer see it.')) return; try{ await gwCall({action:'gw_clear',id:_gw.id}); _gw.had=false; _gw.vers=[{t:'',f:null}]; _gw.title=''; _gw.due=''; gwDraw(); }catch(e){ alert(e.message||String(e)); } }
 

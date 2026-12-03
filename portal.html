@@ -4362,12 +4362,12 @@ async function dupScan(){
     if(same.length||junk.length) h+='<button type="button" style="margin-top:10px" onclick="dupClean()">Remove exact copies'+(junk.length?' and number-named rows':'')+'</button>';
     diff.forEach(function(a,i){
       var r=a[0];
-      h+='<div style="margin-top:12px;padding:10px;border:1px solid #ddd;border-radius:12px"><b>'+esc(r.indexNumber)+'</b><br>'+esc(r.course||'')+' &middot; '+esc(r.assessmentName)+'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'
-        +a.map(function(x,j){return '<button type="button" style="margin:0;padding:8px 14px" onclick="dupKeep('+i+','+j+')">Keep '+esc(String(x.score))+'</button>';}).join('')+'</div></div>';
+      h+='<div style="margin-top:12px;padding:10px;border:1px solid #ddd;border-radius:12px"><b>'+escapeHtml(r.indexNumber)+'</b><br>'+escapeHtml(r.course||'')+' &middot; '+escapeHtml(r.assessmentName)+'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'
+        +a.map(function(x,j){return '<button type="button" style="margin:0;padding:8px 14px" onclick="dupKeep('+i+','+j+')">Keep '+escapeHtml(String(x.score))+'</button>';}).join('')+'</div></div>';
     });
     if(!same.length&&!diff.length&&!junk.length) h='No duplicates found.';
     o.innerHTML=h;
-  }catch(e){ o.innerHTML='Could not scan: '+esc(e.message||String(e)); }
+  }catch(e){ o.innerHTML='Could not scan: '+escapeHtml(e.message||String(e)); }
 }
 async function dupSave(drop){
   var bin=_dup.bin; bin.records=(bin.records||[]).filter(function(r){return drop.indexOf(r)<0;});

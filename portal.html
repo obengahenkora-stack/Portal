@@ -228,6 +228,9 @@
   .result-name{font-family:'Fraunces',sans-serif;font-style:italic;font-size:1.2rem;font-weight:700;margin-bottom:10px;color:var(--ink);}
   .empty{color:var(--muted);font-size:0.9rem;padding:8px 0;font-family:'IBM Plex Sans',sans-serif;}
   .hint{font-size:0.78rem;color:var(--muted);margin-top:-8px;margin-bottom:14px;}
+  /* a note under a button, link or box must sit below it, not be pulled up over it (the pull-up is only for notes under a text field) */
+  :is(button,div,a,select,span,p,ul,ol,table,.msg)+.hint{margin-top:6px}
+  :is(#teacherView,#attendanceView) .card>:is(button,div,a,select,span,p,ul,ol,table,.msg)+.hint{margin-top:6px!important}
   .switch{ position:relative; display:inline-block; width:46px; height:26px; flex-shrink:0; }
   .switch input{ opacity:0; width:0; height:0; }
   .slider{ position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background:#cbd5e1; border-radius:26px; transition:0.2s; }

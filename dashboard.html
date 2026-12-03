@@ -1198,7 +1198,19 @@ async function _binCall(payload){
 async function fetchBin(){
   const j = await _binCall({action:'student_bin'});
   if(!j || !j.ok) throw new Error((j && j.error) || "Could not reach storage");
-  return j.bin || {};
+  var b = j.bin || {};
+  /* same assessment saved twice: show only the latest one, and hide bad upload names that are just a number */
+  if(Array.isArray(b.records)){
+    var seen = {}, out = [];
+    for(var i=b.records.length-1;i>=0;i--){
+      var r=b.records[i], nm=String(r.assessmentName==null?'':r.assessmentName).trim();
+      if(/^\d+$/.test(nm)) continue;
+      var k=[String(r.indexNumber||'').toLowerCase().replace(/[^a-z0-9]/g,''),String(r.course||'').toLowerCase(),nm.toLowerCase()].join('|');
+      if(seen[k]) continue; seen[k]=1; out.unshift(r);
+    }
+    b.records = out;
+  }
+  return b;
 }
 
 // ===== Student Accounts Database Table (replaces the old shared-JSON-file approach) =====

@@ -918,6 +918,7 @@
         <div class="rg-box">
           <b>Someone missing from the groups?</b>
           <div class="hint">Choose the course class list at the top, then press this. Everyone on the list who is not in a group is put into new groups at the end (using the students-per-group number above). A single leftover student joins the last group. Existing groups are not changed. Anyone in a group who is not on the list can also be removed. Then press the Update button below.</div>
+          <button type="button" style="margin-top:6px;background:#2e7d32" onclick="rgSyncList()">Match the class list in one tap (add missing, remove extra)</button>
           <button type="button" class="secondary" onclick="rgAddMissing()" style="margin-top:6px">Add the missing students</button>
           <button type="button" class="secondary" onclick="rgRemoveExtra()" style="margin-top:6px">Remove students who are not on the class list</button>
           <div id="rgMissMsg" class="hint" style="margin-top:4px"></div>
@@ -3079,6 +3080,14 @@ async function rgFillSrc(){
   box.setAttribute('data-n',keys.length);
 }
 function rgSelAll(bi){ var c=document.querySelector('#rgSrc .rg-sc[data-b="'+bi+'"]'); if(!c) return; var all=[].slice.call(c.querySelectorAll('input')), on=all.some(function(x){return !x.checked;}); all.forEach(function(x){ x.checked=on; }); rgSrcChg(); }
+async function rgSyncList(){
+  var m=document.getElementById('rgMissMsg');
+  if(!_rg.groups.length){ m.textContent='Open a sent list first (Lists already sent, then Open and change).'; return; }
+  if(!rgKeys().length){ m.textContent='Tick the class list(s) at the top first, for example A and B for a Level 100 list.'; return; }
+  if(!confirm('This adds students who are missing and removes students who are not on the ticked class list(s). Frozen groups stay as they are. Continue?')) return;
+  await rgRemoveExtra(); var a=m.textContent; await rgAddMissing(); var b=m.textContent;
+  m.textContent='Removed: '+a+' | Added: '+b+' | Now press Update so students see the change.';
+}
 async function rgAddMissing(){
   await rgLoadRos();
   var m=document.getElementById('rgMissMsg'), srcK=rgKeys(), src=srcK.length?'k':'';

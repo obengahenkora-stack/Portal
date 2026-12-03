@@ -3228,7 +3228,7 @@ async function gwOpen(id){
   var box=document.getElementById('gwPanel'); box.innerHTML='<div class="hint">Loading...</div>'; _gw.id=id;
   try{ var j=await gwCall({action:'gw_get',id:id}); _gw.groups=j.groups; var w=j.work;
     _gw.vers=w&&w.versions&&w.versions.length?w.versions.map(function(v){return {t:v.t||'',f:v.f||null};}):[{t:'',f:null}];
-    _gw.title=w?w.title:''; _gw.due=w?w.due:''; _gw.had=!!w; gwDraw(); }
+    _gw.title=w?w.title:''; _gw.due=w?w.due:''; _gw.had=!!w; _gw.lists=[]; try{ var l=await gwCall({action:'gw_list'}); _gw.lists=(l.lists||[]).filter(function(x){return x.id!==id;}); }catch(e){} gwDraw(); }
   catch(e){ box.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
 }
 function gwKeep(){ var t=document.getElementById('gwTitle'), d=document.getElementById('gwDue'); if(t) _gw.title=t.value; if(d) _gw.due=d.value; document.querySelectorAll('.gwV').forEach(function(x,i){ if(_gw.vers[i]) _gw.vers[i].t=x.value; }); }
@@ -3237,6 +3237,7 @@ function gwDraw(){
   var many=_gw.vers.length>1;
   var h='<div class="dp-item" style="border-left-color:#6d28d9;margin-top:12px"><b>Coursework for these '+_gw.groups+' groups</b>'
    +'<div class="hint" style="margin:4px 0 8px">One task for everyone, or add versions (A, B, C). Each group is given one version at random, shared out evenly. Students see only their own. A version can have text, a file, or both.</div>'
+   +((_gw.lists&&_gw.lists.length)?'<div style="margin:8px 0;padding:10px;border-radius:12px;background:#f3eefe"><b>Use coursework from another list</b><select id="gwFrom" style="margin-top:6px">'+_gw.lists.map(function(x){return '<option value="'+x.id+'">'+escapeHtml(x.course+(x.title?' / '+x.title:'')+' - '+x.wtitle+' ('+x.versions+(x.versions>1?' versions':' version')+')')+'</option>';}).join('')+'</select><button type="button" class="secondary" style="margin-top:6px" onclick="gwCopy()">Copy it to this list</button><div class="hint">Copies the title, text and files, and shares the versions out afresh across these groups. '+(_gw.had?'This replaces the coursework below.':'')+'</div></div>':'')
    +'<input type="text" id="gwTitle" placeholder="Title, e.g. Assignment 2" value="'+escapeHtml(_gw.title||'')+'">'
    +'<input type="text" id="gwDue" placeholder="Deadline (optional), e.g. Friday 12 Dec, 5pm" value="'+escapeHtml(_gw.due||'')+'">'
    +_gw.vers.map(function(v,i){ return '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)"><b>'+(many?'Version '+String.fromCharCode(65+i):'Coursework')+'</b>'+(many?' <a href="#" onclick="gwDel('+i+');return false" style="font-size:.85rem;color:#b00020">remove</a>':'')
@@ -3269,6 +3270,13 @@ async function gwSave(keep){
   if(!keep && _gw.had && !confirm('This shares the versions out again, so some groups may get a different version from before. Continue?')) return;
   try{ m.textContent='Sending...'; var j=await gwCall({action:'gw_save',id:_gw.id,title:_gw.title,due:_gw.due,versions:vs,keep:!!keep}); _gw.had=true; var _t=j.counts.map(function(c){return (j.counts.length>1?'Version '+c.k+': ':'')+c.groups+' groups';}).join(', '); gwDraw(); document.getElementById('gwMsg').innerHTML='<div class="msg ok">Sent. '+_t+'. Students see it on their dashboard. Tap Reshuffle the versions to share them out again.</div>'; return;
     m.innerHTML='<div class="msg ok">Sent. '+j.counts.map(function(c){return (j.counts.length>1?'Version '+c.k+': ':'')+c.groups+' groups';}).join(', ')+'. Students see it on their dashboard.</div>'; }
+  catch(e){ m.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
+}
+async function gwCopy(){
+  var f=document.getElementById('gwFrom'); if(!f||!f.value) return; var m=document.getElementById('gwMsg');
+  if(_gw.had && !confirm('This replaces the coursework this list has now. Continue?')) return;
+  try{ m.textContent='Copying...'; var j=await gwCall({action:'gw_copy',id:_gw.id,from:f.value}); var t=j.counts.map(function(c){return (j.counts.length>1?'Version '+c.k+': ':'')+c.groups+' groups';}).join(', ');
+    await gwOpen(_gw.id); document.getElementById('gwMsg').innerHTML='<div class="msg ok">Copied and sent. '+t+'. Students see it now.</div>'; }
   catch(e){ m.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
 }
 async function gwClear(){ if(!confirm('Remove the coursework? Students will no longer see it.')) return; try{ await gwCall({action:'gw_clear',id:_gw.id}); _gw.had=false; _gw.vers=[{t:'',f:null}]; _gw.title=''; _gw.due=''; gwDraw(); }catch(e){ alert(e.message||String(e)); } }

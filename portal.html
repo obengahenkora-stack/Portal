@@ -3243,8 +3243,8 @@ function gwDraw(){
      +'<textarea class="gwV" rows="3" placeholder="Short instructions (optional if you attach a file)">'+escapeHtml(v.t||'')+'</textarea>'
      +'<div style="margin-top:6px">'+(v.f?'<span style="font-size:.9rem">&#128206; '+escapeHtml(v.f.n)+' ('+gwSize(v.f.s)+')</span> <a href="#" onclick="gwNoFile('+i+');return false" style="font-size:.85rem;color:#b00020">remove file</a>':'<label class="secondary" style="display:inline-block;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0">Attach a file (PDF or Word)<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg" style="display:none" onchange="gwFile('+i+',this)"></label>')+'</div></div>'; }).join('')
    +(_gw.vers.length<8?'<button type="button" class="secondary" style="margin-top:10px" onclick="gwAdd()">+ Add another version</button>':'')
-   +'<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="background:#6d28d9" onclick="gwSave(false)">'+(_gw.had?'Send again and reshuffle':'Send to groups')+'</button>'
-   +(_gw.had?'<button type="button" class="secondary" onclick="gwSave(true)">Update only (keep who got what)</button><button type="button" class="secondary" onclick="gwClear()">Remove coursework</button>':'')+'</div>'
+   +'<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="background:#6d28d9" onclick="gwSave(false)">'+(_gw.had?'Send again':'Send to groups')+'</button>'
+   +(_gw.had?'<button type="button" style="background:#be185d" onclick="gwSave(false)">Reshuffle the versions</button><button type="button" class="secondary" onclick="gwSave(true)">Update only (keep who got what)</button><button type="button" class="secondary" onclick="gwClear()">Remove coursework</button>':'')+'</div>'
    +'<div id="gwMsg" style="margin-top:8px"></div></div>';
   document.getElementById('gwPanel').innerHTML=h;
 }
@@ -3267,7 +3267,7 @@ async function gwSave(keep){
   if(!(_gw.title||'').trim()){ m.innerHTML='<div class="msg err">Give the coursework a title.</div>'; return; }
   if(!vs.length){ m.innerHTML='<div class="msg err">Type the coursework or attach a file.</div>'; return; }
   if(!keep && _gw.had && !confirm('This shares the versions out again, so some groups may get a different version from before. Continue?')) return;
-  try{ m.textContent='Sending...'; var j=await gwCall({action:'gw_save',id:_gw.id,title:_gw.title,due:_gw.due,versions:vs,keep:!!keep}); _gw.had=true;
+  try{ m.textContent='Sending...'; var j=await gwCall({action:'gw_save',id:_gw.id,title:_gw.title,due:_gw.due,versions:vs,keep:!!keep}); _gw.had=true; var _t=j.counts.map(function(c){return (j.counts.length>1?'Version '+c.k+': ':'')+c.groups+' groups';}).join(', '); gwDraw(); document.getElementById('gwMsg').innerHTML='<div class="msg ok">Sent. '+_t+'. Students see it on their dashboard. Tap Reshuffle the versions to share them out again.</div>'; return;
     m.innerHTML='<div class="msg ok">Sent. '+j.counts.map(function(c){return (j.counts.length>1?'Version '+c.k+': ':'')+c.groups+' groups';}).join(', ')+'. Students see it on their dashboard.</div>'; }
   catch(e){ m.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
 }

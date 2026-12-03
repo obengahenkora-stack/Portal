@@ -868,6 +868,12 @@
       <div id="courseListDisplay" style="margin-top:14px;"></div>
     </div>
 
+    <div class="card hidden" id="idxCard">
+      <div class="dp-hero"><div class="dp-t">Fix Index Numbers</div><div class="dp-s">Finds scores and attendance saved under a mistyped index number (a letter O for a zero, an old UA number) and moves them to the right student.</div></div>
+      <button type="button" class="dp-scan" onclick="idxScan()">Check for mistyped numbers</button>
+      <div id="idxOut" style="margin-top:12px"></div>
+    </div>
+
     <div class="card hidden" id="dupCard">
       <div class="dp-hero"><div class="dp-t">Duplicate Results</div><div class="dp-s">Finds an assessment saved twice for the same student. Remove exact copies in one tap, and pick the right mark where they differ.</div></div>
       <button type="button" class="dp-scan" onclick="dupScan()">Scan for duplicates</button>
@@ -2246,6 +2252,7 @@ var _OWN_TILES=[
  {g:'Fix and maintain',id:'errCard',t:'Error Reports',d:'See what is breaking for students and staff.',i:'db'},
  {g:'Fix and maintain',id:'loadCard',t:'Exam Capacity Test',d:'Check the exam service can carry a full lab.',i:'db'},
  {g:'Fix and maintain',id:'healthCard',t:'Data Health Check',d:'Find mistyped index numbers and double accounts.',i:'db'},
+ {g:'Fix and maintain',id:'idxCard',t:'Fix Index Numbers',d:'Find mistyped index numbers and move the scores to the right student.',i:'reset'},
  {g:'Fix and maintain',id:'dupCard',t:'Duplicate Results',d:'Find an assessment saved twice and pick the right mark.',i:'reset'},
  {g:'Fix and maintain',id:'dbMigrateCard',t:'Database Upgrade',d:'Check, back up and migrate storage.',i:'db'},
  {g:'Fix and maintain',id:'attendanceCleanupCard',t:'End of Semester',d:'Clear records before a new semester.',i:'reset',c:'t-danger'}
@@ -2302,7 +2309,7 @@ function lchGo(k,id){
 }
 
 /* move the owner-only cards into the Owner Tools page */
-function ownMoveCards(){ var v=document.getElementById('ownerView'); if(!v) return; ['loadCard','activityCard','teamAccessCard','settingsCard','backupCard','restoreCard','digestCard','deleteCourseCard','renameCourseCard','rosterEditCard','allSessionsCard','practiceCard','errCard','healthCard','dupCard','dbMigrateCard','attendanceCleanupCard'].forEach(function(id){ var e=document.getElementById(id); if(e && e.parentNode!==v) v.appendChild(e); }); }
+function ownMoveCards(){ var v=document.getElementById('ownerView'); if(!v) return; ['loadCard','activityCard','teamAccessCard','settingsCard','backupCard','restoreCard','digestCard','deleteCourseCard','renameCourseCard','rosterEditCard','allSessionsCard','practiceCard','errCard','healthCard','dupCard','idxCard','dbMigrateCard','attendanceCleanupCard'].forEach(function(id){ var e=document.getElementById(id); if(e && e.parentNode!==v) v.appendChild(e); }); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ownMoveCards); else ownMoveCards();
 function attRenderTiles(){ lchRender('att'); lchRender('tch'); lchRender('own'); }
 function attGo(id){ lchGo('att',id); }
@@ -2408,7 +2415,7 @@ async function onAuthReady(showToast){
   var _at=document.getElementById('atRiskCard'); if(_at){ _at.classList.remove('hidden'); try{ atrInit(); }catch(e){} }
   var _ex=document.getElementById('examCard'); if(_ex){ _ex.classList.remove('hidden'); try{ examInit(); }catch(e){} }
   var _sc=document.getElementById('selfieCard'); if(_sc){ _sc.classList.remove('hidden'); try{ sfInit(); }catch(e){} }
-  if(canManageRosters()){ document.getElementById('attendanceDeleteCard').classList.remove('hidden'); document.getElementById('attPdfCard').classList.remove('hidden'); if(isOwner()){ document.getElementById('healthCard').classList.remove('hidden'); document.getElementById('dupCard').classList.remove('hidden'); document.getElementById('errCard').classList.remove('hidden'); document.getElementById('loadCard').classList.remove('hidden'); document.getElementById('dbMigrateCard').classList.remove('hidden'); try{dbmStatus();}catch(e){} document.getElementById('allSessionsCard').classList.remove('hidden'); try{asLoad();}catch(e){} } document.getElementById('attendanceEditCard').classList.remove('hidden'); try{aeInit();}catch(e){} if(isOwner()){ document.getElementById('rosterEditCard').classList.remove('hidden'); try{reInit();}catch(e){} } } try{delAttInit();}catch(e){}
+  if(canManageRosters()){ document.getElementById('attendanceDeleteCard').classList.remove('hidden'); document.getElementById('attPdfCard').classList.remove('hidden'); if(isOwner()){ document.getElementById('healthCard').classList.remove('hidden'); document.getElementById('dupCard').classList.remove('hidden'); document.getElementById('idxCard').classList.remove('hidden'); document.getElementById('errCard').classList.remove('hidden'); document.getElementById('loadCard').classList.remove('hidden'); document.getElementById('dbMigrateCard').classList.remove('hidden'); try{dbmStatus();}catch(e){} document.getElementById('allSessionsCard').classList.remove('hidden'); try{asLoad();}catch(e){} } document.getElementById('attendanceEditCard').classList.remove('hidden'); try{aeInit();}catch(e){} if(isOwner()){ document.getElementById('rosterEditCard').classList.remove('hidden'); try{reInit();}catch(e){} } } try{delAttInit();}catch(e){}
   lmInit();
   loadAttendanceCourseOptions();
   const dateInput = document.getElementById('attendanceDateInput');
@@ -4479,6 +4486,57 @@ async function _fetchBinReal(){
   return bin;
 }
 
+
+
+/* ===== Fix mistyped index numbers (owner) ===== */
+var _ix=null;
+function _ixN(x){ return String(x||'').toUpperCase().replace(/\s+/g,''); }
+function _ixW(x){ return String(x||'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean); }
+async function idxScan(){
+  var o=document.getElementById('idxOut'); o.textContent='Checking...';
+  try{
+    _binFresh=null; _binMem=null; try{ sessionStorage.removeItem('binCacheS1'); }catch(e){}
+    var bin=await fetchBin(), data=await fetchSupabaseData();
+    var by=new Map(); Object.keys(data.rosters||{}).forEach(function(c){ (data.rosters[c]||[]).forEach(function(s){ var k=_ixN(s.indexNumber); if(!by.has(k)) by.set(k,s.name); }); });
+    var ueb=[]; by.forEach(function(n,k){ if(/^UEB\d{7}$/.test(k)) ueb.push({k:k,n:n}); });
+    var cnt={}, att={};
+    (bin.records||[]).forEach(function(r){ var k=_ixN(r.indexNumber); cnt[k]=(cnt[k]||0)+1; });
+    (data.attendance||[]).forEach(function(a){ (a.present||[]).concat(a.excused||[]).forEach(function(p){ var k=_ixN(p); att[k]=(att[k]||0)+1; }); });
+    var keys=Object.keys(cnt).concat(Object.keys(att)).filter(function(k,i,a){ return a.indexOf(k)===i && !/^UEB\d{7}$/.test(k); });
+    var rows=keys.map(function(k){
+      var to='', how='';
+      var f=k.replace(/^UEBO/,'UEB0').replace(/^UBE/,'UEB').replace(/^UEN/,'UEB').replace(/^URB/,'UEB').replace(/O/g,'0');
+      if(/^UEB\d{7}$/.test(f)&&by.has(f)){ to=f; how='looks like a typo of '+by.get(f); }
+      else if(by.has(k)){ var n=_ixW(by.get(k)); var m=ueb.filter(function(x){ var y=_ixW(x.n), h=n.filter(function(w){return y.indexOf(w)>=0;}).length; return n.length>=2&&h>=Math.min(2,n.length)&&h>=n.length-1; }); if(m.length===1){ to=m[0].k; how='same name as '+m[0].n; } }
+      return {from:k,to:to,how:how,scores:cnt[k]||0,att:att[k]||0,name:by.get(to||k)||''};
+    }).sort(function(a,b){ return (b.to?1:0)-(a.to?1:0) || a.from.localeCompare(b.from); });
+    _ix={bin:bin,data:data,rows:rows};
+    var fix=rows.filter(function(r){return r.to;}), left=rows.filter(function(r){return !r.to;});
+    if(!rows.length){ o.innerHTML='No mistyped index numbers found. Every score and attendance record belongs to a normal UEB number.'; return; }
+    var h='<div class="dp-stats"><div class="dp-stat"><b>'+fix.length+'</b>can be fixed</div><div class="dp-stat"><b>'+left.length+'</b>need you to decide</div><div class="dp-stat"><b>'+fix.reduce(function(n,r){return n+r.scores;},0)+'</b>scores to move</div></div>';
+    if(fix.length) h+=fix.map(function(r,i){ return '<label style="display:flex!important;gap:10px;align-items:flex-start;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;text-transform:none;letter-spacing:0;font-family:inherit;cursor:pointer"><input type="checkbox" class="ixc" data-i="'+i+'" checked style="width:auto;margin:4px 0 0"><span><b>'+escapeHtml(r.from)+'</b> to <b>'+escapeHtml(r.to)+'</b><br><span class="hint" style="margin:0">'+escapeHtml(r.name)+' &middot; '+r.scores+' score'+(r.scores===1?'':'s')+(r.att?', '+r.att+' attendance':'')+' &middot; '+escapeHtml(r.how)+'</span></span></label>'; }).join('')+'<button type="button" style="margin-top:12px" onclick="idxApply()">Fix the ticked ones</button><div class="hint">A backup file downloads first, so everything can be undone.</div><div id="idxMsg" style="margin-top:8px"></div>';
+    if(left.length) h+='<div style="margin-top:14px"><b>Needs your decision</b>'+left.map(function(r){ return '<div class="hint" style="margin:6px 0">'+escapeHtml(r.from)+(r.name?' ('+escapeHtml(r.name)+')':'')+' &middot; '+r.scores+' scores. No matching student number found. Fix it in Edit Class List.</div>'; }).join('')+'</div>';
+    o.innerHTML=h; _ix.fix=fix;
+  }catch(e){ o.innerHTML='Could not check: '+escapeHtml(e.message||String(e)); }
+}
+async function idxApply(){
+  var m=document.getElementById('idxMsg'); var pick=[]; document.querySelectorAll('.ixc').forEach(function(c){ if(c.checked) pick.push(_ix.fix[+c.getAttribute('data-i')]); });
+  if(!pick.length){ m.textContent='Tick at least one.'; return; }
+  if(!confirm('Move scores and attendance for '+pick.length+' index numbers to the correct students? A backup downloads first.')) return;
+  try{
+    m.textContent='Taking a backup...'; try{ await downloadBackup(); }catch(e){}
+    var map={}; pick.forEach(function(r){ map[r.from]=r.to; });
+    var moved=0, am=0;
+    (_ix.bin.records||[]).forEach(function(r){ var t=map[_ixN(r.indexNumber)]; if(t){ r.indexNumber=t; moved++; } });
+    m.textContent='Saving scores...'; await saveBin(_ix.bin);
+    var chg=false;
+    (_ix.data.attendance||[]).forEach(function(a){ ['present','excused'].forEach(function(f){ if(Array.isArray(a[f])) a[f]=a[f].map(function(p){ var t=map[_ixN(p)]; if(t){ chg=true; am++; return t; } return p; }); });
+      if(a.checkInTimes){ var t2={}; Object.keys(a.checkInTimes).forEach(function(k){ var t=map[_ixN(k)]; if(t) chg=true; t2[t||k]=a.checkInTimes[k]; }); a.checkInTimes=t2; } });
+    if(chg){ m.textContent='Saving attendance...'; await saveSupabaseData(_ix.data); }
+    m.innerHTML='<div class="msg ok">Done. Moved '+moved+' scores'+(am?' and '+am+' attendance records':'')+'. Students will see them after they refresh.</div>';
+    setTimeout(idxScan,1500);
+  }catch(e){ m.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
+}
 
 /* ===== Duplicate results (owner) ===== */
 var _dup=null;

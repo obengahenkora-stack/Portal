@@ -4359,14 +4359,14 @@ async function dupScan(){
     Object.keys(g).forEach(function(k){ var a=g[k]; if(a.length<2) return; (new Set(a.map(function(x){return String(x.score);})).size>1?diff:same).push(a); });
     var junk=recs.filter(function(r){return /^\d+$/.test(String(r.assessmentName==null?'':r.assessmentName).trim());});
     _dup={bin:bin,same:same,diff:diff,junk:junk};
-    var h='<div><b>'+same.length+'</b> exact copies (same marks) &nbsp; <b>'+diff.length+'</b> with different marks &nbsp; <b>'+junk.length+'</b> number-named</div>';
-    if(same.length||junk.length) h+='<button type="button" style="margin-top:10px" onclick="dupClean()">Remove exact copies'+(junk.length?' and number-named rows':'')+'</button>';
+    var h='<div><b>'+same.length+'</b> exact copies (same marks) &nbsp; <b>'+diff.length+'</b> with different marks &nbsp; <b>'+junk.length+'</b> number-named (not touched)</div>';
+    if(same.length) h+='<button type="button" style="margin-top:10px" onclick="dupClean()">Remove exact copies'+'</button>';
     diff.forEach(function(a,i){
       var r=a[0];
       h+='<div style="margin-top:12px;padding:10px;border:1px solid #ddd;border-radius:12px"><b>'+escapeHtml(r.indexNumber)+'</b><br>'+escapeHtml(r.course||'')+' &middot; '+escapeHtml(r.assessmentName)+'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'
         +a.map(function(x,j){return '<button type="button" style="margin:0;padding:8px 14px" onclick="dupKeep('+i+','+j+')">Keep '+escapeHtml(String(x.score))+'</button>';}).join('')+'</div></div>';
     });
-    if(!same.length&&!diff.length&&!junk.length) h='No duplicates found.';
+    if(!same.length&&!diff.length) h='No duplicates found.';
     o.innerHTML=h;
   }catch(e){ o.innerHTML='Could not scan: '+escapeHtml(e.message||String(e)); }
 }
@@ -4376,8 +4376,8 @@ async function dupSave(drop){
 }
 async function dupClean(){
   if(!_dup) return;
-  var drop=[]; _dup.same.forEach(function(a){ drop=drop.concat(a.slice(0,-1)); }); drop=drop.concat(_dup.junk);
-  if(!confirm('Remove '+drop.length+' rows? Exact copies keep one; number-named rows are deleted.')) return;
+  var drop=[]; _dup.same.forEach(function(a){ drop=drop.concat(a.slice(0,-1)); }); 
+  if(!confirm('Remove '+drop.length+' rows? One copy of each is kept.')) return;
   try{ await dupSave(drop); await dupScan(); }catch(e){ alert(e.message); }
 }
 async function dupKeep(i,j){

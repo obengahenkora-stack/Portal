@@ -103,7 +103,7 @@ function absorb(src,items){ /* items: [{k,title,sub,go,ic}] */
 }
 function ago(t){ var m=Math.max(0,Math.round((Date.now()-t)/60000)); if(m<1) return 'just now'; if(m<60) return m+' min ago'; var h=Math.round(m/60); if(h<24) return h+' h ago'; var d=Math.round(h/24); return d+' d ago'; }
 function fdt(s){ try{ var d=new Date(s); if(isNaN(d)) return ''; return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }catch(e){ return ''; } }
-var IC={score:['trophy','#d4a017','#fff1d6'],excuse:['cal','#16a085','#e1f4e6'],exam:['doc','#7b5cd6','#ece8fa'],asg:['task','#7b5cd6','#ece8fa'],report:['chat','#3a86c8','#e3f1f6']};
+var IC={score:['trophy','#d4a017','#fff1d6'],excuse:['cal','#16a085','#e1f4e6'],exam:['doc','#7b5cd6','#ece8fa'],asg:['task','#7b5cd6','#ece8fa'],report:['chat','#3a86c8','#e3f1f6'],file:['doc','#3a86c8','#e3f1f6'],video:['book','#e0613d','#fbe6df'],group:['task','#2e7d32','#e1f4e6']};
 
 /* ---------- state ---------- */
 var low=[], exams=[], asg=[], ready=false;
@@ -244,6 +244,30 @@ function scanDom(){
         it2.push({k:'rep:'+c+'|'+t.slice(0,80),title:'Reply to your report',sub:c.trim(),go:'dashReportsCard',ic:'report'}); });
       absorb('reports',it2); } }catch(e){ console.warn('scan reports',e); }
 }
+
+/* lecture hall: new notes and videos; group coursework. (Announcements have their own box.) */
+var _hallAt=0;
+async function scanHall(){
+  if(!email()||adminViewing()) return;
+  try{
+    if(_hallAt && Date.now()-_hallAt>1800000 && typeof fetchSupabaseData==='function' && typeof _dlhData!=='undefined' && _dlhData){
+      var sd=await fetchSupabaseData(); if(sd) ['resources','videos','announcements','syllabi'].forEach(function(k){ if(sd[k]) _dlhData[k]=sd[k]; });
+      try{ if(typeof renderDashHall==='function') renderDashHall(); }catch(e){}
+      try{ if(typeof initDashHall==='function') {} }catch(e){}
+    }
+    if(!_hallAt||Date.now()-_hallAt>1800000) _hallAt=Date.now();
+    var d=(typeof _dlhData!=='undefined')?_dlhData:null;
+    if(d){ var ok=function(c){ try{ return _dlhAllowed(c); }catch(e){ return false; } }, it=[];
+      (d.resources||[]).filter(function(r){ return ok(r.course); }).forEach(function(r){ it.push({k:'res:'+(r.id||r.url||r.title)+'|'+(r.uploadedAt||''),title:'New lecture note',sub:(r.title||'')+' · '+(r.course||''),go:'dashLectureHall',ic:'file'}); });
+      (d.videos||[]).filter(function(v){ return ok(v.course); }).forEach(function(v){ it.push({k:'vid:'+(v.id||v.url||v.title)+'|'+(v.addedAt||''),title:'New lecture video',sub:(v.title||'')+' · '+(v.course||''),go:'dashLectureHall',ic:'video'}); });
+      if(d.resources||d.videos) absorb('hall',it); }
+  }catch(e){ console.warn('scan hall',e); }
+  try{
+    var tok=(await supabaseClient.auth.getSession()).data.session; if(!tok) return;
+    var r=await fetch(SUPABASE_URL+'/functions/v1/groupwork',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-student-token':tok.access_token},body:JSON.stringify({action:'gw_mine'})});
+    var j=await r.json(); if(j&&j.ok){ var g=[]; Object.keys(j.work||{}).forEach(function(id){ var w=j.work[id]; g.push({k:'gw:'+id+':'+(w.at||'')+':'+(w.label||''),title:'New group coursework',sub:(w.title||'')+(w.label?' · Version '+w.label:''),go:'dashOverviewCard',ic:'group'}); }); absorb('gwork',g); }
+  }catch(e){}
+}
 async function fetchAll(){
   if(adminViewing()){ exams=[]; asg=[]; return; }
   if(!email()||typeof _stu!=='function') return;
@@ -258,6 +282,7 @@ async function fetchAll(){
   try{ var e2=await _stu({action:'stu_exc_mine'}); var l3=(e2&&e2.list)||[]; var it4=[];
     l3.forEach(function(x){ if(x.status==='approved'||x.status==='declined') it4.push({k:'exc:'+x.id+':'+x.status,title:'Absence excuse '+x.status,sub:(x.course||'')+' · '+fdt(x.date),go:'dashExcuseCard',ic:'excuse'}); });
     absorb('excuse',it4); }catch(e){}
+  try{ await scanHall(); }catch(e){}
   paint();
 }
 
@@ -277,7 +302,7 @@ function sync(){
   if(shown&&!sync._f){ sync._f=1; setTimeout(fetchAll,800); }
 }
 var _lastFetch=0;
-function tick(){ if(document.hidden) return; var ov=$('dashOverviewCard'); if($('shHome')&&ov&&!ov.classList.contains('pane-off')&&Date.now()-_lastFetch>900000){ _lastFetch=Date.now(); fetchAll(); } }
+function tick(){ if(document.hidden) return; var ov=$('dashOverviewCard'); if($('shHome')&&ov&&!ov.classList.contains('pane-off')&&Date.now()-_lastFetch>300000){ _lastFetch=Date.now(); fetchAll(); } }
 
 window.shAdminSync=function(){ try{ sync(); if($('shHome')){ exams=[]; asg=[]; paint(); } }catch(e){} };
 /* take over the old attendance warning: same numbers, new look, cannot be hidden by "Got it" */

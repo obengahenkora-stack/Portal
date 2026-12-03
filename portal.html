@@ -3284,10 +3284,27 @@ async function gwCopy(){
 
 async function gwSubs(){
   var box=document.getElementById('gwSubs'); box.textContent='Loading...';
-  try{ var g=await rgCall({action:'grp_get',id:_gw.id}); var j=await gwCall({action:'gw_subs',id:_gw.id}); var done=j.subs.filter(function(x){return x;}).length;
-    box.innerHTML='<div><b>'+done+'</b> of '+j.subs.length+' groups have handed in</div>'+j.subs.map(function(x,i){ var lead=((g.groups[i]||[]).filter(function(m){return m.l;})[0]||{}).n;
+  try{ var g=await rgCall({action:'grp_get',id:_gw.id}); var j=await gwCall({action:'gw_subs',id:_gw.id}); var done=j.subs.filter(function(x){return x;}).length; _gw.subs=j.subs; _gw.grp=g.groups; _gw.course=g.course;
+    box.innerHTML='<div><b>'+done+'</b> of '+j.subs.length+' groups have handed in</div>'+(done?'<button type="button" style="margin-top:8px;background:#1f9d55" onclick="gwZip()">Download all reports as one zip</button><div id="gwZipMsg" class="hint"></div>':'')+j.subs.map(function(x,i){ var lead=((g.groups[i]||[]).filter(function(m){return m.l;})[0]||{}).n;
       return '<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem"><b>Group '+(i+1)+'</b>'+(lead?' <span class="hint">leader: '+escapeHtml(lead)+'</span>':'')+'<br>'+(x?(x.file&&x.file.url?'<a href="'+escapeHtml(x.file.url)+'" download>'+escapeHtml(x.file.n)+'</a> ':'')+'<span class="hint">by '+escapeHtml(x.by||'')+', '+escapeHtml(new Date(x.at).toLocaleString())+(x.n>1?' (handed in '+x.n+' times)':'')+'</span>':'<span style="color:#b00020">Not yet</span>')+'</div>'; }).join(''); }
   catch(e){ box.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
+}
+
+async function gwZip(){
+  var m=document.getElementById('gwZipMsg');
+  try{
+    if(!window.JSZip){ m.textContent='Preparing...'; await new Promise(function(ok,no){ var sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'; sc.onload=ok; sc.onerror=function(){no(new Error('Could not load the zip tool. Check your internet.'));}; document.head.appendChild(sc); }); }
+    var z=new JSZip(), n=0, list=(_gw.subs||[]);
+    for(var i=0;i<list.length;i++){ var x=list[i]; if(!x||!x.file||!x.file.url) continue;
+      m.textContent='Downloading '+(++n)+' of '+list.filter(function(y){return y&&y.file;}).length+'...';
+      var r=await fetch(x.file.url); if(!r.ok) throw new Error('Could not download the file for group '+(i+1)+'.');
+      var lead=((_gw.grp[i]||[]).filter(function(q){return q.l;})[0]||{}).n||x.by||'';
+      var nm='Group '+String(i+1).padStart(2,'0')+' - '+String(lead).replace(/[^A-Za-z0-9 ]+/g,'').trim()+' - '+String(x.file.n).replace(/[\\\/:*?"<>|]+/g,'_');
+      z.file(nm,await r.blob()); }
+    m.textContent='Making the zip...';
+    var blob=await z.generateAsync({type:'blob'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download=String(_gw.course||'groups').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)+'-reports.zip'; document.body.appendChild(a); a.click(); a.remove(); m.textContent='Done: '+n+' reports in the zip.';
+  }catch(e){ m.textContent='Could not make the zip: '+(e.message||String(e)); }
 }
 async function gwExcel(id){
   try{

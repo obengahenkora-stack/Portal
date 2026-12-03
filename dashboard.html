@@ -2113,8 +2113,9 @@ async function submitIssueReport(){
   try{
     const rr = await _binCall({action:'report_add', course:course, issue:issue, email:email});
     if(!rr || !rr.ok) throw new Error((rr && rr.error) || "Could not save your report. Please try again.");
+    try{ fetch(SUPABASE_URL+'/functions/v1/alert',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({action:'report'})}).catch(function(){}); }catch(_a){} // instant email alert (Resend), best effort
 
-    if(false && window.emailjs){ // alerts now go out as one daily summary (alert function)
+    if(false && window.emailjs){ // alerts now go out through the alert function (Resend)
       try{
         const _to = (rr.notify && rr.notify.length) ? rr.notify : ['obengahenkora@gmail.com'];
         for(const _t of _to){

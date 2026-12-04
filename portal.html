@@ -4898,9 +4898,11 @@ async function saveReportReply(submittedAt){
     const j = await teamApi({action:'report_reply', submittedAt:key, reply:replyText});
     if(!j || !j.ok) throw new Error((j && j.error) || 'back end unreachable');
     _binFresh=null; _binMem=null; try{ sessionStorage.removeItem('binCacheS1'); }catch(e){}
+    var mailed='';
+    if(replyText){ try{ var _s=(await supabaseClient.auth.getSession()).data.session; var _r=await fetch(SUPABASE_URL+'/functions/v1/alert',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':_s.access_token},body:JSON.stringify({action:'reply_mail',submittedAt:key})}); var _j=await _r.json(); mailed=_j&&_j.ok?' Emailed to the student.':' (Email not sent: '+((_j&&_j.error)||'unknown')+')'; }catch(_e){ mailed=' (Email not sent.)'; } }
     {
       if(badge){ badge.textContent = replyText ? 'Replied' : 'Waiting'; badge.style.background = replyText ? '#16a34a' : '#f59e0b'; }
-      if(note){ note.style.color='#16a34a'; note.textContent = replyText ? 'Saved. Student can see it.' : 'Reply cleared.'; setTimeout(()=>{ if(note) note.textContent=''; }, 4000); }
+      if(note){ note.style.color='#16a34a'; note.textContent = replyText ? 'Saved. Student can see it.'+mailed : 'Reply cleared.'; setTimeout(()=>{ if(note) note.textContent=''; }, 7000); }
       try{ const sel=document.getElementById('rptCourseSel'); if(sel){ const o=sel.options[sel.selectedIndex]; } }catch(e){}
     }
   }catch(e){

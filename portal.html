@@ -875,6 +875,12 @@
       <div id="msOut" style="margin-top:12px"></div>
     </div>
 
+    <div class="card hidden" id="lvCard">
+      <div class="dp-hero"><div class="dp-t">Fix Student Levels</div><div class="dp-s">Checks every student account and finds those whose level does not match their index number. Tick the ones to correct and fix them in one tap.</div></div>
+      <button type="button" class="dp-scan" onclick="lvScan()">Scan all students</button>
+      <div id="lvOut" style="margin-top:12px"></div>
+    </div>
+
     <div class="card hidden" id="idxCard">
       <div class="dp-hero"><div class="dp-t">Fix Index Numbers</div><div class="dp-s">Finds scores and attendance saved under a mistyped index number (a letter O for a zero, an old UA number) and moves them to the right student.</div></div>
       <button type="button" class="dp-scan" onclick="idxScan()">Check for mistyped numbers</button>
@@ -2262,6 +2268,7 @@ var _OWN_TILES=[
  {g:'Fix and maintain',id:'loadCard',t:'Exam Capacity Test',d:'Check the exam service can carry a full lab.',i:'db'},
  {g:'Fix and maintain',id:'healthCard',t:'Data Health Check',d:'Find mistyped index numbers and double accounts.',i:'db'},
  {g:'Fix and maintain',id:'msCard',t:'Missing Scores',d:'List students who have no scores saved for a course.',i:'reset'},
+ {g:'Fix and maintain',id:'lvCard',t:'Fix Student Levels',d:'Find students whose level does not match their index number and correct them.',i:'reset'},
  {g:'Fix and maintain',id:'idxCard',t:'Fix Index Numbers',d:'Find mistyped index numbers and move the scores to the right student.',i:'reset'},
  {g:'Fix and maintain',id:'dupCard',t:'Duplicate Results',d:'Find an assessment saved twice and pick the right mark.',i:'reset'},
  {g:'Fix and maintain',id:'dbMigrateCard',t:'Database Upgrade',d:'Check, back up and migrate storage.',i:'db'},
@@ -2319,7 +2326,7 @@ function lchGo(k,id){
 }
 
 /* move the owner-only cards into the Owner Tools page */
-function ownMoveCards(){ var v=document.getElementById('ownerView'); if(!v) return; ['loadCard','activityCard','teamAccessCard','settingsCard','backupCard','restoreCard','digestCard','deleteCourseCard','renameCourseCard','rosterEditCard','allSessionsCard','practiceCard','errCard','healthCard','dupCard','idxCard','msCard','dbMigrateCard','attendanceCleanupCard'].forEach(function(id){ var e=document.getElementById(id); if(e && e.parentNode!==v) v.appendChild(e); }); }
+function ownMoveCards(){ var v=document.getElementById('ownerView'); if(!v) return; ['loadCard','activityCard','teamAccessCard','settingsCard','backupCard','restoreCard','digestCard','deleteCourseCard','renameCourseCard','rosterEditCard','allSessionsCard','practiceCard','errCard','healthCard','dupCard','lvCard','idxCard','msCard','dbMigrateCard','attendanceCleanupCard'].forEach(function(id){ var e=document.getElementById(id); if(e && e.parentNode!==v) v.appendChild(e); }); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ownMoveCards); else ownMoveCards();
 function attRenderTiles(){ lchRender('att'); lchRender('tch'); lchRender('own'); }
 function attGo(id){ lchGo('att',id); }
@@ -2425,7 +2432,7 @@ async function onAuthReady(showToast){
   var _at=document.getElementById('atRiskCard'); if(_at){ _at.classList.remove('hidden'); try{ atrInit(); }catch(e){} }
   var _ex=document.getElementById('examCard'); if(_ex){ _ex.classList.remove('hidden'); try{ examInit(); }catch(e){} }
   var _sc=document.getElementById('selfieCard'); if(_sc){ _sc.classList.remove('hidden'); try{ sfInit(); }catch(e){} }
-  if(canManageRosters()){ document.getElementById('attendanceDeleteCard').classList.remove('hidden'); document.getElementById('attPdfCard').classList.remove('hidden'); if(isOwner()){ document.getElementById('healthCard').classList.remove('hidden'); document.getElementById('dupCard').classList.remove('hidden'); document.getElementById('idxCard').classList.remove('hidden'); document.getElementById('msCard').classList.remove('hidden'); try{ msInit(); }catch(e){} document.getElementById('errCard').classList.remove('hidden'); document.getElementById('loadCard').classList.remove('hidden'); document.getElementById('dbMigrateCard').classList.remove('hidden'); try{dbmStatus();}catch(e){} document.getElementById('allSessionsCard').classList.remove('hidden'); try{asLoad();}catch(e){} } document.getElementById('attendanceEditCard').classList.remove('hidden'); try{aeInit();}catch(e){} if(isOwner()){ document.getElementById('rosterEditCard').classList.remove('hidden'); try{reInit();}catch(e){} } } try{delAttInit();}catch(e){}
+  if(canManageRosters()){ document.getElementById('attendanceDeleteCard').classList.remove('hidden'); document.getElementById('attPdfCard').classList.remove('hidden'); if(isOwner()){ document.getElementById('healthCard').classList.remove('hidden'); document.getElementById('dupCard').classList.remove('hidden'); document.getElementById('idxCard').classList.remove('hidden'); document.getElementById('lvCard').classList.remove('hidden'); document.getElementById('msCard').classList.remove('hidden'); try{ msInit(); }catch(e){} document.getElementById('errCard').classList.remove('hidden'); document.getElementById('loadCard').classList.remove('hidden'); document.getElementById('dbMigrateCard').classList.remove('hidden'); try{dbmStatus();}catch(e){} document.getElementById('allSessionsCard').classList.remove('hidden'); try{asLoad();}catch(e){} } document.getElementById('attendanceEditCard').classList.remove('hidden'); try{aeInit();}catch(e){} if(isOwner()){ document.getElementById('rosterEditCard').classList.remove('hidden'); try{reInit();}catch(e){} } } try{delAttInit();}catch(e){}
   lmInit();
   loadAttendanceCourseOptions();
   const dateInput = document.getElementById('attendanceDateInput');
@@ -4547,6 +4554,36 @@ async function msScan(){
   }catch(e){ o.innerHTML='Could not check: '+escapeHtml(e.message||String(e)); }
 }
 function msXlsx(){ var rows=_ms.miss.map(function(s){ return {'Index number':s.indexNumber,'Name':s.name||'','Course':_ms.course}; }); var wb=XLSX.utils.book_new(); var ws=XLSX.utils.json_to_sheet(rows); ws['!cols']=[{wch:14},{wch:36},{wch:50}]; XLSX.utils.book_append_sheet(wb,ws,'No scores'); XLSX.writeFile(wb,'students-with-no-scores.xlsx'); }
+
+/* ===== Fix student levels (owner) ===== */
+var _lv=null;
+async function lvCall(p){
+  var s=(await supabaseClient.auth.getSession()).data.session; if(!s) throw new Error('Sign in first.');
+  var r=await fetch(SUPABASE_URL+'/functions/v1/levels',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':s.access_token},body:JSON.stringify(p)});
+  var j=await r.json(); if(!j||!j.ok) throw new Error((j&&j.error)||'Could not reach the server.'); return j;
+}
+async function lvScan(){
+  var o=document.getElementById('lvOut'); o.textContent='Checking every student...';
+  try{
+    var j=await lvCall({action:'lv_scan'}); _lv=j.rows;
+    if(!j.rows.length){ o.innerHTML='All '+j.total+' students have the right level for their index number.'; return; }
+    var h='<div class="dp-stats"><div class="dp-stat"><b>'+j.total+'</b>students checked</div><div class="dp-stat"><b>'+j.rows.length+'</b>look wrong</div></div>';
+    h+=j.rows.map(function(r,i){ return '<label style="display:flex!important;gap:10px;align-items:flex-start;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;text-transform:none;letter-spacing:0;font-family:inherit;cursor:pointer"><input type="checkbox" class="lvc" data-i="'+i+'" checked style="width:auto;margin:4px 0 0"><span><b>'+escapeHtml(r.n||'')+'</b> &middot; '+escapeHtml(r.i)+'<br><span class="hint" style="margin:0">Now Level '+escapeHtml(r.l||'none')+(r.c?' '+escapeHtml(r.c):'')+', index number says Level '+r.s+'</span></span></label>'; }).join('');
+    h+='<button type="button" style="margin-top:12px" onclick="lvApply()">Set the ticked ones to the index level</button><div class="hint">Untick anyone who is repeating a level. A list of the old levels downloads first.</div><div id="lvMsg" style="margin-top:8px"></div>';
+    o.innerHTML=h;
+  }catch(e){ o.innerHTML='Could not check: '+escapeHtml(e.message||String(e)); }
+}
+async function lvApply(){
+  var m=document.getElementById('lvMsg'), pick=[]; document.querySelectorAll('.lvc').forEach(function(c){ if(c.checked) pick.push(_lv[+c.getAttribute('data-i')]); });
+  if(!pick.length){ m.textContent='Tick at least one.'; return; }
+  if(!confirm('Change the level of '+pick.length+' students?')) return;
+  try{
+    var csv='Index number,Name,Old level,Class\n'+pick.map(function(r){ return [r.i,'"'+(r.n||'').replace(/"/g,'')+'"',r.l,r.c].join(','); }).join('\n');
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='old-levels-'+new Date().toISOString().slice(0,10)+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+    var j=await lvCall({action:'lv_fix',items:pick.map(function(r){return {i:r.i,l:r.s};})});
+    m.innerHTML='<div class="msg ok">Done. Fixed '+j.fixed+' students. They see it after they refresh.</div>'; setTimeout(lvScan,1500);
+  }catch(e){ m.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
+}
 
 /* ===== Fix mistyped index numbers (owner) ===== */
 var _ix=null;

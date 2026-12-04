@@ -921,6 +921,7 @@
           <button type="button" style="margin-top:6px;background:#2e7d32" onclick="rgSyncList()">Match the class list in one tap (add missing, remove extra)</button>
           <button type="button" class="secondary" onclick="rgAddMissing()" style="margin-top:6px">Add the missing students</button>
           <button type="button" class="secondary" onclick="rgRemoveExtra()" style="margin-top:6px">Remove students who are not on the class list</button>
+          <button type="button" class="secondary" onclick="rgTidy()" style="margin-top:6px">Pair up students left alone</button>
           <div id="rgMissMsg" class="hint" style="margin-top:4px"></div>
         </div>
         <div class="rg-box">
@@ -3114,6 +3115,20 @@ async function rgAddMissing(){
     rgShow(); m.textContent='Added '+add.length+': '+add.map(function(s){return s.n||s.i;}).join(', ')+'.'+note+' Now press the Update button to send the change.';
   }catch(e){ m.textContent=String(e.message||e); }
 }
+function rgTidy(quiet){
+  /* groups left with one student (for example after the other member was removed) are joined up: singles are paired together, and a last odd one joins the final group */
+  var fz=_rg.fz||{}, keep=[], nf={}, singles=[];
+  _rg.groups.forEach(function(g,gi){ if(g.length<2 && !fz[gi]){ singles.push(g[0]); } else { if(fz[gi]) nf[keep.length]=1; keep.push(g); } });
+  if(!singles.length){ if(!quiet){ var m0=document.getElementById('rgMissMsg'); if(m0) m0.textContent='No student is alone in a group.'; } return 0; }
+  for(var i=singles.length-1;i>0;i--){ var k=rgRand(i+1), t=singles[i]; singles[i]=singles[k]; singles[k]=t; }
+  singles.forEach(function(x){ delete x.l; });
+  var pairs=0; while(singles.length>=2){ keep.push([singles.shift(),singles.shift()]); pairs++; }
+  var rest=singles.length; if(rest){ var last=keep.length?keep[keep.length-1]:null; if(last) last.push(singles[0]); else keep.push([singles[0]]); }
+  _rg.groups=keep; _rg.fz=nf; rgShow();
+  var msg='Students left alone were paired up: '+pairs+' new pair'+(pairs===1?'':'s')+(rest?' and one joined Group '+keep.length:'')+'.';
+  if(!quiet){ var m=document.getElementById('rgMissMsg'); if(m) m.textContent=msg+' Now press Update.'; }
+  return pairs+rest;
+}
 async function rgRemoveExtra(){
   await rgLoadRos();
   var m=document.getElementById('rgMissMsg'), srcK=rgKeys(), src=srcK.length?'k':'';
@@ -3126,7 +3141,7 @@ async function rgRemoveExtra(){
   if(!confirm('Remove these '+bad.length+' students from their groups?\n\n'+bad.slice(0,40).map(function(b){ return (b.s.n||b.s.i)+' ('+b.s.i+') - Group '+(b.gi+1); }).join('\n')+(bad.length>40?'\n...and '+(bad.length-40)+' more':'')+'\n\nThey will lose their group on their dashboard once you press Update.')) return;
   var fz=_rg.fz||{}, ng=[], nf={};
   _rg.groups.forEach(function(g,gi){ var k=g.filter(function(s){ return ok[s.i]; }); if(k.length){ if(fz[gi]) nf[ng.length]=1; ng.push(k); } });
-  _rg.groups=ng; _rg.fz=nf; rgShow(); m.textContent='Removed '+bad.length+'. Now press the Update button to send the change.';
+  _rg.groups=ng; _rg.fz=nf; rgShow(); var tid=rgTidy(true); m.textContent='Removed '+bad.length+(tid?' and joined up '+tid+' student'+(tid===1?'':'s')+' who were left alone':'')+'. Now press the Update button to send the change.';
 }
 function rgSrcChg(){ _rg.pool=null; }
 (function(){ var n=0, t=setInterval(function(){ n++; try{ rgFillSrc(); }catch(e){} if(n>30) clearInterval(t); },2000); })();

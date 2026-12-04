@@ -229,7 +229,8 @@
   .empty{color:var(--muted);font-size:0.9rem;padding:8px 0;font-family:'IBM Plex Sans',sans-serif;}
   .hint{font-size:0.78rem;color:var(--muted);margin-top:-8px;margin-bottom:14px;}
   /* a note under a button, link or box must sit below it, not be pulled up over it (the pull-up is only for notes under a text field) */
-  :is(button,div,a,select,span,p,ul,ol,table,.msg)+.hint{margin-top:6px}
+  :is(button,div,a,select,span,p,ul,ol,table,b,strong,.msg)+.hint{margin-top:6px}
+  b+.hint,strong+.hint{display:block}
   :is(#teacherView,#attendanceView) .card>:is(button,div,a,select,span,p,ul,ol,table,.msg)+.hint{margin-top:6px!important}
   .switch{ position:relative; display:inline-block; width:46px; height:26px; flex-shrink:0; }
   .switch input{ opacity:0; width:0; height:0; }
@@ -916,7 +917,7 @@
           <button type="button" onclick="rgDoc()">Download Word</button>
         </div>
         <div class="rg-box">
-          <b>Someone missing from the groups?</b>
+          <b style="display:block;margin-bottom:4px">Someone missing from the groups?</b>
           <div class="hint">Choose the course class list at the top, then press this. Everyone on the list who is not in a group is put into new groups at the end (using the students-per-group number above). A single leftover student joins the last group. Existing groups are not changed. Anyone in a group who is not on the list can also be removed. Then press the Update button below.</div>
           <button type="button" style="margin-top:6px;background:#2e7d32" onclick="rgSyncList()">Match the class list in one tap (add missing, remove extra)</button>
           <button type="button" class="secondary" onclick="rgAddMissing()" style="margin-top:6px">Add the missing students</button>

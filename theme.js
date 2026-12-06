@@ -8,6 +8,8 @@
     var file=(location.pathname.split('/').pop()||'index.html').toLowerCase();
     if(!oldTabs){ return; }   /* standalone pages (e.g. check-in) keep their own layout */
     document.body.classList.add('themed');
+    /* signed-out visitors have nothing to wait for: show the page now instead of after the auth check */
+    try{ if(!Object.keys(localStorage).some(function(x){return /^sb-.*-auth-token$/.test(x);})) document.documentElement.classList.remove('ce-hold'); }catch(e){}
 
     /* ---- page header: move the real title/subtitle into a two-column header ---- */
     var wrap=document.querySelector('.wrap');

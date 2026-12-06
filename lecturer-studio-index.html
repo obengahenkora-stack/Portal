@@ -76,6 +76,8 @@
   }
 </style>
 <script src="filestore.js"></script>
+<script>/* signed-in staff: do not flash the sign-in box while the page checks */
+(function(){try{var k=Object.keys(localStorage).filter(function(x){return /^sb-.*-auth-token$/.test(x);});if(k.length&&localStorage.getItem(k[0])){var st=document.createElement('style');st.id='loginHold';st.textContent='#authCard{display:none!important}';document.head.appendChild(st);setTimeout(function(){var e=document.getElementById('loginHold');if(e)e.remove();},4000);}}catch(e){}})();</script>
 </head>
 <body>
 

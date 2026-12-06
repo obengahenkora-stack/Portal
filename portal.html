@@ -387,7 +387,7 @@
 #rgCard .rg-sk input{width:16px;height:16px;margin:0;accent-color:#2f7a4a}#rgCard .rg-sk small{color:var(--muted)}
 </style>
 <script>/* signed-in staff: do not flash the sign-in box while the page is still checking */
-(function(){try{var k=Object.keys(localStorage).filter(function(x){return /^sb-.*-auth-token$/.test(x);});if(k.length&&localStorage.getItem(k[0])){var st=document.createElement('style');st.id='loginHold';st.textContent='#loginCard{display:none!important}';document.head.appendChild(st);setTimeout(function(){var e=document.getElementById('loginHold');if(e)e.remove();},7000);}}catch(e){}})();</script>
+(function(){try{var k=Object.keys(localStorage).filter(function(x){return /^sb-.*-auth-token$/.test(x);});if(k.length&&localStorage.getItem(k[0])){var st=document.createElement('style');st.id='loginHold';st.textContent='#loginCard{display:none!important}';document.head.appendChild(st);setTimeout(function(){var e=document.getElementById('loginHold');if(e)e.remove();},4000);}}catch(e){}})();</script>
 </head>
 <body>
 

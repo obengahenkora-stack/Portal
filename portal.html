@@ -2021,7 +2021,7 @@ function switchTab(tab){
   if(tab === 'attendance'){
     loadAttendanceSummaryCourseOptions();
   }
-  if(tab === 'attendance'){ attGo(null); } if(tab === 'teacher'){ tchGo(null); } if(tab === 'owner'){ if(!isOwner()){ switchTab('hub'); return; } ownGo(null); }
+  if(tab === 'attendance'){ attGo(null); } if(tab === 'teacher'){ tchGo(null); } if(tab === 'owner'){ if(typeof currentUserRole!=='undefined' && currentUserRole && !isOwner()){ switchTab('hub'); return; } ownGo(null); }
 }
 
 
@@ -2354,6 +2354,7 @@ function ownGo(id){ lchGo('own',id); }
     if(!want || !id || (el && !el.classList.contains('hidden') && typeof currentUserRole!=='undefined' && currentUserRole)){
       clearInterval(iv);
       try{ if(id) lchGo(k,id); }catch(e){}
+      try{ if(want && want.tab==='owner' && typeof currentUserRole!=='undefined' && currentUserRole && !isOwner()) switchTab('hub'); }catch(e){}
       ready=true;
     } else if(tries>100){ clearInterval(iv); ready=true; }
   },100);

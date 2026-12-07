@@ -955,6 +955,13 @@
       <details style="margin-top:14px" ontoggle="if(this.open) rgSent()"><summary class="rg-sum">Lists already sent to students</summary><div id="rgSent" style="margin-top:6px"></div><div id="gwPanel"></div></details>
     </div>
 
+    <div class="card hidden" id="emCard">
+      <div class="dp-hero"><div class="dp-t">Email Delivery</div><div class="dp-s">See every announcement, material and result email you sent to students: how many went out, how many are still waiting and which ones failed.</div></div>
+      <div id="emTop" class="hint">Loading...</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" onclick="emLoad()">Refresh</button><button type="button" class="secondary" onclick="emFlush()">Send waiting emails now</button></div>
+      <div id="emOut" style="margin-top:12px"></div>
+    </div>
+
     <div class="card hidden" id="reportsCard">
       <label>Student Issue Reports (<span id="reportCount">0</span>)</label>
       <button class="secondary" id="clearAllReportsBtn" onclick="clearAllReports()" style="margin-bottom:12px;">Clear All Reports</button>
@@ -2288,6 +2295,7 @@ var _TCH_TILES=[
  {g:'Teaching',id:'manageCoursesCard',t:'Manage Courses',d:'Courses students can report issues on.',i:'list'},
  {g:'Teaching',id:'rgCard',t:'Random Groups',d:'Mix a class into groups of 5 (or any size) and download.',i:'users'},
  {g:'Teaching',id:'reportsCard',t:'Issue Reports',d:'Read and reply to student reports.',i:'users'},
+ {g:'Teaching',id:'emCard',t:'Email Delivery',d:'See how many student emails went out, are waiting or failed.',i:'list'},
  {g:'Administration',id:'pendingCard',t:'Pending Approvals',d:'Review TA uploads before students see them.',i:'check'},
  {g:'My account',id:'changePasscodeCard',t:'Change Password',d:'Set a new password for your account.',i:'check'}
 ];
@@ -2322,7 +2330,7 @@ function lchGo(k,id){
   var L=_LCH[k]; L.cur=id||null;
   if(L.cur){ var el=_attCard(L.cur); if(el && el.classList.contains('hidden')) L.cur=null; }
   lchRender(k);
-  try{ if(L.cur==='uploadCard'){ loadUploadCourses(); try{ loadMyPending(); }catch(e){} } if(L.cur==='gradebookCard') loadGradebookCourses(); }catch(e){}
+  try{ if(L.cur==='uploadCard'){ loadUploadCourses(); try{ loadMyPending(); }catch(e){} } if(L.cur==='gradebookCard') loadGradebookCourses(); if(L.cur==='emCard') emLoad(); }catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -2418,6 +2426,7 @@ async function onAuthReady(showToast){
   document.getElementById('noRoleCard').classList.add('hidden');
   document.getElementById('dataCard').classList.remove('hidden');
   document.getElementById('reportsCard').classList.remove('hidden');
+  try{ document.getElementById('emCard').classList.remove('hidden'); }catch(e){}
   document.getElementById('logoutBtn').classList.remove('hidden');
   document.getElementById('hubTiles').classList.remove('hidden');
   if(isOwner()){ document.getElementById('hubStudentTile').classList.remove('hidden'); try{ document.getElementById('hubOwnerTile').classList.remove('hidden'); }catch(e){} }
@@ -6582,6 +6591,39 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   });
+}
+</script>
+<script>
+/* Email Delivery: what happened to the emails sent when posting to the Lecture Hall */
+async function emCall(p){
+  var s=(await supabaseClient.auth.getSession()).data.session; if(!s) throw new Error('Sign in first.');
+  var r=await fetch(SUPABASE_URL+'/functions/v1/notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':s.access_token},body:JSON.stringify(p)});
+  var j=await r.json(); if(!j||!j.ok) throw new Error((j&&j.error)||'Could not reach the server.'); return j;
+}
+function emEsc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+async function emLoad(){
+  var top=document.getElementById('emTop'), o=document.getElementById('emOut'); if(!top||!o) return;
+  top.textContent='Loading...';
+  try{
+    var j=await emCall({action:'log'});
+    top.innerHTML='Sent today: <b>'+j.today+'</b> of <b>'+j.cap+'</b> allowed a day. Waiting to be sent: <b>'+j.waiting+'</b>.'+(j.configured?'':' <b style="color:#b91c1c">Email is not set up.</b>');
+    if(!j.entries.length){ o.innerHTML='<div class="hint">Nothing sent yet. After you post to the Lecture Hall, it will show here.</div>'; return; }
+    o.innerHTML=j.entries.map(function(e){
+      var kind=e.kind==='announcement'?'Announcement':e.kind==='material'?'Material':'Results';
+      var when=''; try{ when=new Date(e.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(x){}
+      var notSignedUp=Math.max(0,0);
+      var state=e.queued===0?'<span style="color:#b91c1c">No one was emailed</span>':(e.waiting===0?'<span style="color:#15803d">All sent</span>':(e.failing?'<span style="color:#b91c1c">'+e.failing+' failed, will retry</span>':'<span style="color:#b45309">'+e.waiting+' waiting for the daily limit</span>'));
+      var list=e.items&&e.items.length?'<details style="margin-top:6px"><summary class="rg-sum">Show the '+e.waiting+' not yet delivered</summary><div style="font-size:.82rem;margin-top:6px">'+e.items.map(function(i){return '<div>'+emEsc(i.e)+(i.err?' <span style="color:#b91c1c">'+emEsc(i.err)+'</span>':' <span style="opacity:.7">waiting</span>')+'</div>';}).join('')+(e.waiting>e.items.length?'<div class="hint">and '+(e.waiting-e.items.length)+' more</div>':'')+'</div></details>':'';
+      return '<div class="rg-box"><div style="font-weight:700">'+kind+': '+emEsc(e.course)+(e.group&&e.group!=='all'?' (group '+emEsc(e.group)+')':'')+'</div><div class="hint">'+emEsc(when)+' by '+emEsc(e.by)+(e.title?' &middot; '+emEsc(e.title):'')+'</div>'
+        +'<div style="margin-top:6px;display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem"><span>On the class list with an account: <b>'+e.onList+'</b></span><span>Emailed: <b>'+e.queued+'</b></span><span>Delivered: <b>'+(e.sent||0)+'</b></span><span>Not yet delivered: <b>'+e.waiting+'</b></span>'+(e.skippedOff?'<span>Turned emails off: <b>'+e.skippedOff+'</b></span>':'')+'</div>'
+        +'<div style="margin-top:4px">'+state+'</div>'+list+'</div>';
+    }).join('');
+  }catch(err){ top.textContent=''; o.innerHTML='<div class="msg err">'+emEsc(err.message)+'</div>'; }
+}
+async function emFlush(){
+  var top=document.getElementById('emTop'); top.textContent='Sending...';
+  try{ var r=await fetch(SUPABASE_URL+'/functions/v1/notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({action:'flush'})}); var f=await r.json(); top.textContent='Sent '+(f.sent||0)+' just now. '+(f.waiting||0)+' still waiting.'+(f.error?' Problem: '+f.error:''); }catch(e){ top.textContent='Could not send now.'; }
+  setTimeout(emLoad,1500);
 }
 </script>
 <script src="theme.js?v=2"></script>

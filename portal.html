@@ -2036,6 +2036,7 @@ function switchTab(tab){
 (function(){ var saved=''; try{ saved=sessionStorage.getItem('ce_tab')||''; }catch(e){}
   if(!saved||saved==='hub') return; var tries=0;
   var t=setInterval(function(){ tries++; if(tries>40){ clearInterval(t); return; }
+    if(window._navWant){ clearInterval(t); return; } /* the newer restore keeps the exact card too */
     if(typeof supabaseClient==='undefined'||typeof isOwner!=='function') return;
     supabaseClient.auth.getSession().then(function(r){ if(!r||!r.data||!r.data.session||!currentUserRole||(saved==='owner'&&!isOwner())) return; if(window._restDone) return; window._restDone=1; clearInterval(t); window._restoring=1; try{ switchTab(saved); }finally{ window._restoring=0; } }).catch(function(){});
   },500); })();

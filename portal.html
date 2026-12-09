@@ -958,7 +958,7 @@
     <div class="card hidden" id="emCard">
       <div class="dp-hero"><div class="dp-t">Email Delivery</div><div class="dp-s">See every announcement, material and result email you sent to students: how many went out, how many are still waiting and which ones failed.</div></div>
       <div id="emTop" class="hint">Loading...</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" onclick="emLoad()">Refresh</button><button type="button" class="secondary" onclick="emFlush()">Send waiting emails now</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" onclick="emLoad()">Refresh</button><button type="button" class="secondary" onclick="emFlush()">Send all waiting now</button></div>
       <div id="emOut" style="margin-top:12px"></div>
     </div>
 
@@ -6611,19 +6611,27 @@ async function emLoad(){
     if(!j.entries.length){ o.innerHTML='<div class="hint">Nothing sent yet. After you post to the Lecture Hall, it will show here.</div>'; return; }
     o.innerHTML=j.entries.map(function(e){
       var kind=e.kind==='announcement'?'Announcement':e.kind==='material'?'Material':'Results';
+      var col=e.kind==='announcement'?'#2563eb':e.kind==='material'?'#7c3aed':'#059669';
       var when=''; try{ when=new Date(e.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(x){}
-      var notSignedUp=Math.max(0,0);
-      var state=e.queued===0?'<span style="color:#b91c1c">No one was emailed</span>':(e.waiting===0?'<span style="color:#15803d">All sent</span>':(e.failing?'<span style="color:#b91c1c">'+e.failing+' failed, will retry</span>':'<span style="color:#b45309">'+e.waiting+' waiting for the daily limit</span>'));
-      var list=e.items&&e.items.length?'<details style="margin-top:6px"><summary class="rg-sum">Show the '+e.waiting+' not yet delivered</summary><div style="font-size:.82rem;margin-top:6px">'+e.items.map(function(i){return '<div>'+emEsc(i.e)+(i.err?' <span style="color:#b91c1c">'+emEsc(i.err)+'</span>':' <span style="opacity:.7">waiting</span>')+'</div>';}).join('')+(e.waiting>e.items.length?'<div class="hint">and '+(e.waiting-e.items.length)+' more</div>':'')+'</div></details>':'';
-      return '<div class="rg-box"><div style="font-weight:700">'+kind+': '+emEsc(e.course)+(e.group&&e.group!=='all'?' (group '+emEsc(e.group)+')':'')+'</div><div class="hint">'+emEsc(when)+(e.by?' by '+emEsc(e.by):' &middot; posted before the log started')+(e.title?' &middot; '+emEsc(e.title):'')+'</div>'
-        +'<div style="margin-top:6px;display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem">'+(e.older?'':'<span>On the class list with an account: <b>'+e.onList+'</b></span><span>Emailed: <b>'+e.queued+'</b></span><span>Delivered: <b>'+(e.sent||0)+'</b></span>')+'<span>Not yet delivered: <b>'+e.waiting+'</b></span>'+(e.skippedOff?'<span>Turned emails off: <b>'+e.skippedOff+'</b></span>':'')+'</div>'
-        +'<div style="margin-top:4px">'+state+'</div>'+list+'</div>';
+      var fail=e.failing||0, wait=Math.max(0,e.waiting-fail), sent=e.sent||0;
+      var total=e.older?0:(e.queued||0);
+      var pct=total?Math.min(100,Math.round(sent*100/total)):0;
+      var tile=function(n,l,c){ return '<div style="flex:1;min-width:84px;border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 10px;text-align:center"><div style="font-size:1.25rem;font-weight:800;color:'+c+'">'+n+'</div><div style="font-size:.76rem;opacity:.75">'+l+'</div></div>'; };
+      var status=e.queued===0?'<span style="color:#b91c1c">No one was emailed</span>':(e.waiting===0?'<span style="color:#15803d;font-weight:700">All sent</span>':(fail?'<span style="color:#b91c1c">'+fail+' failed, will retry</span>':'<span style="color:#b45309">Waiting for the daily limit</span>'));
+      var btn=e.waiting>0?'<button class="secondary" style="margin-top:10px;width:100%" onclick="emFlush(\''+emEsc(e.id)+'\',this)">Send these '+e.waiting+' now</button>':'';
+      var list=e.items&&e.items.length?'<details style="margin-top:10px"><summary class="rg-sum">See who has not received it</summary><div style="font-size:.82rem;margin-top:6px">'+e.items.map(function(i){return '<div>'+emEsc(i.e)+(i.err?' <span style="color:#b91c1c">'+emEsc(i.err)+'</span>':'')+'</div>';}).join('')+(e.waiting>e.items.length?'<div class="hint">and '+(e.waiting-e.items.length)+' more</div>':'')+'</div></details>':'';
+      return '<div class="rg-box" style="border-left:5px solid '+col+';margin-bottom:12px">'
+        +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span style="font-size:.74rem;font-weight:700;color:'+col+'">'+kind+(e.group&&e.group!=='all'?' &middot; group '+emEsc(e.group):'')+'</span><div style="font-weight:800;font-size:1.08rem;line-height:1.25">'+emEsc(e.course)+'</div></div><div style="text-align:right;font-size:.78rem;opacity:.7;white-space:nowrap">'+emEsc(when)+'</div></div>'
+        +(e.title?'<div class="hint" style="margin-top:2px">'+emEsc(e.title)+'</div>':'')
+        +(total?'<div style="height:8px;border-radius:99px;background:var(--line,#e5e7eb);margin:10px 0 4px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+col+'"></div></div><div style="font-size:.78rem;opacity:.75">'+sent+' of '+total+' delivered'+(e.onList&&e.onList>total?' &middot; '+(e.onList-total)+' on the list have no email or turned emails off':'')+'</div>':'')
+        +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+(total?tile(sent,'Delivered','#15803d'):'')+tile(wait,'Waiting','#b45309')+tile(fail,'Failed','#b91c1c')+'</div>'
+        +'<div style="margin-top:8px;font-size:.86rem">'+status+'</div>'+btn+list+'</div>';
     }).join('');
   }catch(err){ top.textContent=''; o.innerHTML='<div class="msg err">'+emEsc(err.message)+'</div>'; }
 }
-async function emFlush(){
-  var top=document.getElementById('emTop'); top.textContent='Sending...';
-  try{ var r=await fetch(SUPABASE_URL+'/functions/v1/notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({action:'flush'})}); var f=await r.json(); top.textContent='Sent '+(f.sent||0)+' just now. '+(f.waiting||0)+' still waiting.'+(f.error?' Problem: '+f.error:''); }catch(e){ top.textContent='Could not send now.'; }
+async function emFlush(only,btn){
+  var top=document.getElementById('emTop'); top.textContent='Sending...'; if(btn){ btn.disabled=true; btn.textContent='Sending...'; }
+  try{ var r=await fetch(SUPABASE_URL+'/functions/v1/notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify(only?{action:'flush',only:only}:{action:'flush'})}); var f=await r.json(); top.textContent='Sent '+(f.sent||0)+' just now. '+(f.waiting||0)+' still waiting.'+(f.error?' Problem: '+f.error:''); }catch(e){ top.textContent='Could not send now.'; }
   setTimeout(emLoad,1500);
 }
 </script>

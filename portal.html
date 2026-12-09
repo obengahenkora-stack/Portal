@@ -6608,8 +6608,10 @@ async function emLoad(){
   try{
     var j=await emCall({action:'log'});
     top.innerHTML='Sent today: <b>'+j.today+'</b> of <b>'+j.cap+'</b> allowed a day. Waiting to be sent: <b>'+j.waiting+'</b>.'+(j.configured?'':' <b style="color:#b91c1c">Email is not set up.</b>');
-    if(!j.entries.length){ o.innerHTML='<div class="hint">Nothing sent yet. After you post to the Lecture Hall, it will show here.</div>'; return; }
-    o.innerHTML=j.entries.map(function(e){
+    var hb=j.isOwner?'<label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:.9rem"><input type="checkbox" id="emHold" '+(j.hold?'checked':'')+' onchange="emSetHold(this.checked)" style="margin-top:3px"><span><b>Hold emails until I send them</b><br><span class="hint">When on, posting to the Lecture Hall does not email anyone. Each post waits here for you to press Send or Cancel.</span></span></label>':'';
+    window._emHB=hb;
+    if(!j.entries.length){ o.innerHTML=hb+'<div class="hint">Nothing sent yet. After you post to the Lecture Hall, it will show here.</div>'; return; }
+    o.innerHTML=hb+j.entries.map(function(e){
       var kind=e.kind==='announcement'?'Announcement':e.kind==='material'?'Material':'Results';
       var col=e.kind==='announcement'?'#2563eb':e.kind==='material'?'#7c3aed':'#059669';
       var when=''; try{ when=new Date(e.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(x){}
@@ -6617,8 +6619,8 @@ async function emLoad(){
       var total=e.older?0:(e.queued||0);
       var pct=total?Math.min(100,Math.round(sent*100/total)):0;
       var tile=function(n,l,c){ return '<div style="flex:1;min-width:84px;border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 10px;text-align:center"><div style="font-size:1.25rem;font-weight:800;color:'+c+'">'+n+'</div><div style="font-size:.76rem;opacity:.75">'+l+'</div></div>'; };
-      var status=e.queued===0?'<span style="color:#b91c1c">No one was emailed</span>':(e.waiting===0?'<span style="color:#15803d;font-weight:700">All sent</span>':(fail?'<span style="color:#b91c1c">'+fail+' failed, will retry</span>':'<span style="color:#b45309">Waiting for the daily limit</span>'));
-      var btn=e.waiting>0?'<button class="secondary" style="margin-top:10px;width:100%" onclick="emFlush(\''+emEsc(e.id)+'\',this)">Send these '+e.waiting+' now</button>':'';
+      var status=(e.cancelled&&!e.waiting)?'<span style="opacity:.8">Cancelled. '+e.cancelled+' emails were not sent.</span>':(e.held&&e.waiting)?'<span style="color:#7c3aed;font-weight:700">On hold. Nothing is sent until you press Send.</span>':e.queued===0?'<span style="color:#b91c1c">No one was emailed</span>':(e.waiting===0?'<span style="color:#15803d;font-weight:700">All sent</span>':(fail?'<span style="color:#b91c1c">'+fail+' failed, will retry</span>':'<span style="color:#b45309">Waiting for the daily limit</span>'));
+      var btn=e.waiting>0?'<button class="secondary" style="margin-top:10px;width:100%" onclick="emFlush(\''+emEsc(e.id)+'\',this)">Send these '+e.waiting+' now</button><button class="secondary" style="margin-top:8px;width:100%;opacity:.85" onclick="emCancel(\''+emEsc(e.id)+'\',this)">Cancel sending (take them off this list)</button>':'';
       var list=e.items&&e.items.length?'<details style="margin-top:10px"><summary class="rg-sum">See who has not received it</summary><div style="font-size:.82rem;margin-top:6px">'+e.items.map(function(i){return '<div>'+emEsc(i.e)+(i.err?' <span style="color:#b91c1c">'+emEsc(i.err)+'</span>':'')+'</div>';}).join('')+(e.waiting>e.items.length?'<div class="hint">and '+(e.waiting-e.items.length)+' more</div>':'')+'</div></details>':'';
       return '<div class="rg-box" style="border-left:5px solid '+col+';margin-bottom:12px">'
         +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span style="font-size:.74rem;font-weight:700;color:'+col+'">'+kind+(e.group&&e.group!=='all'?' &middot; group '+emEsc(e.group):'')+'</span><div style="font-weight:800;font-size:1.08rem;line-height:1.25">'+emEsc(e.course)+'</div></div><div style="text-align:right;font-size:.78rem;opacity:.7;white-space:nowrap">'+emEsc(when)+'</div></div>'
@@ -6631,9 +6633,16 @@ async function emLoad(){
 }
 async function emFlush(only,btn){
   var top=document.getElementById('emTop'); top.textContent='Sending...'; if(btn){ btn.disabled=true; btn.textContent='Sending...'; }
-  try{ var r=await fetch(SUPABASE_URL+'/functions/v1/notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify(only?{action:'flush',only:only}:{action:'flush'})}); var f=await r.json(); top.textContent='Sent '+(f.sent||0)+' just now. '+(f.waiting||0)+' still waiting.'+(f.error?' Problem: '+f.error:''); }catch(e){ top.textContent='Could not send now.'; }
-  setTimeout(emLoad,1500);
+  try{ var f=await emCall(only?{action:'send',only:only}:{action:'send'}); top.textContent='Sent '+(f.sent||0)+' just now. '+(f.waiting||0)+' still waiting.'+(f.blocked?' Gmail asked us to slow down. Wait an hour and press Send again.':(f.error?' Problem: '+f.error:'')); }catch(e){ top.textContent='Could not send now: '+e.message; }
+  setTimeout(emLoad,1200);
 }
+async function emCancel(id,btn){
+  if(!confirm('Cancel sending for this post? The waiting emails are thrown away. Students still see the post on their dashboard.')) return;
+  if(btn){ btn.disabled=true; btn.textContent='Cancelling...'; }
+  try{ await emCall({action:'cancel',id:id}); }catch(e){ alert(e.message); }
+  emLoad();
+}
+async function emSetHold(on){ try{ await emCall({action:'set_hold',on:!!on}); }catch(e){ alert(e.message); } emLoad(); }
 </script>
 <script src="theme.js?v=2"></script>
 <script src="pw-tools.js?v=3"></script>

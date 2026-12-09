@@ -958,7 +958,7 @@
     <div class="card hidden" id="emCard">
       <div class="dp-hero"><div class="dp-t">Email Delivery</div><div class="dp-s">See every announcement, material and result email you sent to students: how many went out, how many are still waiting and which ones failed.</div></div>
       <div id="emTop" class="hint">Loading...</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" onclick="emLoad()">Refresh</button><button type="button" class="secondary" onclick="emFlush()">Send all waiting now</button></div>
+      <div class="emrow" style="margin:10px 0 14px"><button type="button" class="emgo" onclick="emFlush()">Send all waiting</button><button type="button" class="emno" style="color:inherit" onclick="emLoad()">Refresh</button></div>
       <div id="emOut" style="margin-top:12px"></div>
     </div>
 
@@ -6594,6 +6594,27 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+<style>
+#emCard .emhold{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line,#ddd);border-radius:14px;margin-bottom:12px}
+#emCard .emhold div{display:flex;flex-direction:column;gap:2px;font:inherit!important;text-transform:none!important;letter-spacing:0!important}
+#emCard .emhold b{font-size:.98rem}#emCard .emhold span{font-size:.82rem;opacity:.7;font-weight:400}
+#emCard .emsw{all:unset;box-sizing:border-box;flex:none;width:48px;height:28px;border-radius:99px;background:#cbd5e1;position:relative;cursor:pointer;transition:background .15s}
+#emCard .emsw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+#emCard .emsw.on{background:#16a34a}#emCard .emsw.on i{left:23px}
+#emCard .emcard{border:1px solid var(--line,#ddd);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--card,transparent);font-family:inherit;text-transform:none;letter-spacing:0}
+#emCard .emtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#emCard .emchip{font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:99px}
+#emCard .emst{font-size:.78rem;font-weight:700;opacity:.8}#emCard .emst.ok{color:#15803d}#emCard .emst.bad{color:#b91c1c}#emCard .emst.wait{color:#b45309}#emCard .emst.hold{color:#7c3aed}
+#emCard .emname{font-size:1.1rem;font-weight:800;line-height:1.25;margin-top:8px}
+#emCard .emwhen{font-size:.8rem;opacity:.65;margin-top:2px}
+#emCard .embar{height:6px;border-radius:99px;background:var(--line,#e5e7eb);margin-top:10px;overflow:hidden}#emCard .embar i{display:block;height:100%}
+#emCard .emnums{font-size:.88rem;margin-top:10px}
+#emCard .emrow{display:flex;gap:10px;align-items:center;margin-top:12px}
+#emCard .emgo{all:unset;box-sizing:border-box;flex:1;text-align:center;background:#0b2a3c;color:#fff;font:700 .95rem/1 inherit;padding:12px 14px;border-radius:12px;cursor:pointer}
+#emCard .emgo:disabled{opacity:.5}
+#emCard .emno{all:unset;box-sizing:border-box;font:600 .9rem/1 inherit;color:#b91c1c;padding:12px 10px;cursor:pointer}
+#emCard .emdet{margin-top:10px;font-size:.82rem}#emCard .emdet summary{cursor:pointer;opacity:.75}#emCard .emdet div{margin-top:6px}
+</style>
 <script>
 /* Email Delivery: what happened to the emails sent when posting to the Lecture Hall */
 async function emCall(p){
@@ -6608,26 +6629,22 @@ async function emLoad(){
   try{
     var j=await emCall({action:'log'});
     top.innerHTML='Sent today: <b>'+j.today+'</b> of <b>'+j.cap+'</b> allowed a day. Waiting to be sent: <b>'+j.waiting+'</b>.'+(j.configured?'':' <b style="color:#b91c1c">Email is not set up.</b>');
-    var hb=j.isOwner?'<label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:.9rem"><input type="checkbox" id="emHold" '+(j.hold?'checked':'')+' onchange="emSetHold(this.checked)" style="margin-top:3px"><span><b>Hold emails until I send them</b><br><span class="hint">When on, posting to the Lecture Hall does not email anyone. Each post waits here for you to press Send or Cancel.</span></span></label>':'';
-    window._emHB=hb;
+    var hb=j.isOwner?'<div class="emhold"><div><b>Hold emails</b><span>When on, posting does not email students. You press Send here.</span></div><button type="button" class="emsw'+(j.hold?' on':'')+'" onclick="emSetHold('+(!j.hold)+')" aria-label="Hold emails" aria-pressed="'+(!!j.hold)+'"><i></i></button></div>':'';
     if(!j.entries.length){ o.innerHTML=hb+'<div class="hint">Nothing sent yet. After you post to the Lecture Hall, it will show here.</div>'; return; }
     o.innerHTML=hb+j.entries.map(function(e){
       var kind=e.kind==='announcement'?'Announcement':e.kind==='material'?'Material':'Results';
       var col=e.kind==='announcement'?'#2563eb':e.kind==='material'?'#7c3aed':'#059669';
       var when=''; try{ when=new Date(e.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(x){}
       var fail=e.failing||0, wait=Math.max(0,e.waiting-fail), sent=e.sent||0;
-      var total=e.older?0:(e.queued||0);
-      var pct=total?Math.min(100,Math.round(sent*100/total)):0;
-      var tile=function(n,l,c){ return '<div style="flex:1;min-width:84px;border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 10px;text-align:center"><div style="font-size:1.25rem;font-weight:800;color:'+c+'">'+n+'</div><div style="font-size:.76rem;opacity:.75">'+l+'</div></div>'; };
-      var status=(e.cancelled&&!e.waiting)?'<span style="opacity:.8">Cancelled. '+e.cancelled+' emails were not sent.</span>':(e.held&&e.waiting)?'<span style="color:#7c3aed;font-weight:700">On hold. Nothing is sent until you press Send.</span>':e.queued===0?'<span style="color:#b91c1c">No one was emailed</span>':(e.waiting===0?'<span style="color:#15803d;font-weight:700">All sent</span>':(fail?'<span style="color:#b91c1c">'+fail+' failed, will retry</span>':'<span style="color:#b45309">Waiting for the daily limit</span>'));
-      var btn=e.waiting>0?'<button class="secondary" style="margin-top:10px;width:100%" onclick="emFlush(\''+emEsc(e.id)+'\',this)">Send these '+e.waiting+' now</button><button class="secondary" style="margin-top:8px;width:100%;opacity:.85" onclick="emCancel(\''+emEsc(e.id)+'\',this)">Cancel sending (take them off this list)</button>':'';
-      var list=e.items&&e.items.length?'<details style="margin-top:10px"><summary class="rg-sum">See who has not received it</summary><div style="font-size:.82rem;margin-top:6px">'+e.items.map(function(i){return '<div>'+emEsc(i.e)+(i.err?' <span style="color:#b91c1c">'+emEsc(i.err)+'</span>':'')+'</div>';}).join('')+(e.waiting>e.items.length?'<div class="hint">and '+(e.waiting-e.items.length)+' more</div>':'')+'</div></details>':'';
-      return '<div class="rg-box" style="border-left:5px solid '+col+';margin-bottom:12px">'
-        +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span style="font-size:.74rem;font-weight:700;color:'+col+'">'+kind+(e.group&&e.group!=='all'?' &middot; group '+emEsc(e.group):'')+'</span><div style="font-weight:800;font-size:1.08rem;line-height:1.25">'+emEsc(e.course)+'</div></div><div style="text-align:right;font-size:.78rem;opacity:.7;white-space:nowrap">'+emEsc(when)+'</div></div>'
-        +(e.title?'<div class="hint" style="margin-top:2px">'+emEsc(e.title)+'</div>':'')
-        +(total?'<div style="height:8px;border-radius:99px;background:var(--line,#e5e7eb);margin:10px 0 4px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+col+'"></div></div><div style="font-size:.78rem;opacity:.75">'+sent+' of '+total+' delivered'+(e.onList&&e.onList>total?' &middot; '+(e.onList-total)+' on the list have no email or turned emails off':'')+'</div>':'')
-        +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+(total?tile(sent,'Delivered','#15803d'):'')+tile(wait,'Waiting','#b45309')+tile(fail,'Failed','#b91c1c')+'</div>'
-        +'<div style="margin-top:8px;font-size:.86rem">'+status+'</div>'+btn+list+'</div>';
+      var total=e.older?0:(e.queued||0), pct=total?Math.min(100,Math.round(sent*100/total)):0;
+      var state=(e.cancelled&&!e.waiting)?'<span class="emst">Cancelled</span>':e.waiting===0?'<span class="emst ok">All sent</span>':e.held?'<span class="emst hold">On hold</span>':fail?'<span class="emst bad">'+fail+' failed</span>':'<span class="emst wait">Waiting</span>';
+      var nums=(total?'<b style="color:#15803d">'+sent+'</b> delivered &nbsp;&middot;&nbsp; ':'')+'<b style="color:#b45309">'+wait+'</b> waiting &nbsp;&middot;&nbsp; <b style="color:'+(fail?'#b91c1c':'inherit')+'">'+fail+'</b> failed';
+      var acts=e.waiting>0?'<div class="emrow"><button type="button" class="emgo" onclick="emFlush(\''+emEsc(e.id)+'\',this)">Send '+e.waiting+' now</button><button type="button" class="emno" onclick="emCancel(\''+emEsc(e.id)+'\',this)">Cancel</button></div>':'';
+      var list=e.items&&e.items.length?'<details class="emdet"><summary>Who has not received it</summary><div>'+e.items.map(function(i){return '<div>'+emEsc(i.e)+(i.err?' <span style="color:#b91c1c">'+emEsc(i.err.slice(0,70))+'</span>':'')+'</div>';}).join('')+(e.waiting>e.items.length?'<div class="hint">and '+(e.waiting-e.items.length)+' more</div>':'')+'</div></details>':'';
+      return '<div class="emcard"><div class="emtop"><span class="emchip" style="color:'+col+';background:'+col+'1a">'+kind+(e.group&&e.group!=='all'?' &middot; '+emEsc(e.group):'')+'</span>'+state+'</div>'
+        +'<div class="emname">'+emEsc(e.course)+'</div><div class="emwhen">'+emEsc(when)+(e.title?' &middot; '+emEsc(e.title):'')+'</div>'
+        +(total?'<div class="embar"><i style="width:'+pct+'%;background:'+col+'"></i></div>':'')
+        +'<div class="emnums">'+nums+'</div>'+acts+list+'</div>';
     }).join('');
   }catch(err){ top.textContent=''; o.innerHTML='<div class="msg err">'+emEsc(err.message)+'</div>'; }
 }

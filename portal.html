@@ -820,8 +820,12 @@
         <option value="">Select a course...</option>
       </select>
       <label style="margin-top:2px">Which level?</label>
-      <select id="deleteLevelSelect" onchange="delLvCount()" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font-size:0.95rem;font-family:'IBM Plex Sans',sans-serif;margin-bottom:8px;background:rgba(0,0,0,0.2);color:var(--ink);">
+      <select id="deleteLevelSelect" onchange="delAsmFill()" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font-size:0.95rem;font-family:'IBM Plex Sans',sans-serif;margin-bottom:8px;background:rgba(0,0,0,0.2);color:var(--ink);">
         <option value="">All levels</option>
+      </select>
+      <label style="margin-top:2px">Which assessment?</label>
+      <select id="deleteAsmSelect" onchange="delLvCount()" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font-size:0.95rem;font-family:'IBM Plex Sans',sans-serif;margin-bottom:8px;background:rgba(0,0,0,0.2);color:var(--ink);">
+        <option value="">All assessments</option>
       </select>
       <div id="deleteCountNote" class="hint" style="margin-bottom:12px"></div>
       <button class="secondary" id="deleteCourseBtn" onclick="deleteCourse()">Delete These Results</button>
@@ -4119,12 +4123,19 @@ function delLvFill(keep){
   var old=keep?sel.value:'', recs=(window._delRecs||[]).filter(function(r){return c && (r.course||'General')===c;});
   var lv={}; recs.forEach(function(r){ var l=String(r.level||'').trim()||'(no level)'; lv[l]=(lv[l]||0)+1; });
   sel.innerHTML='<option value="">All levels</option>'+Object.keys(lv).sort().map(function(l){return '<option value="'+escapeHtml(l)+'">Level '+escapeHtml(l)+' ('+lv[l]+')</option>';}).join('');
-  if(old && lv[old]) sel.value=old; delLvCount();
+  if(old && lv[old]) sel.value=old; delAsmFill(keep);
+}
+function _delMatch(r,c,l,a){ return (r.course||'General')===c && (!l || (String(r.level||'').trim()||'(no level)')===l) && (!a || (String(r.assessmentName||'').trim()||'(no name)')===a); }
+function delAsmFill(keep){
+  var c=document.getElementById('deleteCourseSelect').value, l=document.getElementById('deleteLevelSelect').value, sel=document.getElementById('deleteAsmSelect'); if(!sel) return;
+  var old=keep?sel.value:'', m={}; (window._delRecs||[]).forEach(function(r){ if(c && _delMatch(r,c,l,'')){ var n=String(r.assessmentName||'').trim()||'(no name)'; m[n]=(m[n]||0)+1; } });
+  sel.innerHTML='<option value="">All assessments</option>'+Object.keys(m).sort(function(x,y){return x.localeCompare(y,'en',{numeric:true});}).map(function(n){return '<option value="'+escapeHtml(n)+'">'+escapeHtml(n)+' ('+m[n]+')</option>';}).join('');
+  if(old && m[old]) sel.value=old; delLvCount();
 }
 function delLvCount(){
-  var c=document.getElementById('deleteCourseSelect').value, l=document.getElementById('deleteLevelSelect').value, n=document.getElementById('deleteCountNote'); if(!n) return;
+  var c=document.getElementById('deleteCourseSelect').value, l=document.getElementById('deleteLevelSelect').value, a=(document.getElementById('deleteAsmSelect')||{}).value||'', n=document.getElementById('deleteCountNote'); if(!n) return;
   if(!c){ n.textContent=''; return; }
-  var k=(window._delRecs||[]).filter(function(r){ return (r.course||'General')===c && (!l || (String(r.level||'').trim()||'(no level)')===l); }).length;
+  var k=(window._delRecs||[]).filter(function(r){ return _delMatch(r,c,l,a); }).length;
   n.textContent=k+' record(s) will be deleted.';
 }
 async function deleteCourse(){
@@ -4139,8 +4150,9 @@ async function deleteCourse(){
     return;
   }
   const lvl=(document.getElementById('deleteLevelSelect')||{}).value||'';
-  const _inLv=r=>!lvl || (String(r.level||'').trim()||'(no level)')===lvl;
-  if(!confirm(lvl?`Delete the results for "${course}" for Level ${lvl} students only? This cannot be undone.`:`Delete ALL results for "${course}" (every level)? This cannot be undone.`)) return;
+  const asm=(document.getElementById('deleteAsmSelect')||{}).value||'';
+  const _inLv=r=>_delMatch(r,course,lvl,asm);
+  if(!confirm('Delete '+(asm?'"'+asm+'"':'ALL assessments')+' for "'+course+'", '+(lvl?'Level '+lvl+' students only':'every level')+'? This cannot be undone.')) return;
 
   btn.disabled = true;
   msg.innerHTML = '<div class="msg ok">Deleting...</div>';
@@ -4149,10 +4161,10 @@ async function deleteCourse(){
     if(currentUserRole==='ta') throw new Error('TAs cannot delete scores. Ask the owner.');
     if(!isAdmin() && !visibleCourses([course]).length) throw new Error('You are not assigned to this course.');
     const existing = await fetchAllRecords();
-    const remaining = existing.filter(r => !((r.course || 'General') === course && _inLv(r)));
+    const remaining = existing.filter(r => !_inLv(r));
     const removedCount = existing.length - remaining.length;
     await saveAllRecords(remaining);
-    msg.innerHTML = `<div class="msg ok">Deleted ${removedCount} record(s) for "${course}"${lvl?' (Level '+escapeHtml(lvl)+')':''}.</div>`;
+    msg.innerHTML = `<div class="msg ok">Deleted ${removedCount} record(s) for "${course}"${asm?' - '+escapeHtml(asm):''}${lvl?' (Level '+escapeHtml(lvl)+')':''}.</div>`;
     loadRecords();
   }catch(e){
     msg.innerHTML = `<div class="msg err">Delete failed: ${escapeHtml(e.message)}</div>`;

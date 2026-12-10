@@ -1684,8 +1684,13 @@ async function signInUser(){
   const msg = document.getElementById('authMsg');
   if(!email || !password){ msg.innerHTML = '<div class="msg err">Enter your email and password.</div>'; return; }
   msg.innerHTML = '<div class="msg ok">Signing in...</div>';
-  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-  if(error){ msg.innerHTML = `<div class="msg err">${escapeHtml(error.message)}</div>`; return; }
+  let gj=null;
+  try{ const gr=await fetch(SUPABASE_URL+'/functions/v1/guard',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({action:'signin',email,password})}); gj=await gr.json(); }catch(e){ gj=null; }
+  if(!gj){ const { error } = await supabaseClient.auth.signInWithPassword({ email, password }); if(error){ msg.innerHTML = `<div class="msg err">${escapeHtml(error.message)}</div>`; return; } }
+  else {
+    if(!gj.ok){ msg.innerHTML = `<div class="msg err">${escapeHtml(gj.error||'Could not sign in.')}</div>`; return; }
+    const ss = await supabaseClient.auth.setSession(gj.session); if(ss.error){ msg.innerHTML = `<div class="msg err">${escapeHtml(ss.error.message)}</div>`; return; }
+  }
   markSessionStart();
   await onAuthReady(true);
 }
@@ -1710,6 +1715,23 @@ async function mfaInit(){
     if(t){ b.innerHTML='<div class="msg ok">Two-step sign-in is ON.</div><label>To turn it off, type a current code</label><input type="text" id="mfaOffCode" inputmode="numeric" maxlength="6" placeholder="123456"><button class="secondary" onclick="mfaOff(\''+t.id+'\')">Turn off</button><div id="mfaMsg"></div>'; }
     else b.innerHTML='<div class="msg err">Two-step sign-in is OFF.</div><button onclick="mfaStart()">Turn on</button><div id="mfaMsg"></div>';
   }catch(e){ b.innerHTML='<div class="msg err">Could not load. Try again.</div>'; }
+  lockLoad();
+}
+async function lockLoad(){
+  var b=document.getElementById('mfaBody'); if(!b||!isOwner()) return;
+  try{
+    var s=(await supabaseClient.auth.getSession()).data.session;
+    var r=await fetch(SUPABASE_URL+'/functions/v1/guard',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':s.access_token},body:JSON.stringify({action:'list'})}); var j=await r.json(); if(!j.ok) return;
+    var h='<hr style="margin:16px 0;border:0;border-top:1px solid var(--line)"><label>Locked accounts</label><div class="hint">An admin is locked after 3 wrong passwords until you unlock them. Your own account unlocks itself after 30 minutes.</div>';
+    h+= j.locked.length? j.locked.map(function(x){ return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><span>'+escapeHtml(x.email)+'</span><button class="secondary" onclick="lockOpen(\''+escapeHtml(x.email)+'\')">Unlock</button></div>'; }).join('') : '<div class="msg ok">No accounts are locked.</div>';
+    if(j.log&&j.log.length) h+='<div class="hint" style="margin-top:8px">Recent wrong passwords:<br>'+j.log.slice(0,8).map(function(x){return escapeHtml(x.at.slice(5,16).replace('T',' '))+' - '+escapeHtml(x.email)+' - '+escapeHtml(x.ip||'')+' ('+escapeHtml(x.what)+')';}).join('<br>')+'</div>';
+    var o=document.getElementById('lockBox'); if(o) o.remove(); var d=document.createElement('div'); d.id='lockBox'; d.innerHTML=h; b.appendChild(d);
+  }catch(e){}
+}
+async function lockOpen(em){
+  try{ var s=(await supabaseClient.auth.getSession()).data.session;
+    await fetch(SUPABASE_URL+'/functions/v1/guard',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':s.access_token},body:JSON.stringify({action:'unlock',email:em})}); }catch(e){}
+  lockLoad();
 }
 async function mfaStart(){
   var b=document.getElementById('mfaBody');

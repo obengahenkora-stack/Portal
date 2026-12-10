@@ -442,12 +442,6 @@
       <div id="mfaGateMsg" style="margin-top:10px"></div>
     </div>
 
-    <div class="card hidden" id="mfaCard">
-      <label>Two-step sign-in</label>
-      <div class="hint">After your password, the portal asks for a 6-digit code from an authenticator app on your phone. Someone with your password or a reset link still cannot get in.</div>
-      <div id="mfaBody"></div>
-    </div>
-
     <div class="card hidden" id="noRoleCard">
       <div class="msg err">Your account is signed in, but hasn't been given a role yet. Ask the Owner or an Admin to add your email under Team Access.</div>
       <button class="secondary" onclick="signOutUser()">Sign Out</button>
@@ -559,6 +553,13 @@
       <button onclick="changeMyPasscode()">Update My Password</button>
       <div id="changePasscodeMsg"></div>
     </div>
+
+    <div class="card hidden" id="mfaCard">
+      <label>Two-step sign-in</label>
+      <div class="hint">After your password, the portal asks for a 6-digit code from an authenticator app on your phone. Someone with your password or a reset link still cannot get in.</div>
+      <div id="mfaBody"></div>
+    </div>
+
 
     <div class="card hidden" id="uploadCard">
       <style id="upD">
@@ -2401,7 +2402,7 @@ function lchGo(k,id){
   var L=_LCH[k]; L.cur=id||null;
   if(L.cur){ var el=_attCard(L.cur); if(el && el.classList.contains('hidden')) L.cur=null; }
   lchRender(k);
-  try{ if(L.cur==='uploadCard'){ loadUploadCourses(); try{ loadMyPending(); }catch(e){} } if(L.cur==='gradebookCard') loadGradebookCourses(); if(L.cur==='emCard') emLoad(); }catch(e){}
+  try{ if(L.cur==='uploadCard'){ loadUploadCourses(); try{ loadMyPending(); }catch(e){} } if(L.cur==='gradebookCard') loadGradebookCourses(); if(L.cur==='emCard') emLoad(); if(L.cur==='mfaCard') mfaInit(); }catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});
 }
 

@@ -435,6 +435,19 @@
       <div class="hint" style="margin-top:10px;">New here? Create an account with the email your Owner/Admin added you with — your role (Admin, Lecturer, or TA) is assigned automatically once your email matches.</div>
     </div>
 
+    <div class="card hidden" id="mfaGateCard">
+      <div class="si-head"><h2>Enter your 6-digit code</h2><p>Open your authenticator app and type the current code for this portal.</p></div>
+      <input type="text" id="mfaGateCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="letter-spacing:6px;font-size:1.3rem;text-align:center" onkeydown="if(event.key==='Enter')mfaGateGo()">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button onclick="mfaGateGo()">Continue</button><button class="secondary" onclick="signOutUser()">Cancel</button></div>
+      <div id="mfaGateMsg" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card hidden" id="mfaCard">
+      <label>Two-step sign-in</label>
+      <div class="hint">After your password, the portal asks for a 6-digit code from an authenticator app on your phone. Someone with your password or a reset link still cannot get in.</div>
+      <div id="mfaBody"></div>
+    </div>
+
     <div class="card hidden" id="noRoleCard">
       <div class="msg err">Your account is signed in, but hasn't been given a role yet. Ask the Owner or an Admin to add your email under Team Access.</div>
       <button class="secondary" onclick="signOutUser()">Sign Out</button>
@@ -1676,6 +1689,53 @@ async function signInUser(){
   await onAuthReady(true);
 }
 
+async function mfaGateGo(){
+  var msg=document.getElementById('mfaGateMsg'), code=String(document.getElementById('mfaGateCode').value||'').replace(/\D/g,'');
+  if(code.length!==6){ msg.innerHTML='<div class="msg err">Type the 6 digits from your app.</div>'; return; }
+  msg.innerHTML='<div class="msg ok">Checking...</div>';
+  try{
+    var f=(await supabaseClient.auth.mfa.listFactors()).data; var t=((f&&f.totp)||[]).find(function(x){return x.status==='verified';});
+    if(!t) throw new Error('No phone is set up for this account.');
+    var ch=await supabaseClient.auth.mfa.challenge({factorId:t.id}); if(ch.error) throw ch.error;
+    var v=await supabaseClient.auth.mfa.verify({factorId:t.id,challengeId:ch.data.id,code:code}); if(v.error) throw v.error;
+    document.getElementById('mfaGateCode').value=''; msg.innerHTML='';
+    markSessionStart(); await onAuthReady(true);
+  }catch(e){ msg.innerHTML='<div class="msg err">That code did not work. Wait for a new code and try again.</div>'; }
+}
+async function mfaInit(){
+  var b=document.getElementById('mfaBody'); if(!b) return;
+  try{
+    var f=(await supabaseClient.auth.mfa.listFactors()).data; var t=((f&&f.totp)||[]).find(function(x){return x.status==='verified';});
+    if(t){ b.innerHTML='<div class="msg ok">Two-step sign-in is ON.</div><label>To turn it off, type a current code</label><input type="text" id="mfaOffCode" inputmode="numeric" maxlength="6" placeholder="123456"><button class="secondary" onclick="mfaOff(\''+t.id+'\')">Turn off</button><div id="mfaMsg"></div>'; }
+    else b.innerHTML='<div class="msg err">Two-step sign-in is OFF.</div><button onclick="mfaStart()">Turn on</button><div id="mfaMsg"></div>';
+  }catch(e){ b.innerHTML='<div class="msg err">Could not load. Try again.</div>'; }
+}
+async function mfaStart(){
+  var b=document.getElementById('mfaBody');
+  try{
+    var f=(await supabaseClient.auth.mfa.listFactors()).data; for(var x of ((f&&f.all)||[])){ if(x.status!=='verified') await supabaseClient.auth.mfa.unenroll({factorId:x.id}); }
+    var r=await supabaseClient.auth.mfa.enroll({factorType:'totp',friendlyName:'Phone '+Date.now()}); if(r.error) throw r.error;
+    window._mfaId=r.data.id;
+    b.innerHTML='<div class="hint"><b>1.</b> Install an authenticator app (Google Authenticator or Microsoft Authenticator). <b>2.</b> In the app choose Add, then scan this picture. <b>3.</b> Type the 6-digit code it shows.</div><img alt="QR code" src="'+r.data.totp.qr_code+'" style="width:190px;height:190px;background:#fff;padding:8px;border-radius:8px;margin:8px 0"><div class="hint">Cannot scan? Type this key into the app: <b style="user-select:all;word-break:break-all">'+escapeHtml(r.data.totp.secret)+'</b></div><input type="text" id="mfaOnCode" inputmode="numeric" maxlength="6" placeholder="123456"><button onclick="mfaFinish()">Finish</button><div id="mfaMsg"></div>';
+  }catch(e){ b.innerHTML='<div class="msg err">'+escapeHtml(e.message||'Could not start.')+' (If this says MFA is disabled, it must be switched on in Supabase first.)</div>'; }
+}
+async function mfaFinish(){
+  var m=document.getElementById('mfaMsg'), code=String(document.getElementById('mfaOnCode').value||'').replace(/\D/g,'');
+  try{
+    var ch=await supabaseClient.auth.mfa.challenge({factorId:window._mfaId}); if(ch.error) throw ch.error;
+    var v=await supabaseClient.auth.mfa.verify({factorId:window._mfaId,challengeId:ch.data.id,code:code}); if(v.error) throw v.error;
+    mfaInit();
+  }catch(e){ m.innerHTML='<div class="msg err">That code did not work. Try the next one.</div>'; }
+}
+async function mfaOff(id){
+  var m=document.getElementById('mfaMsg'), code=String(document.getElementById('mfaOffCode').value||'').replace(/\D/g,'');
+  try{
+    var ch=await supabaseClient.auth.mfa.challenge({factorId:id}); if(ch.error) throw ch.error;
+    var v=await supabaseClient.auth.mfa.verify({factorId:id,challengeId:ch.data.id,code:code}); if(v.error) throw v.error;
+    var u=await supabaseClient.auth.mfa.unenroll({factorId:id}); if(u.error) throw u.error;
+    mfaInit();
+  }catch(e){ m.innerHTML='<div class="msg err">That code did not work.</div>'; }
+}
 async function signOutUser(){
   await supabaseClient.auth.signOut();
   localStorage.removeItem('session_login_time');
@@ -1833,7 +1893,7 @@ async function testBackend(){
   }catch(e){ m.innerHTML='<span style="color:var(--danger);">Could not reach the back end: '+escapeHtml(e.message)+'</span>'; }
 }
 // ===== Per-person feature access (the owner ticks what each team member may use) =====
-var _PERM_SKIP={pendingCard:1,activityCard:1,teamAccessCard:1,settingsCard:1,restoreCard:1,deleteCourseCard:1,dbMigrateCard:1,attendanceCleanupCard:1,practiceCard:1,changePasscodeCard:1};
+var _PERM_SKIP={pendingCard:1,activityCard:1,teamAccessCard:1,settingsCard:1,restoreCard:1,deleteCourseCard:1,dbMigrateCard:1,attendanceCleanupCard:1,practiceCard:1,changePasscodeCard:1,mfaCard:1};
 function _permTiles(){ var seen={}, out=[]; _ATT_TILES.concat(_TCH_TILES).forEach(function(t){ if(_PERM_SKIP[t.id]||seen[t.id]) return; seen[t.id]=1; out.push(t); }); out.push({g:'Records',id:'absenceApprove',t:'Approve absence excuses',d:'Can approve or decline excuse requests for their courses.',i:'check'}); return out; }
 var _PERM_ROLE_DEF={ ta:['takeAttendanceCard','qrCheckinCard','attendanceSummaryCard','reportsCard','lectureMaterialsCard'] };
 function _permDefaults(role){ if(_PERM_ROLE_DEF[role]) return _PERM_ROLE_DEF[role]; var no={backupCard:1,digestCard:1,rosterEditCard:1,allSessionsCard:1}; return _permTiles().map(function(t){return t.id;}).filter(function(i){return !no[i];}); }
@@ -2307,7 +2367,8 @@ var _TCH_TILES=[
  {g:'Teaching',id:'reportsCard',t:'Issue Reports',d:'Read and reply to student reports.',i:'users'},
  {g:'Teaching',id:'emCard',t:'Email Delivery',d:'See how many student emails went out, are waiting or failed.',i:'list'},
  {g:'Administration',id:'pendingCard',t:'Pending Approvals',d:'Review TA uploads before students see them.',i:'check'},
- {g:'My account',id:'changePasscodeCard',t:'Change Password',d:'Set a new password for your account.',i:'check'}
+ {g:'My account',id:'changePasscodeCard',t:'Change Password',d:'Set a new password for your account.',i:'check'},
+ {g:'My account',id:'mfaCard',t:'Two-step sign-in',d:'Ask for a phone code at every sign-in.',i:'check'}
 ];
 var _LCH={
  att:{tiles:_ATT_TILES,box:'attTiles',wrap:'attTilesWrap',back:'attBackBar',cur:null},
@@ -2420,6 +2481,19 @@ function toggleResultsVisibility(){
 }
 
 async function onAuthReady(showToast){
+  try{
+    var _s=(await supabaseClient.auth.getSession()).data.session;
+    if(_s && supabaseClient.auth.mfa){
+      var _l=(await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel()).data;
+      if(_l && _l.nextLevel==='aal2' && _l.currentLevel!=='aal2'){
+        document.getElementById('loginCard').classList.add('hidden');
+        document.getElementById('mfaGateCard').classList.remove('hidden');
+        setTimeout(function(){ var i=document.getElementById('mfaGateCode'); if(i) i.focus(); },50);
+        return;
+      }
+    }
+  }catch(e){}
+  try{ document.getElementById('mfaGateCard').classList.add('hidden'); }catch(e){}
   await resolveCurrentUserRole();
   try{ updateWhoBar(); }catch(e){}
 
@@ -2440,7 +2514,7 @@ async function onAuthReady(showToast){
   document.getElementById('logoutBtn').classList.remove('hidden');
   document.getElementById('hubTiles').classList.remove('hidden');
   if(isOwner()){ document.getElementById('hubStudentTile').classList.remove('hidden'); try{ document.getElementById('hubOwnerTile').classList.remove('hidden'); }catch(e){} }
-  document.getElementById('changePasscodeCard').classList.remove('hidden');
+  document.getElementById('changePasscodeCard').classList.remove('hidden'); try{ document.getElementById('mfaCard').classList.remove('hidden'); mfaInit(); }catch(e){}
 
   if(showToast) showWelcomeToast(currentUserName || currentUserEmail || 'there');
   applyLecturerHeaderName();

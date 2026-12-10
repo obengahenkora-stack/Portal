@@ -816,10 +816,15 @@
 
     <div class="card hidden" id="deleteCourseCard">
       <label>Delete All Results For a Course</label>
-      <select id="deleteCourseSelect" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font-size:0.95rem;font-family:'IBM Plex Sans',sans-serif;margin-bottom:14px;background:rgba(0,0,0,0.2);color:var(--ink);">
+      <select id="deleteCourseSelect" onchange="delLvFill()" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font-size:0.95rem;font-family:'IBM Plex Sans',sans-serif;margin-bottom:14px;background:rgba(0,0,0,0.2);color:var(--ink);">
         <option value="">Select a course...</option>
       </select>
-      <button class="secondary" id="deleteCourseBtn" onclick="deleteCourse()">Delete This Course's Results</button>
+      <label style="margin-top:2px">Which level?</label>
+      <select id="deleteLevelSelect" onchange="delLvCount()" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font-size:0.95rem;font-family:'IBM Plex Sans',sans-serif;margin-bottom:8px;background:rgba(0,0,0,0.2);color:var(--ink);">
+        <option value="">All levels</option>
+      </select>
+      <div id="deleteCountNote" class="hint" style="margin-bottom:12px"></div>
+      <button class="secondary" id="deleteCourseBtn" onclick="deleteCourse()">Delete These Results</button>
       <div id="deleteCourseMsg"></div>
     </div>
 
@@ -3487,6 +3492,7 @@ async function loadRecords(){
     deleteSelect.innerHTML = '<option value="">Select a course...</option>' +
       courses.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     deleteSelect.value = currentDeleteVal;
+    window._delRecs = records; try{ delLvFill(true); }catch(e){}
 
     const filtered = currentFilter
       ? records.filter(r => (r.course || 'General') === currentFilter)
@@ -4108,6 +4114,19 @@ async function clearAllData(){
   }
 }
 
+function delLvFill(keep){
+  var c=document.getElementById('deleteCourseSelect').value, sel=document.getElementById('deleteLevelSelect'); if(!sel) return;
+  var old=keep?sel.value:'', recs=(window._delRecs||[]).filter(function(r){return c && (r.course||'General')===c;});
+  var lv={}; recs.forEach(function(r){ var l=String(r.level||'').trim()||'(no level)'; lv[l]=(lv[l]||0)+1; });
+  sel.innerHTML='<option value="">All levels</option>'+Object.keys(lv).sort().map(function(l){return '<option value="'+escapeHtml(l)+'">Level '+escapeHtml(l)+' ('+lv[l]+')</option>';}).join('');
+  if(old && lv[old]) sel.value=old; delLvCount();
+}
+function delLvCount(){
+  var c=document.getElementById('deleteCourseSelect').value, l=document.getElementById('deleteLevelSelect').value, n=document.getElementById('deleteCountNote'); if(!n) return;
+  if(!c){ n.textContent=''; return; }
+  var k=(window._delRecs||[]).filter(function(r){ return (r.course||'General')===c && (!l || (String(r.level||'').trim()||'(no level)')===l); }).length;
+  n.textContent=k+' record(s) will be deleted.';
+}
 async function deleteCourse(){
   if(!isAdmin()){ alert('Only the Main Instructor can delete course results.'); return; }
   const select = document.getElementById('deleteCourseSelect');
@@ -4119,7 +4138,9 @@ async function deleteCourse(){
     msg.innerHTML = '<div class="msg err">Please select a course first.</div>';
     return;
   }
-  if(!confirm(`Delete ALL results for "${course}"? This cannot be undone.`)) return;
+  const lvl=(document.getElementById('deleteLevelSelect')||{}).value||'';
+  const _inLv=r=>!lvl || (String(r.level||'').trim()||'(no level)')===lvl;
+  if(!confirm(lvl?`Delete the results for "${course}" for Level ${lvl} students only? This cannot be undone.`:`Delete ALL results for "${course}" (every level)? This cannot be undone.`)) return;
 
   btn.disabled = true;
   msg.innerHTML = '<div class="msg ok">Deleting...</div>';
@@ -4128,10 +4149,10 @@ async function deleteCourse(){
     if(currentUserRole==='ta') throw new Error('TAs cannot delete scores. Ask the owner.');
     if(!isAdmin() && !visibleCourses([course]).length) throw new Error('You are not assigned to this course.');
     const existing = await fetchAllRecords();
-    const remaining = existing.filter(r => (r.course || 'General') !== course);
+    const remaining = existing.filter(r => !((r.course || 'General') === course && _inLv(r)));
     const removedCount = existing.length - remaining.length;
     await saveAllRecords(remaining);
-    msg.innerHTML = `<div class="msg ok">Deleted ${removedCount} record(s) for "${course}".</div>`;
+    msg.innerHTML = `<div class="msg ok">Deleted ${removedCount} record(s) for "${course}"${lvl?' (Level '+escapeHtml(lvl)+')':''}.</div>`;
     loadRecords();
   }catch(e){
     msg.innerHTML = `<div class="msg err">Delete failed: ${escapeHtml(e.message)}</div>`;

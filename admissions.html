@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-tpl="pine" lang="en">
 <head><script src="errlog.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -128,31 +128,32 @@ input{flex:1;min-width:0;font:inherit;padding:9px 16px;border:1px solid var(--li
 
 /* Design A: Aurora (dark glass) */
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
-:root:root:root{--bg:#070914;--panel:rgba(255,255,255,.06);--ink:#eef0ff;--muted:#b7bddf;--line:rgba(255,255,255,.14);--soft:rgba(255,255,255,.08);--pine:#0a0d24;--pine-ink:#eef0ff;--gold:#8de3ff;--gold-ink:#06101a;--focus:#8de3ff;--serif:'Space Grotesk',system-ui,sans-serif;--sans:'Space Grotesk',system-ui,sans-serif;color-scheme:dark}
+:root:root:root{--bg:#070914;--panel:rgba(255,255,255,.06);--ink:#26221f;--muted:#6b645f;--line:rgba(255,255,255,.14);--soft:rgba(255,255,255,.08);--pine:#0a0d24;--pine-ink:#26221f;--gold:#6d1f2f;--gold-ink:#ffffff;--focus:#6d1f2f;--serif:'Space Grotesk',system-ui,sans-serif;--sans:'Space Grotesk',system-ui,sans-serif;color-scheme:dark}
 body{background:radial-gradient(900px 500px at 85% -10%,#3b2fb8 0%,transparent 60%),radial-gradient(700px 500px at 0% 100%,#0e6b7a 0%,transparent 60%),#070914 fixed;font-size:15px}
 .topnav{background:transparent;padding-block:20px}
 .topnav .in,.hero,.wrap{max-width:1160px}
-.topnav .links a{color:#aab1d8}
+.topnav .links a{color:#6b645f}
 .hero{padding-block:36px 24px}
-.badge{border:0;background:none;padding:0;color:#8de3ff;font-size:.95rem}
+.badge{border:0;background:none;padding:0;color:#6d1f2f;font-size:.95rem}
 h1{font-weight:600;font-size:clamp(2.2rem,6vw,4rem);line-height:1;letter-spacing:-.03em}
 .rule{display:none}
-.lead{margin-top:22px;font-size:1.05rem;color:#b7bddf;max-width:46ch;font-family:var(--sans)}
+.lead{margin-top:22px;font-size:1.05rem;color:#6b645f;max-width:46ch;font-family:var(--sans)}
 .logos{margin-bottom:22px}.logos a{display:block;padding:6px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}.logos img{height:44px}
 .card{border-radius:28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);overflow:visible}
 .adm{margin-top:0}
 .adm .bar{border-bottom:1px solid rgba(255,255,255,.14);padding:20px 28px}
 .adm .bar b{font-size:1.2rem;font-weight:600}
 .adm .body{padding:24px 28px 30px}
-.adm select{background:rgba(255,255,255,.08);color:#eef0ff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px}
-.adm select option{background:#12152e;color:#eef0ff}
-.adm h3{font-family:var(--sans);color:#8de3ff;font-size:.9rem;font-weight:500}
-.adm .go{background:linear-gradient(90deg,#8de3ff,#b6f36b);color:#06101a;border-radius:16px;padding:14px 30px;font-size:1rem;font-weight:600}
+.adm select{background:rgba(255,255,255,.08);color:#26221f;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px}
+.adm select option{background:#12152e;color:#26221f}
+.adm h3{font-family:var(--sans);color:#6d1f2f;font-size:.9rem;font-weight:500}
+.adm .go{background:linear-gradient(90deg,#6d1f2f,#b6f36b);color:#ffffff;border-radius:16px;padding:14px 30px;font-size:1rem;font-weight:600}
 .res{background:rgba(182,243,107,.12);border:1px solid rgba(182,243,107,.4);border-left-width:1px;border-radius:18px}
 .res b.t{font-family:var(--sans);color:#d4ff9e;font-weight:600}
 .res li.ok::before{color:#b6f36b}.res li.no::before{color:#ff8a7a}
-.routes summary{color:#8de3ff}
+.routes summary{color:#6d1f2f}
 </style>
+<link rel="stylesheet" href="burgundy.css?v=6">
 </head>
 <body>
 <nav class="topnav gut"><div class="in"><a class="brand" href="index.html">Obeng-Ahenkora</a><span class="links"><a href="index.html">Home</a><a href="dashboard.html">Students Dashboard</a><a href="department-assistant.html">Ask the department</a><a href="portal.html">Staff</a></span></div></nav>
@@ -162,8 +163,8 @@ h1{font-weight:600;font-size:clamp(2.2rem,6vw,4rem);line-height:1;letter-spacing
   <h1>Do you qualify for admission?</h1>
   <hr class="rule">
   <p class="lead">For prospective students of the Department of Civil and Environmental Engineering, University of Energy and Natural Resources. Enter your WASSCE grades to see whether you meet the minimum entry requirements. Admission itself is decided by the university admissions office.</p>
-  <p class="lead" style="margin-top:14px;font-size:.95rem">Prefer Telegram? <a href="https://t.me/CESA_EESA_UENR_bot" style="color:#8de3ff;font-weight:600">Chat with the admissions bot</a>.</p>
-  <p class="lead social" style="margin-top:10px;font-size:.95rem">Follow the department: <a href="https://www.facebook.com/dcee.uenr" target="_blank" rel="noopener" style="color:#8de3ff;font-weight:600">Facebook</a> &middot; <a href="https://www.instagram.com/dcee_uenr/" target="_blank" rel="noopener" style="color:#8de3ff;font-weight:600">Instagram</a> &middot; <a href="https://x.com/dcee_uenr" target="_blank" rel="noopener" style="color:#8de3ff;font-weight:600">X</a> &middot; <a href="https://www.linkedin.com/company/department-of-civil-and-environmental-engineering-uenr" target="_blank" rel="noopener" style="color:#8de3ff;font-weight:600">LinkedIn</a> &middot; <a href="https://www.tiktok.com/@civil_environmental" target="_blank" rel="noopener" style="color:#8de3ff;font-weight:600">TikTok</a></p>
+  <p class="lead" style="margin-top:14px;font-size:.95rem">Prefer Telegram? <a href="https://t.me/CESA_EESA_UENR_bot" style="color:#6d1f2f;font-weight:600">Chat with the admissions bot</a>.</p>
+  <p class="lead social" style="margin-top:10px;font-size:.95rem">Follow the department: <a href="https://www.facebook.com/dcee.uenr" target="_blank" rel="noopener" style="color:#6d1f2f;font-weight:600">Facebook</a> &middot; <a href="https://www.instagram.com/dcee_uenr/" target="_blank" rel="noopener" style="color:#6d1f2f;font-weight:600">Instagram</a> &middot; <a href="https://x.com/dcee_uenr" target="_blank" rel="noopener" style="color:#6d1f2f;font-weight:600">X</a> &middot; <a href="https://www.linkedin.com/company/department-of-civil-and-environmental-engineering-uenr" target="_blank" rel="noopener" style="color:#6d1f2f;font-weight:600">LinkedIn</a> &middot; <a href="https://www.tiktok.com/@civil_environmental" target="_blank" rel="noopener" style="color:#6d1f2f;font-weight:600">TikTok</a></p>
 </header>
 <main class="wrap gut">
   <section class="card adm" style="margin-top:0" id="admission" aria-label="Admission check">
@@ -221,7 +222,7 @@ h1{font-weight:600;font-size:clamp(2.2rem,6vw,4rem);line-height:1;letter-spacing
     items.forEach(function(x){var ok=x.v<=RULES.creditMax;if(!ok)all=false;res.push([ok,x.name+': '+G[x.v-1]+(ok?' (credit pass)':' (a credit pass, A1 to C6, is needed)')])});
     var h='<div class="res"><b class="t">'+(all?'You meet the minimum WASSCE requirements for '+esc(prog.value):'You do not yet meet the minimum WASSCE requirements for '+esc(prog.value))+'</b><ul>';
     res.forEach(function(r){h+='<li class="'+(r[0]?'ok':'no')+'">'+esc(r[1])+'</li>'});
-    h+='</ul>'+(all?'<p style="margin:10px 0 0"><b>Next step:</b> apply on the <a href="https://admissions.uenr.edu.gh" target="_blank" rel="noopener" style="color:#8de3ff">UENR admissions portal</a>. Read the <a href="https://uenr.edu.gh/admission-details/" target="_blank" rel="noopener" style="color:#8de3ff">application guidelines</a> first.</p>':'')+'<small>Meeting the minimum does not guarantee admission. Please confirm with the admissions office before you apply.'+(all?'':' If you do not qualify through WASSCE, see the other entry routes below.')+'</small></div>';
+    h+='</ul>'+(all?'<p style="margin:10px 0 0"><b>Next step:</b> apply on the <a href="https://admissions.uenr.edu.gh" target="_blank" rel="noopener" style="color:#6d1f2f">UENR admissions portal</a>. Read the <a href="https://uenr.edu.gh/admission-details/" target="_blank" rel="noopener" style="color:#6d1f2f">application guidelines</a> first.</p>':'')+'<small>Meeting the minimum does not guarantee admission. Please confirm with the admissions office before you apply.'+(all?'':' If you do not qualify through WASSCE, see the other entry routes below.')+'</small></div>';
     out.innerHTML=h;
   };
 })();

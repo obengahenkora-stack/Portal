@@ -34,3 +34,19 @@ html:root body .hero h1::before,html:root body .hero h1::after,html:root body .t
 html:root body .land-nav .tab.active,html:root body .topbar .tab.active{ color:var(--c1)!important; border-bottom:2px solid var(--c1); }
 html:root body :is(.sparkle,.sparkles,.stars,.fx,canvas.fx,.magic,.beam,.glow){ display:none!important; }
 html:root body #proSection .pro-row:nth-child(1){ background:var(--card)!important; background-image:none!important; }
+/* no sideways scrolling on phones */
+html:root{ overflow-x:clip; }
+html:root body{ overflow-x:clip; max-width:100vw; }
+html:root body .hero,html:root body .aura{ max-width:100%; }
+html:root body input[type=file]{ max-width:100%; box-sizing:border-box; }
+/* pages whose banner was a dark gradient: flat white banner with burgundy title */
+html[data-tpl~="flat-hero"]:root body .hero{ background:var(--bg)!important; background-image:none!important; color:var(--ink)!important; border-top:5px solid var(--c1); border-bottom:1px solid var(--line); box-shadow:none!important; }
+html[data-tpl~="flat-hero"]:root body .hero :is(h1,h2,h3){ color:var(--c1)!important; -webkit-text-fill-color:var(--c1)!important; background:none!important; }
+html[data-tpl~="flat-hero"]:root body .hero :is(p,small,span,.sub){ color:var(--muted)!important; opacity:1!important; }
+/* pages built on the old green "pine" palette */
+html[data-tpl~="pine"]:root:root:root{ --bg:#ffffff; --panel:#fbf8f6; --ink:#26221f; --muted:#6b645f; --line:#e6dcdc; --soft:#f6eeee; --pine:#6d1f2f; --pine-ink:#ffffff; --gold:#b7791f; --gold-ink:#ffffff; --focus:#6d1f2f; --me:#6d1f2f; --me-ink:#ffffff; --serif:'Libre Baskerville','Georgia','Times New Roman',serif; color-scheme:light; }
+html[data-tpl~="pine"][data-theme="dark"]:root:root:root{ --bg:#171214; --panel:#201819; --ink:#f3ebe8; --muted:#b5a7a5; --line:#3a2c2f; --soft:#291d20; --pine:#3a1820; --focus:#e29aaa; --me:#7a2a3b; color-scheme:dark; }
+html[data-tpl~="pine"]:root:root body{ background:var(--bg)!important; color:var(--ink)!important; }
+html[data-tpl~="pine"]:root:root body .card{ background:var(--panel)!important; border:1px solid var(--line)!important; border-top:2px solid var(--c1)!important; backdrop-filter:none!important; border-radius:0!important; }
+html[data-tpl~="pine"]:root:root body :is(.logos a,.adm .bar){ background:transparent!important; border-color:var(--line)!important; border-radius:0!important; }
+html[data-tpl~="pine"]:root:root body a{ color:var(--c1); }

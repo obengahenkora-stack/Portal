@@ -30,7 +30,7 @@
     var B=c.B, sl=Math.floor((Date.now()+B.off)/(B.step*1000)), i=sl-B.slot;
     var q=window.qrcode(0,'M'); q.addData('UT2.'+B.idx+'.'+sl+'.'+B.sigs[i]); q.make();
     var first=(c.name||'').trim().split(/\s+/)[0]||''; first=first?first.charAt(0).toUpperCase()+first.slice(1).toLowerCase():'Student';
-    box.innerHTML='<div style="font-weight:700;margin:10px 0 6px">'+esc(first)+' QR Tag (works offline)</div><div style="display:inline-block;background:#fff;padding:10px;border-radius:12px;line-height:0;box-shadow:0 0 0 1px rgba(11,42,60,.15)">'+q.createSvgTag({cellSize:6,margin:0,scalable:true}).replace('<svg','<svg style="width:150px;height:150px"')+'</div><div style="font-family:ui-monospace,monospace;font-size:.8rem;margin-top:6px">'+esc(B.idx)+'</div>';
+    box.innerHTML='<div style="font-weight:700;margin:10px 0 6px">'+esc(first)+' QR Tag (works offline)</div><div style="display:inline-block;background:#fff;padding:10px;border-radius:12px;line-height:0;box-shadow:0 0 0 1px rgba(82,23,35,.15)">'+q.createSvgTag({cellSize:6,margin:0,scalable:true}).replace('<svg','<svg style="width:150px;height:150px"')+'</div><div style="font-family:ui-monospace,monospace;font-size:.8rem;margin-top:6px">'+esc(B.idx)+'</div>';
   }
   function watch(){
     if(!hasToken()) return;

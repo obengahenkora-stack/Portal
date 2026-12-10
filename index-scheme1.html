@@ -21,21 +21,21 @@
   :root{
     --navy:#0d0d0b;
     --navy-dark:#000000;
-    --gold:#3f7a32;
-    --gold-dark:#2f5f26;
+    --gold:#6d1f2f;
+    --gold-dark:#521723;
     --bg:#ffffff;
     --card:#faf8f3;
     --ink:#181816;
     --muted:#726b5c;
-    --accent:#3f7a32;
-    --accent-dark:#2f5f26;
+    --accent:#6d1f2f;
+    --accent-dark:#521723;
     --line:#e2ded2;
     --contrast:#f2ece0;
     --contrast-ink:#181816;
     --red:#b3261e;
     --red-dark:#8f1e18;
     --danger:#b3261e;
-    --ok:#3f7a32;
+    --ok:#6d1f2f;
   }
   html[data-theme="dark"]{
     --gold:#5fa350;
@@ -1874,7 +1874,7 @@ function escapeHtml(str){
 
 
 function homeParagraph(text){
-  var i=0, HOME_THUMBS=['#5e1a17','#2c5aa0','#3f7a32','#1f6f7a','#b3401e','#8a2f4a','#2d6a4f'];
+  var i=0, HOME_THUMBS=['#5e1a17','#2c5aa0','#6d1f2f','#1f6f7a','#b3401e','#8a2f4a','#2d6a4f'];
   var html=escapeHtml(text).replace(/\[([^\]]+)\]/g,function(_,w){ var k=i++; return '<span class="hv" data-c="'+(k%8)+'">'+w+'</span><i class="hv-thumb" style="background:'+HOME_THUMBS[k%HOME_THUMBS.length]+'"></i>'; });
   return '<span class="ln"><span>'+html.replace(/\n/g,'<br>')+'</span></span>';
 }

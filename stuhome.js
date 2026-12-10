@@ -84,7 +84,7 @@ css.textContent=[
 '#shPage .it{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px 13px 20px;margin-bottom:10px;position:relative;cursor:pointer;width:100%;text-align:left;font-family:inherit;color:var(--ink)}',
 '#shPage .it.rd{opacity:.65}#shPage .it .dot{position:absolute;left:7px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#fca311}',
 '#shPage .it .ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none}',
-'#shPage .it .tx{flex:1;min-width:0}#shPage .it b{display:block;font-size:.92rem}#shPage .it small{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}#shPage .it .to{color:#1d6a8a;font-weight:700}#shPage .it .ch{color:var(--muted);font-size:1.4rem}',
+'#shPage .it .tx{flex:1;min-width:0}#shPage .it b{display:block;font-size:.92rem}#shPage .it small{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}#shPage .it .to{color:#6d1f2f;font-weight:700}#shPage .it .ch{color:var(--muted);font-size:1.4rem}',
 '#shPage .empty{padding:26px 10px;text-align:center;color:var(--muted)}'
 ].join('\n');
 document.head.appendChild(css);
@@ -113,7 +113,7 @@ function build(){
   var ov=$('dashOverviewCard'); if(!ov||$('shHome')) return;
   var h=document.createElement('div'); h.id='shHome';
   h.innerHTML='<div id="shNx" class="sh-nx"></div>'
-   +'<div class="sh-rings"><div class="sh-ring"><div class="r" id="shRa"><u id="shRaV">–</u></div><b>Overall attendance</b><small id="shRaS"></small></div><div class="sh-ring"><div class="r" id="shRs" style="--c:#1d6a8a"><u id="shRsV">–</u></div><b>Average score</b><small id="shRsS"></small></div></div>'
+   +'<div class="sh-rings"><div class="sh-ring"><div class="r" id="shRa"><u id="shRaV">–</u></div><b>Overall attendance</b><small id="shRaS"></small></div><div class="sh-ring"><div class="r" id="shRs" style="--c:#6d1f2f"><u id="shRsV">–</u></div><b>Average score</b><small id="shRsS"></small></div></div>'
    +'<div id="shAl"></div>'
    +'<div class="sh-h2">All services</div><div id="shSv"></div>'
    +'<div class="sh-foot" id="shFoot"></div>';

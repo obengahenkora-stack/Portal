@@ -1,0 +1,36 @@
+/* Burgundy template: final overrides, loaded last on every page */
+html:root{ --bg:#ffffff; --card:#fbf8f6; --ink:#26221f; --muted:#6b645f; --line:#e6dcdc; --contrast:#f6eeee; --c1:#6d1f2f; --c3:#8a4a58; --navy:#6d1f2f; --navy-dark:#521723; --paper:#fff; --serif:'Libre Baskerville','Georgia','Times New Roman',serif; }
+html[data-theme="dark"]:root{ --bg:#171214; --card:#201819; --ink:#f3ebe8; --muted:#b5a7a5; --line:#3a2c2f; --contrast:#291d20; --c1:#e29aaa; --c3:#d3a0ac; --navy:#e29aaa; --navy-dark:#f0b9c5; --paper:#171214; }
+html:root body{ background:var(--bg)!important; color:var(--ink); }
+html:root body :is([class*="card"],[class*="tile"],[class*="hero"],[class*="panel"],[class*="chip"],[class*="banner"],[class*="modal"],[class*="box"],input,select,textarea,button,table):not([class*="avatar"]):not([class*="dot"]):not(.si-ic):not(.theme-toggle){ border-radius:0!important; }
+html:root body :is([class*="card"],[class*="tile"],[class*="hero"],[class*="panel"]):not(input):not(button){ box-shadow:none!important; }
+/* tiles: white with a burgundy rule, like the approved design */
+html:root body :is(.att-tile,.ah-tile,.row2>a.card):not(.danger):not([disabled]){ background:var(--card)!important; background-image:none!important; color:var(--ink)!important; border:1px solid var(--line)!important; border-top:2px solid var(--c1)!important; }
+html:root body :is(.att-tile,.ah-tile) :is(.att-tt,b,strong){ color:var(--c1)!important; font-family:var(--serif)!important; font-weight:700!important; }
+html:root body :is(.att-tile,.ah-tile) :is(.att-td,small,.ah-l){ color:var(--muted)!important; }
+html:root body :is(.att-tile,.ah-tile) :is(.att-ic,svg){ color:var(--c1)!important; stroke:var(--c1); background:transparent!important; box-shadow:none!important; }
+html:root body :is(.att-tile,.ah-tile):hover{ background:var(--contrast)!important; transform:none!important; }
+/* greeting banners */
+html:root body :is(.ah-hero,.intro-card){ background:var(--card)!important; background-image:none!important; color:var(--ink)!important; border:1px solid var(--line)!important; border-left:4px solid var(--c1)!important; }
+html:root body .ah-hero :is(.ah-hi,.ah-sub){ color:var(--ink)!important; }
+html:root body .ah-hi{ font-family:var(--serif)!important; font-weight:400!important; color:var(--c1)!important; }
+/* big primary buttons: flat burgundy, no glow */
+html:root body button:not(.secondary):not(.theme-toggle):not([class*="tile"]):not(.sub-tab){ background-image:none; box-shadow:none!important; }
+html:root body #loginCard,html:root body #studentAuthCard,html:root body #authCard{ box-shadow:none!important; border:1px solid var(--line)!important; border-top:5px solid var(--c1)!important; }
+html:root body #loginCard:before,html:root body #studentAuthCard:before,html:root body #authCard:before{ display:none!important; }
+html:root body .si-ic{ box-shadow:none!important; background:var(--c1)!important; }
+html:root body :is(#loginCard,#studentAuthCard,#authCard) button:not([aria-label]):not(.secondary){ background:var(--c1)!important; background-image:none!important; color:#fff!important; }
+html:root body :is(#loginCard,#studentAuthCard,#authCard) button[onclick*="SignUp"],html:root body :is(#loginCard,#studentAuthCard,#authCard) button[onclick*="signUp"]{ background:transparent!important; color:var(--c1)!important; border:1px solid var(--c1)!important; }
+html:root body .theme-toggle{ background:transparent!important; color:var(--ink)!important; border:1px solid var(--line)!important; }
+html:root body h2::before{ background:var(--c1)!important; box-shadow:none!important; border-radius:0!important; width:6px!important; height:6px!important; }
+html:root body th{ color:var(--c1)!important; }
+html:root body a{ color:inherit; }
+html[data-theme="dark"]:root body :is(#loginCard,#studentAuthCard,#authCard) button:not([aria-label]):not(.secondary){ color:#171214!important; }
+/* home page: calm white hero, serif name, no brackets or rainbow glow */
+html:root body.landing .hero{ background:var(--bg)!important; background-image:none!important; }
+html[data-theme="dark"]:root body.landing .hero{ background:var(--bg)!important; background-image:none!important; }
+html:root body .hero h1,html:root body .hero #nameDisplay{ font-family:var(--serif)!important; font-weight:400!important; letter-spacing:0!important; color:var(--c1)!important; }
+html:root body .hero h1::before,html:root body .hero h1::after,html:root body .topbar .tab::before,html:root body .topbar .tab::after,html:root body .land-nav .tab::before,html:root body .land-nav .tab::after,html:root body .sub-tab.active::before,html:root body .sub-tab.active::after{ content:none!important; display:none!important; }
+html:root body .land-nav .tab.active,html:root body .topbar .tab.active{ color:var(--c1)!important; border-bottom:2px solid var(--c1); }
+html:root body :is(.sparkle,.sparkles,.stars,.fx,canvas.fx,.magic,.beam,.glow){ display:none!important; }
+html:root body #proSection .pro-row:nth-child(1){ background:var(--card)!important; background-image:none!important; }

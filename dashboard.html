@@ -34,9 +34,9 @@
 <style>
   :root{
     --paper:#ffffff; --bg:#ffffff; --card:#faf8f3; --ink:#181816; --muted:#726b5c;
-    --accent:#3f7a32; --accent-dark:#2f5f26; --line:#e2ded2;
-    --danger:#b3261e; --ok:#3f7a32; --navy:#0d0d0b; --navy-dark:#000000;
-    --gold:#3f7a32; --gold-dark:#2f5f26; --red:#b3261e; --red-dark:#8f1e18;
+    --accent:#6d1f2f; --accent-dark:#521723; --line:#e2ded2;
+    --danger:#b3261e; --ok:#6d1f2f; --navy:#0d0d0b; --navy-dark:#000000;
+    --gold:#6d1f2f; --gold-dark:#521723; --red:#b3261e; --red-dark:#8f1e18;
   }
   *{box-sizing:border-box;}
   html,body{height:100%;}
@@ -152,7 +152,7 @@
   #adminRegisteredList{background:transparent;border-radius:14px;padding:0;color:var(--ink);max-height:480px}
 
   /* Greeting card: calm surface with a soft accent edge */
-  .ah-hero{background:var(--card) !important;color:var(--ink) !important;border:1px solid var(--line) !important;border-left:4px solid #0ea5e9 !important;border-radius:16px !important;box-shadow:none !important;padding:16px 18px !important}
+  .ah-hero{background:var(--card) !important;color:var(--ink) !important;border:1px solid var(--line) !important;border-left:4px solid #6d1f2f !important;border-radius:16px !important;box-shadow:none !important;padding:16px 18px !important}
   .ah-hero::after{display:none !important}
   .ah-hi{font-family:inherit !important;font-size:1.15rem !important;font-weight:700 !important;color:var(--ink) !important}
   .ah-sub{color:var(--muted) !important;opacity:1 !important;font-size:.84rem !important}
@@ -160,14 +160,14 @@
   .ah-hero .ah-actions button:hover{background:rgba(127,127,127,.14) !important}
 </style>
 <script>try{if(localStorage.getItem("siteTheme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
-<style>html.ce-hold{background:#f4faf8}html.ce-hold[data-theme="dark"]{background:#0b141a}html.ce-hold body{visibility:hidden}body:not(.themed) .hero,body:not(.themed) .hero-tabs{visibility:hidden}</style>
+<style>html.ce-hold{background:#ffffff}html.ce-hold[data-theme="dark"]{background:#171214}html.ce-hold body{visibility:hidden}body:not(.themed) .hero,body:not(.themed) .hero-tabs{visibility:hidden}</style>
 <script>document.documentElement.classList.add('ce-hold');setTimeout(function(){document.documentElement.classList.remove('ce-hold');},3500);</script>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="signin.css?v=3">
 <meta name="apple-mobile-web-app-title" content="Obeng-Ahenkora Ph.D.">
 <style id="adminHubCss">
   .ah-wrap{padding:0 !important;overflow:hidden;border:none !important;background:transparent !important;box-shadow:none !important}
-  .ah-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:26px 24px;border-radius:22px;color:#fff;background:linear-gradient(135deg,var(--accent,#2f6f4f),#1f5f8b 70%,#6d4cc2);box-shadow:0 18px 40px rgba(31,95,139,.28);margin-bottom:16px;position:relative;overflow:hidden}
+  .ah-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:26px 24px;border-radius:22px;color:#fff;background:linear-gradient(135deg,var(--accent,#2f6f4f),#1f5f8b 70%,#6d1f2f);box-shadow:0 18px 40px rgba(31,95,139,.28);margin-bottom:16px;position:relative;overflow:hidden}
   .ah-hero::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.1)}
   .ah-hi{font-family:'Fraunces',serif;font-size:1.6rem;font-weight:700;line-height:1.15}
   .ah-sub{opacity:.85;font-size:.9rem;margin-top:4px}
@@ -184,15 +184,15 @@
   .ah-tile.big .ah-n{font-size:2.6rem}
   .ah-l{margin-top:6px;font-size:.78rem;color:var(--muted);font-weight:600}
   /* play-card look */
-  .ah-tile,.ah-tile.big{--g1:#0ea5e9;--g2:#8b5cf6;position:relative;overflow:hidden;border:none;border-radius:20px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 8px 20px rgba(30,41,90,.22)}
-  .ah-tile.big{background:linear-gradient(135deg,#0f766e,#0ea5e9 60%,#8b5cf6)}
+  .ah-tile,.ah-tile.big{--g1:#6d1f2f;--g2:#521723;position:relative;overflow:hidden;border:none;border-radius:20px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 8px 20px rgba(30,41,90,.22)}
+  .ah-tile.big{background:linear-gradient(135deg,#0f766e,#6d1f2f 60%,#6d1f2f)}
   .ah-tile::after{content:"";position:absolute;right:-26px;bottom:-30px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.15);pointer-events:none}
   .ah-tile:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(30,41,90,.30)}
-  .ah-grid .ah-tile:nth-child(6n+3){--g1:#10b981;--g2:#0ea5e9}
-  .ah-grid .ah-tile:nth-child(6n+4){--g1:#f59e0b;--g2:#ef4444}
-  .ah-grid .ah-tile:nth-child(6n+5){--g1:#8b5cf6;--g2:#ec4899}
-  .ah-grid .ah-tile:nth-child(6n+6){--g1:#06b6d4;--g2:#3b82f6}
-  .ah-grid .ah-tile:nth-child(6n+7){--g1:#84cc16;--g2:#10b981}
+  .ah-grid .ah-tile:nth-child(6n+3){--g1:#6d1f2f;--g2:#521723}
+  .ah-grid .ah-tile:nth-child(6n+4){--g1:#6d1f2f;--g2:#521723}
+  .ah-grid .ah-tile:nth-child(6n+5){--g1:#6d1f2f;--g2:#521723}
+  .ah-grid .ah-tile:nth-child(6n+6){--g1:#6d1f2f;--g2:#521723}
+  .ah-grid .ah-tile:nth-child(6n+7){--g1:#6d1f2f;--g2:#521723}
   .ah-tile .ah-n,.ah-tile .ah-l{color:#fff;position:relative;z-index:1}
   .ah-tile .ah-l{opacity:.92}
   /* calm tiles */
@@ -209,8 +209,8 @@
   @media(max-width:520px){.ah-hero{padding:20px 16px}.ah-hi{font-size:1.3rem}.ah-tile.big{grid-column:span 2}}
 </style>
 <style id="modernDash">
-  :root{ --page:#f3f6f1; --accent2:#2f7d4a; --tint:rgba(63,122,50,0.10); --shadow:0 1px 2px rgba(20,40,20,.05),0 8px 24px rgba(20,40,20,.06); }
-  html[data-theme="dark"]{ --page:#08161d; --tint:rgba(120,200,150,0.12); --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); }
+  :root{ --page:#ffffff; --accent2:#6d1f2f; --tint:rgba(109,31,47,0.07); --shadow:0 1px 2px rgba(20,40,20,.05),0 8px 24px rgba(20,40,20,.06); }
+  html[data-theme="dark"]{ --page:#171214; --tint:rgba(226,154,170,0.12); --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); }
   body{ background:var(--page) !important; }
   .hero{ background:radial-gradient(120% 140% at 85% -20%, #3f9a55 0%, transparent 55%), radial-gradient(90% 120% at 0% 110%, #1f5a2c 0%, transparent 60%), linear-gradient(135deg,#0f2d17,#16411f) !important; padding:48px 24px 76px !important; border-radius:0 0 32px 32px; overflow:hidden; }
   .hero::after{ display:none !important; }
@@ -276,8 +276,8 @@
   .dash-nav a.on{ background:var(--accent); color:#fff; }
   html[data-theme="dark"] .dash-nav a.on{ color:#08161d; }
   .ov-links{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:16px; }
-  .ov-link{ text-align:center !important; background:linear-gradient(135deg,#0ea5e9,#8b5cf6) !important; color:#fff !important; border:0 !important; border-radius:18px !important; padding:16px !important; min-height:150px; display:flex; flex-direction:column; gap:6px; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(80,90,200,.18); transition:transform .15s,box-shadow .15s; }
-  .ov-link:hover,.ov-link:focus,.ov-link:active{ background:linear-gradient(135deg,#0ea5e9,#8b5cf6) !important; color:#fff !important; transform:translateY(-3px); box-shadow:0 14px 28px rgba(80,90,200,.28); }
+  .ov-link{ text-align:center !important; background:linear-gradient(135deg,#6d1f2f,#6d1f2f) !important; color:#fff !important; border:0 !important; border-radius:18px !important; padding:16px !important; min-height:150px; display:flex; flex-direction:column; gap:6px; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(80,90,200,.18); transition:transform .15s,box-shadow .15s; }
+  .ov-link:hover,.ov-link:focus,.ov-link:active{ background:linear-gradient(135deg,#6d1f2f,#6d1f2f) !important; color:#fff !important; transform:translateY(-3px); box-shadow:0 14px 28px rgba(80,90,200,.28); }
   .dash-nav#dashNav{ display:none; }
   .ov-link i{ font-style:normal; font-size:1.5rem; line-height:1; margin-bottom:4px; }
   #dashBack{ margin:0 0 12px; }
@@ -346,6 +346,7 @@ html.sh-pre #shLoad{display:block}
 #dashScoresCard .scx-cat tr:last-child td{border-bottom:0}#dashScoresCard .scx-cat b{color:#a51c30}
 </style>
 
+<link rel="stylesheet" href="burgundy.css?v=2">
 </head>
 <body>
 
@@ -508,7 +509,7 @@ html.sh-pre #shLoad{display:block}
   html[data-theme="dark"].ah-d:not(.ah-view) .ah-grid .ah-tile.big .ah-n{color:#FCA311 !important}
   html.ah-d:not(.ah-view) .ah-grid .ah-tile .ah-l{color:var(--muted) !important;opacity:1}
   html.ah-d:not(.ah-view) .ah-grid .ah-tile[data-ahgo="level|100"]{--g1:#F59E0B}
-  html.ah-d:not(.ah-view) .ah-grid .ah-tile[data-ahgo="level|200"]{--g1:#8B5CF6}
+  html.ah-d:not(.ah-view) .ah-grid .ah-tile[data-ahgo="level|200"]{--g1:#6d1f2f}
   html.ah-d:not(.ah-view) .ah-grid .ah-tile[data-ahgo="level|300"]{--g1:#06B6D4}
   html.ah-d:not(.ah-view) .ah-grid .ah-tile[data-ahgo="level|400"]{--g1:#84CC16}
   html.ah-d:not(.ah-view) .ah-grid .ah-tile[data-ahgo^="level"]{padding-bottom:28px !important}
@@ -2497,7 +2498,7 @@ async function loadMyGroups(){
     var gwk={}; try{ var _s=(await supabaseClient.auth.getSession()).data.session; var _r=await fetch(SUPABASE_URL+'/functions/v1/groupwork',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-student-token':_s.access_token},body:JSON.stringify({action:'gw_mine'})}); var _j=await _r.json(); if(_j&&_j.ok) gwk=_j.work||{}; }catch(e){}
     j.groups.forEach(function(g){ g.work=gwk[g.id]||null; });
     document.getElementById('myGroupsList').innerHTML=j.groups.map(function(g,gi){
-      return '<div style="margin-top:8px"><button type="button" class="secondary" onclick="mgToggle('+gi+')" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>'+esc(g.course)+'</b>'+(g.title?' &middot; '+esc(g.title):'')+(g.members.some(function(m){return m.me&&m.lead;})?' <span style="font-size:.72rem;background:#2e7d32;color:#fff;border-radius:6px;padding:1px 6px">Group leader</span>':'')+'</span><span style="font-size:.82rem;color:var(--muted)" id="mgArrow'+gi+'">Tap to see my group</span></button><div id="mgBody'+gi+'" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:6px"><div style="color:var(--muted);font-size:.85rem">Your group for '+esc(g.course)+'</div><div style="font-family:Fraunces,serif;font-size:2rem;font-weight:700;line-height:1.1">Group '+g.group+'</div>'+(g.members.some(function(m){return m.me&&m.lead;})?'<div style="display:inline-block;margin-top:6px;background:#2e7d32;color:#fff;border-radius:8px;padding:4px 10px;font-weight:700;font-size:.9rem">You are the group leader</div>':'')+''+(g.work?'<div style="margin-top:12px;padding:12px;border-radius:12px;background:#f3eefe;border:1px solid #d8c8f8"><div style="font-size:.8rem;color:#6d28d9;font-weight:700">Your group coursework'+(g.work.label?' &middot; Version '+esc(g.work.label):'')+'</div><div style="font-weight:800;margin-top:2px">'+esc(g.work.title)+'</div>'+(g.work.due?'<div style="font-size:.85rem;margin-top:2px">Deadline: '+esc(g.work.due)+'</div>':'')+''+(g.work.text?'<div style="white-space:pre-wrap;margin-top:8px;font-size:.95rem">'+esc(g.work.text)+'</div>':'')+(g.work.file?'<a href="'+esc(g.work.file.url)+'" download style="display:inline-block;margin-top:10px;padding:10px 16px;border-radius:12px;background:#6d28d9;color:#fff;font-weight:700;text-decoration:none">Download '+esc(g.work.file.n)+'</a>':'')+mgSubHtml(g,esc)+'</div>':'')+'<div style="font-size:.85rem;color:var(--muted);margin:10px 0 4px">Your group members</div>'+g.members.map(function(m){ return '<div style="font-size:.95rem;padding:3px 0'+(m.me?';font-weight:700':'')+'">'+esc(m.n||'Student')+(m.lead?' <span style="font-size:.75rem;background:var(--line);border-radius:6px;padding:1px 6px">Leader</span>':'')+(m.me?' (you)':'')+(!m.me&&(m.phone||m.email)?'<div style="font-size:.85rem;font-weight:400;margin-top:2px">'+(m.phone?'<a href="tel:'+esc(m.phone.replace(/[^0-9+]/g,''))+'">'+esc(m.phone)+'</a>':'')+(m.phone&&m.email?' &middot; ':'')+(m.email?'<a href="mailto:'+esc(m.email)+'">'+esc(m.email)+'</a>':'')+'</div>':'')+'</div>'; }).join('')+'</div></div>';
+      return '<div style="margin-top:8px"><button type="button" class="secondary" onclick="mgToggle('+gi+')" style="width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>'+esc(g.course)+'</b>'+(g.title?' &middot; '+esc(g.title):'')+(g.members.some(function(m){return m.me&&m.lead;})?' <span style="font-size:.72rem;background:#2e7d32;color:#fff;border-radius:6px;padding:1px 6px">Group leader</span>':'')+'</span><span style="font-size:.82rem;color:var(--muted)" id="mgArrow'+gi+'">Tap to see my group</span></button><div id="mgBody'+gi+'" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:6px"><div style="color:var(--muted);font-size:.85rem">Your group for '+esc(g.course)+'</div><div style="font-family:Fraunces,serif;font-size:2rem;font-weight:700;line-height:1.1">Group '+g.group+'</div>'+(g.members.some(function(m){return m.me&&m.lead;})?'<div style="display:inline-block;margin-top:6px;background:#2e7d32;color:#fff;border-radius:8px;padding:4px 10px;font-weight:700;font-size:.9rem">You are the group leader</div>':'')+''+(g.work?'<div style="margin-top:12px;padding:12px;border-radius:12px;background:#f3eefe;border:1px solid #d8c8f8"><div style="font-size:.8rem;color:#521723;font-weight:700">Your group coursework'+(g.work.label?' &middot; Version '+esc(g.work.label):'')+'</div><div style="font-weight:800;margin-top:2px">'+esc(g.work.title)+'</div>'+(g.work.due?'<div style="font-size:.85rem;margin-top:2px">Deadline: '+esc(g.work.due)+'</div>':'')+''+(g.work.text?'<div style="white-space:pre-wrap;margin-top:8px;font-size:.95rem">'+esc(g.work.text)+'</div>':'')+(g.work.file?'<a href="'+esc(g.work.file.url)+'" download style="display:inline-block;margin-top:10px;padding:10px 16px;border-radius:12px;background:#521723;color:#fff;font-weight:700;text-decoration:none">Download '+esc(g.work.file.n)+'</a>':'')+mgSubHtml(g,esc)+'</div>':'')+'<div style="font-size:.85rem;color:var(--muted);margin:10px 0 4px">Your group members</div>'+g.members.map(function(m){ return '<div style="font-size:.95rem;padding:3px 0'+(m.me?';font-weight:700':'')+'">'+esc(m.n||'Student')+(m.lead?' <span style="font-size:.75rem;background:var(--line);border-radius:6px;padding:1px 6px">Leader</span>':'')+(m.me?' (you)':'')+(!m.me&&(m.phone||m.email)?'<div style="font-size:.85rem;font-weight:400;margin-top:2px">'+(m.phone?'<a href="tel:'+esc(m.phone.replace(/[^0-9+]/g,''))+'">'+esc(m.phone)+'</a>':'')+(m.phone&&m.email?' &middot; ':'')+(m.email?'<a href="mailto:'+esc(m.email)+'">'+esc(m.email)+'</a>':'')+'</div>':'')+'</div>'; }).join('')+'</div></div>';
     }).join('');
     document.getElementById('myGroupsCard').classList.remove('hidden');
   }catch(e){}
@@ -2510,7 +2511,7 @@ function mgSubHtml(g,esc){
   if(sb.can){
     h+='<div style="font-size:.85rem;margin-top:6px">'+(sb.leader?'You are the group leader, so you hand in for the whole group.':'Your group has no leader, so any member can hand in. The last file handed in counts.')+'</div>'
      +'<input type="file" id="mgFile'+esc(g.id)+'" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.png,.jpg,.jpeg" style="margin-top:8px;max-width:100%">'
-     +'<button type="button" id="mgBtn'+esc(g.id)+'" onclick="mgSubmit(\''+esc(g.id)+'\')" style="margin-top:8px;background:#6d28d9;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:700">'+(sb.done?'Replace the file':'Hand in')+'</button><div id="mgMsg'+esc(g.id)+'" style="font-size:.88rem;margin-top:6px"></div>';
+     +'<button type="button" id="mgBtn'+esc(g.id)+'" onclick="mgSubmit(\''+esc(g.id)+'\')" style="margin-top:8px;background:#521723;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:700">'+(sb.done?'Replace the file':'Hand in')+'</button><div id="mgMsg'+esc(g.id)+'" style="font-size:.88rem;margin-top:6px"></div>';
   } else h+='<div style="font-size:.88rem;margin-top:6px">Only your group leader'+(sb.leader?' ('+esc(sb.leader)+')':'')+' can hand in for the group.</div>';
   return h+'</div>';
 }
@@ -2623,7 +2624,7 @@ function renderWelcome(){
 <script src="bio.js?v=4"></script>
 <style>.ov-links{grid-template-columns:1fr !important;gap:10px !important}
 .ov-links .ov-link,.ov-links .ov-link:hover,.ov-links .ov-link:focus,.ov-links .ov-link:active{background:var(--card) !important;color:var(--ink) !important;border:1px solid var(--line) !important;border-radius:16px !important;box-shadow:none !important;transform:none !important;min-height:0 !important;padding:12px 14px !important;display:grid !important;grid-template-columns:46px 1fr;column-gap:14px;row-gap:2px;align-items:center !important;justify-content:stretch !important;text-align:left !important}
-.ov-links .ov-link i{grid-row:1/3;width:46px;height:46px;border-radius:13px;background:rgba(14,165,233,.12);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 !important}
+.ov-links .ov-link i{grid-row:1/3;width:46px;height:46px;border-radius:13px;background:rgba(109,31,47,.12);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 !important}
 .ov-links .ov-link b{color:var(--ink) !important;font-size:1rem !important;display:block}
 .ov-links .ov-link span{color:var(--muted) !important;opacity:1 !important;font-size:.8rem !important;grid-column:2}
 .ov-links .ov-link b span{display:inline !important;grid-column:auto}</style>
@@ -2727,7 +2728,7 @@ function refresh(){
   if(!recent.length) return;
   var fd=function(t){ try{ return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }catch(e){ return ''; } };
   var box=document.createElement('div'); box.id='annHome';
-  box.style.cssText='margin:0 0 14px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);border-left:4px solid #0ea5e9;background:var(--card)';
+  box.style.cssText='margin:0 0 14px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);border-left:4px solid #6d1f2f;background:var(--card)';
   box.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px"><b style="font-size:1rem">Announcements</b>'
     +(unread?'<span style="background:#f43f5e;color:#fff;border-radius:999px;font-size:.7rem;font-weight:700;padding:3px 10px;white-space:nowrap">'+unread+' new</span>':'<span style="color:var(--muted);font-size:.74rem;font-weight:600">All read</span>')+'</div>'
     +recent.map(function(a){ return '<div style="padding:9px 0;border-top:1px dashed var(--line)"><div style="font-size:.72rem;font-weight:700;color:var(--muted)">'+esc(a.course)+(a.group?' &middot; '+(a.group.length===1?'Class '+esc(a.group):esc(a.group)+' students'):'')+' &middot; '+fd(a.t)+(a.t>aSeen?' <span style="color:#f43f5e">&#9679; new</span>':'')+'</div><div style="font-size:.92rem;white-space:pre-wrap;margin-top:2px">'+esc(a.text)+'</div></div>'; }).join('')

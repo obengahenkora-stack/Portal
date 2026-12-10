@@ -44,8 +44,8 @@ if(window.__ceRefresh) return; window.__ceRefresh=1;
 function add(){
   if(document.getElementById('ceRefreshBtn')) return;
   var st=document.createElement('style');
-  st.textContent='#ceRefreshBtn{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:9998;box-sizing:border-box !important;width:40px !important;height:40px !important;min-width:40px !important;border-radius:50% !important;border:none !important;padding:0 !important;margin:0 !important;font-size:0 !important;line-height:0 !important;cursor:pointer;display:flex !important;align-items:center;justify-content:center;background:linear-gradient(135deg,#0ea5e9,#8b5cf6) !important;color:#fff !important;box-shadow:0 6px 16px rgba(30,41,90,.3);-webkit-tap-highlight-color:transparent;transition:transform .15s}'
-   +'#ceRefreshBtn:hover,#ceRefreshBtn:focus,#ceRefreshBtn:active{background:linear-gradient(135deg,#0ea5e9,#8b5cf6) !important;color:#fff !important}'
+  st.textContent='#ceRefreshBtn{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 74px);z-index:9998;box-sizing:border-box !important;width:40px !important;height:40px !important;min-width:40px !important;border-radius:50% !important;border:none !important;padding:0 !important;margin:0 !important;font-size:0 !important;line-height:0 !important;cursor:pointer;display:flex !important;align-items:center;justify-content:center;background:linear-gradient(135deg,#6d1f2f,#6d1f2f) !important;color:#fff !important;box-shadow:0 6px 16px rgba(30,41,90,.3);-webkit-tap-highlight-color:transparent;transition:transform .15s}'
+   +'#ceRefreshBtn:hover,#ceRefreshBtn:focus,#ceRefreshBtn:active{background:linear-gradient(135deg,#6d1f2f,#6d1f2f) !important;color:#fff !important}'
    +'#ceRefreshBtn:active{transform:scale(.92)}'
    +'#ceRefreshBtn svg{display:block !important;width:20px !important;height:20px !important;fill:none !important;stroke:#fff !important;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:1 !important}#ceRefreshBtn svg *{stroke:#fff !important;fill:none !important}'
    +'#ceRefreshBtn.spin svg{animation:ceSpin .7s linear infinite}'
@@ -95,8 +95,8 @@ function show(){
   var d=document.createElement('div'); css(d,'margin:0 0 10px;color:#e0e7ff;opacity:.95;'); d.textContent=steps;
   var row=document.createElement('div'); css(row,'display:flex;gap:8px;justify-content:flex-end;');
   row.appendChild(btn('Not now','rgba(255,255,255,.18)',hide));
-  if(dp) row.appendChild(btn('Install','linear-gradient(135deg,#0ea5e9,#8b5cf6)',function(){ var p=dp; dp=null; try{ p.prompt(); p.userChoice.then(function(){ hide(); }); }catch(e){ hide(); } }));
-  else row.appendChild(btn('Got it','linear-gradient(135deg,#0ea5e9,#8b5cf6)',hide));
+  if(dp) row.appendChild(btn('Install','linear-gradient(135deg,#6d1f2f,#6d1f2f)',function(){ var p=dp; dp=null; try{ p.prompt(); p.userChoice.then(function(){ hide(); }); }catch(e){ hide(); } }));
+  else row.appendChild(btn('Got it','linear-gradient(135deg,#6d1f2f,#6d1f2f)',hide));
   w.appendChild(t); w.appendChild(d); w.appendChild(row); document.body.appendChild(w);
 }
 function start(){ if(installed()) return; setTimeout(function(){ if(!dp) show(); },6000); }

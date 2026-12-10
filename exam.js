@@ -17,7 +17,7 @@ var css=document.createElement('style');
 css.textContent='#examCard .ex-fields{display:grid;gap:12px;margin:14px 0}'
 +'#examCard .ex-l{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}'
 +'#examCard .ex-fields select,#examCard .ex-fields input{width:100% !important;max-width:100% !important;box-sizing:border-box !important;min-width:0}'
-+'#examCard .ex-scan{width:100% !important;display:flex !important;align-items:center;justify-content:center;gap:10px;background:#0b2e1f !important;color:#fff !important;border:0 !important;border-radius:16px !important;padding:15px !important;font-size:1rem !important;font-weight:700 !important;letter-spacing:0 !important;text-transform:none !important;box-shadow:none !important}'
++'#examCard .ex-scan{width:100% !important;display:flex !important;align-items:center;justify-content:center;gap:10px;background:#521723 !important;color:#fff !important;border:0 !important;border-radius:16px !important;padding:15px !important;font-size:1rem !important;font-weight:700 !important;letter-spacing:0 !important;text-transform:none !important;box-shadow:none !important}'
 +'#examCard .ex-two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 4px}'
 +'#examCard .exb{width:100% !important;display:flex !important;align-items:center;justify-content:center;gap:6px;padding:11px 12px !important;font-size:.88rem !important;border-radius:14px !important;background:var(--card) !important;color:var(--ink) !important;border:1px solid var(--line) !important;box-shadow:none !important;font-weight:700 !important;letter-spacing:0 !important;text-transform:none !important}'
 +'#examCard .ex-row .exb{width:auto !important;padding:7px 12px !important;font-size:.78rem !important;border-radius:999px !important}'
@@ -32,7 +32,7 @@ css.textContent='#examCard .ex-fields{display:grid;gap:12px;margin:14px 0}'
 +'#examCard .ex-stat .ex-big{font-size:2.2rem;font-weight:800;line-height:1}'
 +'#examCard .ex-stat .ex-of{color:var(--muted);font-weight:600;font-size:.95rem}'
 +'#examCard .ex-bar{height:8px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden;margin-top:12px}'
-+'#examCard .ex-bar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#0d9488);width:0;transition:width .3s}'
++'#examCard .ex-bar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#6d1f2f);width:0;transition:width .3s}'
 +'#examCard .ex-tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(127,127,127,.14);margin-bottom:12px}'
 +'#examCard .ex-tabs button{flex:1;background:transparent !important;color:var(--muted) !important;border:0 !important;border-radius:11px !important;padding:9px !important;font-size:.85rem !important;font-weight:700 !important;box-shadow:none !important;text-transform:none !important;letter-spacing:0 !important;width:auto !important}'
 +'#examCard .ex-tabs button.on{background:var(--card) !important;color:var(--ink) !important;box-shadow:0 1px 4px rgba(0,0,0,.12) !important}'
@@ -253,9 +253,9 @@ window.examScan=async function(){
   SC={n:0,last:'',lastAt:0,stream:null,t:0,hs:0};
   try{ history.pushState({ex:1},''); SC.hs=1; window.addEventListener('popstate',popBack); }catch(e){}
   var o=document.createElement('div'); o.id='exOv'; o.style.cssText='position:fixed;inset:0;z-index:99990;background:#000;color:#fff;display:flex;flex-direction:column;font-family:inherit';
-  o.innerHTML='<div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0b2e1f"><div><div style="font-weight:700">'+escapeHtml(S.course)+'</div><div style="font-size:.8rem;opacity:.85">'+escapeHtml(S.date)+' · present <b id="exN">'+Object.keys(S.present).length+' of '+S.roster.length+'</b></div></div><button type="button" id="exDone" style="background:#fff;color:#0b2e1f;border:0;border-radius:10px;padding:10px 16px;font-weight:700">Done</button></div>'
+  o.innerHTML='<div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#521723"><div><div style="font-weight:700">'+escapeHtml(S.course)+'</div><div style="font-size:.8rem;opacity:.85">'+escapeHtml(S.date)+' · present <b id="exN">'+Object.keys(S.present).length+' of '+S.roster.length+'</b></div></div><button type="button" id="exDone" style="background:#fff;color:#521723;border:0;border-radius:10px;padding:10px 16px;font-weight:700">Done</button></div>'
    +'<div style="position:relative;flex:1;min-height:0"><video id="exVid" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:50%;top:50%;width:92%;height:34%;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.4)"></div><div style="position:absolute;left:0;right:0;top:8%;text-align:center;font-size:.85rem;opacity:.9;padding:0 16px">Hold the exam pass flat so the barcode sits inside the box</div></div>'
-   +'<div id="exRes" style="padding:16px;text-align:center;font-weight:700;min-height:84px;background:#0b2e1f">Ready. Scan an exam pass.</div><canvas id="exCv" style="display:none"></canvas>';
+   +'<div id="exRes" style="padding:16px;text-align:center;font-weight:700;min-height:84px;background:#521723">Ready. Scan an exam pass.</div><canvas id="exCv" style="display:none"></canvas>';
   document.body.appendChild(o); $('exDone').onclick=function(){ var got=SC&&SC.n>0; close(false); if(got && autoOn()) examDownload(); };
   try{
     await loadLib();

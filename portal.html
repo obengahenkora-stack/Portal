@@ -22,16 +22,16 @@
     --card:#faf8f3;
     --ink:#181816;
     --muted:#726b5c;
-    --accent:#3f7a32;
-    --accent-dark:#2f5f26;
-    --copper:#3f7a32;
+    --accent:#6d1f2f;
+    --accent-dark:#521723;
+    --copper:#6d1f2f;
     --line:#e2ded2;
     --danger:#b3261e;
-    --ok:#3f7a32;
+    --ok:#6d1f2f;
     --navy:#0d0d0b;
     --navy-dark:#000000;
-    --gold:#3f7a32;
-    --gold-dark:#2f5f26;
+    --gold:#6d1f2f;
+    --gold-dark:#521723;
     --red:#b3261e;
     --red-dark:#8f1e18;
   }
@@ -133,18 +133,18 @@
   #attChecklistBlock.only-pres .attendance-row:not(.pres){display:none !important}
   #attChecklistBlock.only-pres #attSearchWrap{display:none !important}
   #attChecklistBlock.only-pres .attendance-row{pointer-events:none}
-  #saveAttendanceBtn{width:100% !important;display:flex !important;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#16a34a,#0d9488) !important;color:#fff !important;border:0 !important;border-radius:14px !important;padding:15px 18px !important;font-size:1rem !important;font-weight:700 !important;letter-spacing:0 !important;text-transform:none !important;box-shadow:0 6px 16px rgba(22,163,74,.28) !important;position:sticky;bottom:78px;z-index:5}
+  #saveAttendanceBtn{width:100% !important;display:flex !important;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#16a34a,#6d1f2f) !important;color:#fff !important;border:0 !important;border-radius:14px !important;padding:15px 18px !important;font-size:1rem !important;font-weight:700 !important;letter-spacing:0 !important;text-transform:none !important;box-shadow:0 6px 16px rgba(22,163,74,.28) !important;position:sticky;bottom:78px;z-index:5}
   #saveAttendanceBtn::before{content:"\2713";font-size:1.1rem}
   #saveAttendanceBtn:active{transform:scale(.98)}
   #saveAttendanceBtn:disabled{opacity:.6;box-shadow:none !important}
-  button.att-big{width:auto !important;display:inline-flex !important;align-items:center;gap:8px;padding:9px 18px !important;font-size:.88rem !important;border-radius:999px !important;background:#0b2e1f !important;color:#fff !important;box-shadow:none !important;font-weight:700 !important;letter-spacing:0 !important;text-transform:none !important}
+  button.att-big{width:auto !important;display:inline-flex !important;align-items:center;gap:8px;padding:9px 18px !important;font-size:.88rem !important;border-radius:999px !important;background:#521723 !important;color:#fff !important;box-shadow:none !important;font-weight:700 !important;letter-spacing:0 !important;text-transform:none !important}
   #saveAttendanceBtn{width:auto !important;display:inline-flex !important;padding:10px 22px !important;font-size:.9rem !important;border-radius:999px !important;box-shadow:0 4px 12px rgba(22,163,74,.25) !important;position:static !important}
   #attendanceDateInput{width:100% !important;max-width:100% !important;box-sizing:border-box !important;min-width:0}
   .att-tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(43,36,32,0.05);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;font-family:inherit;width:100%;}
   .att-tile,.att-tile *{text-transform:none !important;letter-spacing:normal !important;}
   /* Exams & Assignments landing: header with live numbers and two big cards */
   #exaTiles.exa-d{margin-bottom:6px;}
-  #exaTiles .exa-hero{background:linear-gradient(160deg,#0b2a3a,#124a63);color:#fff;border-radius:20px;padding:22px 18px 64px;}
+  #exaTiles .exa-hero{background:linear-gradient(160deg,#521723,#124a63);color:#fff;border-radius:20px;padding:22px 18px 64px;}
   #exaTiles .exa-h1{font:700 1.75rem/1.1 'Fraunces',Georgia,serif;color:#fff;}
   #exaTiles .exa-sub{color:#b8d6e2;font-size:.92rem;margin-top:5px;}
   #exaTiles .exa-chips{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
@@ -174,7 +174,7 @@
   /* ===== Play-card look for the tool tiles ===== */
   .att-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;}
   .att-tile,.att-tile:hover,.att-tile:focus,.att-tile:active{
-    --g1:#0ea5e9;--g2:#8b5cf6;
+    --g1:#6d1f2f;--g2:#521723;
     background:linear-gradient(135deg,var(--g1),var(--g2)) !important;
     color:#fff !important;border:none !important;border-radius:20px !important;
     padding:18px 16px !important;min-height:150px;position:relative;overflow:hidden;
@@ -184,12 +184,12 @@
   .att-tile::after{content:"";position:absolute;right:-30px;bottom:-34px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.14);pointer-events:none;}
   .att-tile:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 14px 28px rgba(30,41,90,.30) !important;}
   .att-tile:active{transform:scale(.97);}
-  .att-grid .att-tile:nth-child(6n+1){--g1:#0ea5e9;--g2:#8b5cf6;}
-  .att-grid .att-tile:nth-child(6n+2){--g1:#10b981;--g2:#0ea5e9;}
-  .att-grid .att-tile:nth-child(6n+3){--g1:#f59e0b;--g2:#ef4444;}
-  .att-grid .att-tile:nth-child(6n+4){--g1:#8b5cf6;--g2:#ec4899;}
-  .att-grid .att-tile:nth-child(6n+5){--g1:#06b6d4;--g2:#3b82f6;}
-  .att-grid .att-tile:nth-child(6n+6){--g1:#84cc16;--g2:#10b981;}
+  .att-grid .att-tile:nth-child(6n+1){--g1:#6d1f2f;--g2:#521723;}
+  .att-grid .att-tile:nth-child(6n+2){--g1:#6d1f2f;--g2:#521723;}
+  .att-grid .att-tile:nth-child(6n+3){--g1:#6d1f2f;--g2:#521723;}
+  .att-grid .att-tile:nth-child(6n+4){--g1:#6d1f2f;--g2:#521723;}
+  .att-grid .att-tile:nth-child(6n+5){--g1:#6d1f2f;--g2:#521723;}
+  .att-grid .att-tile:nth-child(6n+6){--g1:#6d1f2f;--g2:#521723;}
   .att-tile.t-danger{--g1:#ef4444 !important;--g2:#9f1239 !important;}
   .att-tile.t-lab{--g1:#f59e0b !important;--g2:#d97706 !important;}
   .att-tile .att-ic,.att-tile.t-danger .att-ic,.att-tile.t-lab .att-ic,.att-tile.t-go .att-ic{background:rgba(255,255,255,.22) !important;color:#fff !important;width:46px;height:46px;border-radius:14px;backdrop-filter:blur(4px);}
@@ -326,7 +326,7 @@
   .att-grid .att-tile .att-tt{display:block}
 
   /* Greeting card: calm surface with a soft accent edge */
-  .ah-hero{background:var(--card) !important;color:var(--ink) !important;border:1px solid var(--line) !important;border-left:4px solid #0ea5e9 !important;border-radius:16px !important;box-shadow:none !important;padding:16px 18px !important}
+  .ah-hero{background:var(--card) !important;color:var(--ink) !important;border:1px solid var(--line) !important;border-left:4px solid #6d1f2f !important;border-radius:16px !important;box-shadow:none !important;padding:16px 18px !important}
   .ah-hero::after{display:none !important}
   .ah-hi{font-family:inherit !important;font-size:1.15rem !important;font-weight:700 !important;color:var(--ink) !important}
   .ah-sub{color:var(--muted) !important;opacity:1 !important;font-size:.84rem !important}
@@ -335,7 +335,7 @@
 </style>
 
 <script>try{if(localStorage.getItem("siteTheme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
-<style>html.ce-hold{background:#f4faf8}html.ce-hold[data-theme="dark"]{background:#0b141a}html.ce-hold body{visibility:hidden}body:not(.themed) .hero,body:not(.themed) .hero-tabs{visibility:hidden}</style>
+<style>html.ce-hold{background:#ffffff}html.ce-hold[data-theme="dark"]{background:#171214}html.ce-hold body{visibility:hidden}body:not(.themed) .hero,body:not(.themed) .hero-tabs{visibility:hidden}</style>
 <script>document.documentElement.classList.add('ce-hold');setTimeout(function(){document.documentElement.classList.remove('ce-hold');},2000);</script>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="signin.css?v=3">
@@ -344,7 +344,7 @@
 <script src="filestore.js"></script>
 <style>
 
-#dupCard .dp-hero{margin:-4px -4px 14px;padding:18px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#c2410c,#be185d 60%,#6d28d9);box-shadow:0 10px 24px rgba(190,24,93,.22)}
+#dupCard .dp-hero{margin:-4px -4px 14px;padding:18px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#c2410c,#be185d 60%,#521723);box-shadow:0 10px 24px rgba(190,24,93,.22)}
 #dupCard .dp-t{font-family:Fraunces,serif;font-size:1.5rem;font-weight:700;line-height:1.1}
 #dupCard .dp-s{opacity:.92;font-size:.9rem;margin-top:4px}
 #dupCard .dp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
@@ -388,6 +388,7 @@
 </style>
 <script>/* signed-in staff: do not flash the sign-in box while the page is still checking */
 (function(){try{var k=Object.keys(localStorage).filter(function(x){return /^sb-.*-auth-token$/.test(x);});if(k.length&&localStorage.getItem(k[0])){var st=document.createElement('style');st.id='loginHold';st.textContent='#loginCard{display:none!important}';document.head.appendChild(st);setTimeout(function(){var e=document.getElementById('loginHold');if(e)e.remove();},4000);}}catch(e){}})();</script>
+<link rel="stylesheet" href="burgundy.css?v=2">
 </head>
 <body>
 
@@ -448,7 +449,7 @@
     </div>
 
     <style id="hubCompact">
-.ah-hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:22px 22px;border-radius:22px;color:#fff;background:linear-gradient(135deg,var(--accent,#2f6f4f),#1f5f8b 70%,#6d4cc2);box-shadow:0 18px 40px rgba(31,95,139,.28);margin:4px 0 14px;position:relative;overflow:hidden}
+.ah-hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:22px 22px;border-radius:22px;color:#fff;background:linear-gradient(135deg,var(--accent,#2f6f4f),#1f5f8b 70%,#6d1f2f);box-shadow:0 18px 40px rgba(31,95,139,.28);margin:4px 0 14px;position:relative;overflow:hidden}
 .ah-hero::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.1)}
 .ah-hi{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;line-height:1.15}
 .ah-sub{opacity:.85;font-size:.88rem;margin-top:4px}
@@ -462,7 +463,7 @@
 #hubTiles .row2>.card,#hubTiles .row2>a.card{padding:16px 14px !important;grid-column:auto !important;border-radius:16px;transition:transform .15s,box-shadow .15s}
 #hubTiles .row2>.card:hover,#hubTiles .row2>a.card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
 #hubTiles .row2 .card>div[style*="font-size:2rem"]{font-size:1.5rem !important;margin-bottom:6px !important}
-#hubTiles .row2>.card,#hubTiles .row2>a.card{background:linear-gradient(135deg,#0ea5e9,#8b5cf6) !important;border:0 !important;color:#fff !important;min-height:140px;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 8px 20px rgba(80,90,200,.18)}
+#hubTiles .row2>.card,#hubTiles .row2>a.card{background:linear-gradient(135deg,#6d1f2f,#6d1f2f) !important;border:0 !important;color:#fff !important;min-height:140px;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 8px 20px rgba(80,90,200,.18)}
 #hubTiles .row2>.card:hover,#hubTiles .row2>a.card:hover{box-shadow:0 14px 28px rgba(80,90,200,.28)}
 #hubTiles .row2 .card h2{color:#fff !important;font-size:1.25rem !important;margin:0 0 4px !important}
 #hubTiles .row2 .card p{color:#fff !important;opacity:.88}
@@ -481,12 +482,12 @@
     </div>
     <button id="logoutBtn" onclick="signOutUser()" class="secondary hidden" style="margin-bottom:16px;">Sign Out</button>
     <div class="att-grid" style="margin-top:12px;">
-      <button type="button" class="att-tile" onclick="switchTab('teacher')" style="--g1:#0ea5e9;--g2:#6366f1;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span class="att-tt">Assessment Portal</span><span class="att-td">Upload scores, manage students, view reports.</span></button>
-      <button type="button" class="att-tile" onclick="switchTab('attendance')" style="--g1:#10b981;--g2:#0ea5e9;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="att-tt">Attendance Portal</span><span class="att-td">QR check-in, tag scanning, rosters, summaries.</span></button>
-      <button type="button" id="hubExamTile" class="att-tile hidden" onclick="switchTab('oexam')" style="--g1:#14b8a6;--g2:#6366f1;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/><path d="M9 15l2 2 4-4"/></svg></span><span class="att-tt">Exams &amp; Assignments</span><span class="att-td">Online exams with camera checks, and coursework with deadlines.</span></button>
-      <button type="button" id="hubOwnerTile" class="att-tile hidden" onclick="switchTab('owner')" style="--g1:#64748b;--g2:#0f172a;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.2-.5-.5-2.2z"/></svg></span><span class="att-tt">Owner Tools</span><span class="att-td">Fix and look after the whole portal.</span></button>
-      <button type="button" class="att-tile" onclick="switchTab('chat')" style="--g1:#8b5cf6;--g2:#ec4899;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="att-tt">Chat <span id="hubChatBadge" style="display:none;background:#f43f5e;color:#fff;border-radius:999px;font-size:.72rem;font-weight:700;padding:2px 9px;margin-left:6px;text-transform:none;letter-spacing:0"></span></span><span class="att-td">Message students and colleagues. See who is online.</span></button>
-      <button type="button" class="att-tile" onclick="switchTab('qa')" style="--g1:#f59e0b;--g2:#ef4444;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span class="att-tt">Q&amp;A Board</span><span class="att-td">See student questions and post answers.</span></button>
+      <button type="button" class="att-tile" onclick="switchTab('teacher')" style="--g1:#6d1f2f;--g2:#521723;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span class="att-tt">Assessment Portal</span><span class="att-td">Upload scores, manage students, view reports.</span></button>
+      <button type="button" class="att-tile" onclick="switchTab('attendance')" style="--g1:#6d1f2f;--g2:#521723;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="att-tt">Attendance Portal</span><span class="att-td">QR check-in, tag scanning, rosters, summaries.</span></button>
+      <button type="button" id="hubExamTile" class="att-tile hidden" onclick="switchTab('oexam')" style="--g1:#6d1f2f;--g2:#521723;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/><path d="M9 15l2 2 4-4"/></svg></span><span class="att-tt">Exams &amp; Assignments</span><span class="att-td">Online exams with camera checks, and coursework with deadlines.</span></button>
+      <button type="button" id="hubOwnerTile" class="att-tile hidden" onclick="switchTab('owner')" style="--g1:#6d1f2f;--g2:#521723;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.2-.5-.5-2.2z"/></svg></span><span class="att-tt">Owner Tools</span><span class="att-td">Fix and look after the whole portal.</span></button>
+      <button type="button" class="att-tile" onclick="switchTab('chat')" style="--g1:#6d1f2f;--g2:#521723;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="att-tt">Chat <span id="hubChatBadge" style="display:none;background:#f43f5e;color:#fff;border-radius:999px;font-size:.72rem;font-weight:700;padding:2px 9px;margin-left:6px;text-transform:none;letter-spacing:0"></span></span><span class="att-td">Message students and colleagues. See who is online.</span></button>
+      <button type="button" class="att-tile" onclick="switchTab('qa')" style="--g1:#6d1f2f;--g2:#521723;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span class="att-tt">Q&amp;A Board</span><span class="att-td">See student questions and post answers.</span></button>
     </div>
     </div>
   </div>
@@ -518,7 +519,7 @@
   <!-- ONLINE EXAMS VIEW -->
   <div id="oexamView" class="hidden">
     <button class="navback" onclick="switchTab('hub')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg> Faculty Console</button>
-    <div id="exaTiles" class="exa-d"><div class="exa-hero"><div class="exa-h1">Exams &amp; Assignments</div><div class="exa-sub">Your teaching work at a glance</div><div class="exa-chips"><div class="exa-chip"><b id="exaN1">&ndash;</b>Open now</div><div class="exa-chip"><b id="exaN2">&ndash;</b>Upcoming</div><div class="exa-chip"><b id="exaN3">&ndash;</b>To review</div></div></div><div class="exa-lift"><button type="button" class="exa-big" onclick="exaGo('onlineExamCard')"><span class="exa-ic" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)">&#127909;</span><span class="exa-tx"><span class="exa-t">Online Exams</span><span class="exa-ds">Timed exams with camera checks</span></span><span class="exa-tag" id="exaLive" style="background:#dcfce7;color:#15803d;display:none"></span></button><button type="button" class="exa-big" onclick="exaGo('assignCard')"><span class="exa-ic" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">&#128221;</span><span class="exa-tx"><span class="exa-t">Assignments</span><span class="exa-ds">Set work, mark, release</span></span></button></div></div>
+    <div id="exaTiles" class="exa-d"><div class="exa-hero"><div class="exa-h1">Exams &amp; Assignments</div><div class="exa-sub">Your teaching work at a glance</div><div class="exa-chips"><div class="exa-chip"><b id="exaN1">&ndash;</b>Open now</div><div class="exa-chip"><b id="exaN2">&ndash;</b>Upcoming</div><div class="exa-chip"><b id="exaN3">&ndash;</b>To review</div></div></div><div class="exa-lift"><button type="button" class="exa-big" onclick="exaGo('onlineExamCard')"><span class="exa-ic" style="background:linear-gradient(135deg,#6d1f2f,#6d1f2f)">&#127909;</span><span class="exa-tx"><span class="exa-t">Online Exams</span><span class="exa-ds">Timed exams with camera checks</span></span><span class="exa-tag" id="exaLive" style="background:#dcfce7;color:#15803d;display:none"></span></button><button type="button" class="exa-big" onclick="exaGo('assignCard')"><span class="exa-ic" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">&#128221;</span><span class="exa-tx"><span class="exa-t">Assignments</span><span class="exa-ds">Set work, mark, release</span></span></button></div></div>
     <button type="button" class="navback hidden" id="exaBack" onclick="exaGo(null)">&lsaquo; Exams &amp; Assignments</button>
     <div class="card pane-off" id="onlineExamCard">
       <label>Online Exams</label>
@@ -567,7 +568,7 @@
         #uploadCard .up-sub{color:var(--muted);font-size:.85rem;margin:0 0 14px;line-height:1.4}
         #uploadCard .up-step{border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px;background:var(--card)}
         #uploadCard .up-t{display:flex;gap:10px;align-items:center;margin:0 0 10px;font-weight:800;font-size:.98rem}
-        #uploadCard .up-n{width:26px;height:26px;border-radius:50%;background:#0ea5e9;color:#fff;font-weight:800;font-size:.8rem;display:grid;place-items:center;flex:none}
+        #uploadCard .up-n{width:26px;height:26px;border-radius:50%;background:#6d1f2f;color:#fff;font-weight:800;font-size:.8rem;display:grid;place-items:center;flex:none}
         #uploadCard .up-lab{font-size:.72rem;font-weight:700;color:var(--muted);margin:0 0 4px 2px;letter-spacing:.04em;text-transform:uppercase;display:block}
         #uploadCard .up-two{display:flex;gap:8px}#uploadCard .up-two>div{flex:1;min-width:0}#uploadCard .up-two>div+div{max-width:116px}
         #uploadCard .up-step select,#uploadCard .up-step input[type=text],#uploadCard .up-step input[type=number]{width:100%;margin:0 0 8px;box-sizing:border-box}
@@ -575,7 +576,7 @@
         #uploadCard .up-drop{display:block;border:2px dashed #b9d3cc;border-radius:16px;padding:20px 12px;text-align:center;background:rgba(120,170,150,.07);cursor:pointer}
         #uploadCard .up-drop,#uploadCard .up-drop *,#uploadCard .up-danger button{font-family:Inter,system-ui,sans-serif !important;text-transform:none !important;letter-spacing:0 !important}#uploadCard .up-drop b,#uploadCard .up-drop span{display:block;text-transform:none !important;letter-spacing:0 !important;margin-top:4px}#uploadCard .up-drop b{font-size:.95rem;font-weight:800;color:var(--ink)}#uploadCard .up-drop span{font-size:.78rem;font-weight:500;color:var(--muted);line-height:1.4}
         #uploadCard .up-big{font-family:inherit !important;text-transform:none !important;letter-spacing:0 !important;font-size:.95rem !important}
-        #uploadCard #uploadFileBtn,#uploadCard #uploadBtn{background:linear-gradient(90deg,#16a34a,#0d9488) !important;color:#fff !important;border:0 !important}
+        #uploadCard #uploadFileBtn,#uploadCard #uploadBtn{background:linear-gradient(90deg,#16a34a,#6d1f2f) !important;color:#fff !important;border:0 !important}
         #uploadCard .up-big.secondary{background:transparent !important;color:var(--ink) !important;border:1px solid var(--line) !important}
         #uploadCard .up-step select{font-size:.9rem}
         #uploadCard .up-drop input{position:absolute;opacity:0;width:1px;height:1px}
@@ -677,7 +678,7 @@
         #gbBar{flex:none;text-align:right}
         #gbBar.hidden{display:none !important}
         #gbBar .gb-t{font-size:.7rem;line-height:1.2;margin-top:5px;color:var(--muted)}#gbBar .gb-t b{display:block;font-size:.72rem;color:var(--ink)}#gbBar .gb-t span{display:block;font-size:.66rem}
-        #gbBar button{margin:0 !important;padding:11px 16px !important;border-radius:14px !important;font-weight:800 !important;font-size:.88rem !important;text-transform:none !important;letter-spacing:0 !important;font-family:inherit !important;background:linear-gradient(90deg,#16a34a,#0d9488) !important;color:#fff !important;border:0 !important;white-space:nowrap}
+        #gbBar button{margin:0 !important;padding:11px 16px !important;border-radius:14px !important;font-weight:800 !important;font-size:.88rem !important;text-transform:none !important;letter-spacing:0 !important;font-family:inherit !important;background:linear-gradient(90deg,#16a34a,#6d1f2f) !important;color:#fff !important;border:0 !important;white-space:nowrap}
         #gbBar button.ta{background:linear-gradient(90deg,#f59e0b,#f97316) !important;color:#111 !important}
       </style>
       <div class="gb-head"><div class="gb-hl"><div class="gb-h">Gradebook</div>
@@ -689,7 +690,7 @@
       <select id="gradebookCourse" onchange="gbLevelClear();renderGradebook()" style="padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:0.95rem;background:var(--card);color:var(--ink);"><option value="">Select a course...</option></select>
       <div id="gbStats"></div>
       <div id="gbPendingBox"></div>
-      <div class="gb-tools"><input type="search" id="gbSearch" placeholder="Search name or index number" oninput="gbFilter()" autocomplete="off"><button type="button" onclick="downloadGradebook()">Excel &#8681;</button><button type="button" id="gbReupBtn" onclick="gbReupOpen()" style="border:2px solid #0d9488;color:#0d9488">&#10227; Re-upload</button><input type="file" id="gbReupFile" accept=".xlsx,.xls,.csv" class="hidden" onchange="gbReupPick(this)"></div><div id="gbReup" class="hidden"></div>
+      <div class="gb-tools"><input type="search" id="gbSearch" placeholder="Search name or index number" oninput="gbFilter()" autocomplete="off"><button type="button" onclick="downloadGradebook()">Excel &#8681;</button><button type="button" id="gbReupBtn" onclick="gbReupOpen()" style="border:2px solid #6d1f2f;color:#6d1f2f">&#10227; Re-upload</button><input type="file" id="gbReupFile" accept=".xlsx,.xls,.csv" class="hidden" onchange="gbReupPick(this)"></div><div id="gbReup" class="hidden"></div>
       <div id="gradebookTable" style="overflow-x:auto"></div>
       <div id="gbOpts"></div>
       <div id="gbMsg"></div>
@@ -1000,7 +1001,7 @@
       <div class="hint" style="margin-bottom:4px;">For fixing and looking after the whole portal. Only you see this.</div>
       <div id="ownTiles"></div>
       <div class="att-group">Students</div><div class="att-grid">
-<a id="hubStudentTile" class="att-tile hidden" href="dashboard.html" style="--g1:#06b6d4;--g2:#3b82f6;text-decoration:none;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span class="att-tt">Students Dashboard</span><span class="att-td">Registered students, search by index number, view any student's page.</span></a>
+<a id="hubStudentTile" class="att-tile hidden" href="dashboard.html" style="--g1:#6d1f2f;--g2:#521723;text-decoration:none;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span class="att-tt">Students Dashboard</span><span class="att-td">Registered students, search by index number, view any student's page.</span></a>
       </div>
     </div>
     <button class="navback hidden" id="ownBackBar" onclick="ownGo(null)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>All attendance tools</button>
@@ -1045,7 +1046,7 @@
           <input type="date" id="attendanceDateInput" onchange="loadAttendanceForDate()">
         </div>
       </div>
-    <div id="attPick"><div class="att-psub" style="margin:2px 0 12px">How do you want to take attendance?</div><div class="att-grid"><button type="button" class="att-tile" data-pick="list" onclick="attMode('list')" style="--g1:#10b981;--g2:#0ea5e9;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="att-tt">Tick list</span><span class="att-td">Tick each student by hand.</span></button><button type="button" class="att-tile" data-pick="scan" onclick="attMode('scan')" style="--g1:#6366f1;--g2:#8b5cf6;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></span><span class="att-tt">Scan tags</span><span class="att-td">Scan the fixed tags on student cards.</span></button><button type="button" class="att-tile" data-pick="dscan" onclick="attMode('dscan')" style="--g1:#f59e0b;--g2:#ef4444;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01"/></svg></span><span class="att-tt">Scan daily codes</span><span class="att-td">Scan the QR on the student's own dashboard. It changes daily.</span></button><button type="button" class="att-tile" data-pick="qr" onclick="attMode('qr')" style="--g1:#0ea5e9;--g2:#14b8a6;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3"/></svg></span><span class="att-tt">QR code</span><span class="att-td">Show a class code. Students scan it themselves.</span></button></div></div>
+    <div id="attPick"><div class="att-psub" style="margin:2px 0 12px">How do you want to take attendance?</div><div class="att-grid"><button type="button" class="att-tile" data-pick="list" onclick="attMode('list')" style="--g1:#6d1f2f;--g2:#521723;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="att-tt">Tick list</span><span class="att-td">Tick each student by hand.</span></button><button type="button" class="att-tile" data-pick="scan" onclick="attMode('scan')" style="--g1:#6d1f2f;--g2:#521723;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></span><span class="att-tt">Scan tags</span><span class="att-td">Scan the fixed tags on student cards.</span></button><button type="button" class="att-tile" data-pick="dscan" onclick="attMode('dscan')" style="--g1:#6d1f2f;--g2:#521723;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01"/></svg></span><span class="att-tt">Scan daily codes</span><span class="att-td">Scan the QR on the student's own dashboard. It changes daily.</span></button><button type="button" class="att-tile" data-pick="qr" onclick="attMode('qr')" style="--g1:#6d1f2f;--g2:#521723;"><span class="att-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3"/></svg></span><span class="att-tt">QR code</span><span class="att-td">Show a class code. Students scan it themselves.</span></button></div></div>
     <button type="button" class="navback hidden" id="attPickBack" onclick="attPickShow()">&lsaquo; Choose another method</button>
     <div class="att-modes" id="attModes" style="display:none"><button type="button" data-m="list" class="on"></button><button type="button" data-m="scan"></button><button type="button" data-m="dscan"></button><button type="button" data-m="qr"></button></div>
     <div id="attScanPanel" class="att-panel pane-off">
@@ -1962,17 +1963,17 @@ async function openPerms(email){
     if(!document.getElementById('permCss')){ var st=document.createElement('style'); st.id='permCss'; st.textContent=
       '#permModal .pm-sheet{background:var(--card,#fff);color:var(--ink,#111);border-radius:24px;width:100%;max-width:460px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);font-family:Inter,system-ui,sans-serif}'
      +'#permModal .pm-top{padding:16px 16px 10px}#permModal .pm-who{display:flex;gap:12px;align-items:center}'
-     +'#permModal .pm-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}'
+     +'#permModal .pm-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#6d1f2f,#6d1f2f);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}'
      +'#permModal .pm-who b{font-size:1.05rem;display:block;line-height:1.2}#permModal .pm-who small{font-size:.78rem;color:var(--muted)}'
      +'#permModal .pm-role{display:inline-block;background:#e0f2fe;color:#0369a1;border-radius:99px;font-size:.66rem;font-weight:800;padding:2px 9px;margin-left:6px;vertical-align:middle;text-transform:uppercase}'
      +'#permModal .pm-x{margin-left:auto;font-size:1.4rem;color:var(--muted);background:none !important;border:0 !important;padding:4px 8px !important;width:auto !important;margin-top:0 !important;box-shadow:none !important}'
-     +'#permModal .pm-pre{display:flex;gap:6px;margin:12px 0 8px;overflow-x:auto}#permModal .pm-pre i{font-style:normal;white-space:nowrap;border:1px solid var(--line);background:var(--card,#fff);border-radius:99px;padding:6px 11px;font-size:.74rem;font-weight:700;cursor:pointer}#permModal .pm-pre i.on{background:#0ea5e9;color:#fff;border-color:#0ea5e9}'
+     +'#permModal .pm-pre{display:flex;gap:6px;margin:12px 0 8px;overflow-x:auto}#permModal .pm-pre i{font-style:normal;white-space:nowrap;border:1px solid var(--line);background:var(--card,#fff);border-radius:99px;padding:6px 11px;font-size:.74rem;font-weight:700;cursor:pointer}#permModal .pm-pre i.on{background:#6d1f2f;color:#fff;border-color:#6d1f2f}'
      +'#permModal .pm-srch{width:100%;box-sizing:border-box;margin:0 !important}#permModal #pmTotal{font-size:.76rem;color:var(--muted);margin:8px 2px 0}'
      +'#permModal .pm-body{flex:1;overflow:auto;padding:0 16px 8px}'
      +'#permModal details.pm-g{background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}'
      +'#permModal details.pm-g>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:800;font-size:.88rem;cursor:pointer}#permModal details.pm-g>summary::-webkit-details-marker{display:none}'
      +'#permModal .pm-c{margin-left:auto;font-size:.72rem;color:var(--muted);font-weight:700}#permModal details.pm-g>summary::after{content:"\\25BE";color:var(--muted)}#permModal details.pm-g[open]>summary::after{content:"\\25B4"}'
-     +'#permModal .pm-lk{font-size:.72rem;color:#0ea5e9;font-weight:700;background:none !important;border:0 !important;padding:2px 4px !important;width:auto !important;margin:0 !important;box-shadow:none !important;text-transform:none !important;letter-spacing:0 !important}'
+     +'#permModal .pm-lk{font-size:.72rem;color:#6d1f2f;font-weight:700;background:none !important;border:0 !important;padding:2px 4px !important;width:auto !important;margin:0 !important;box-shadow:none !important;text-transform:none !important;letter-spacing:0 !important}'
      +'#permModal label.pm-it{display:flex;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid var(--line);margin:0;text-transform:none;letter-spacing:0;cursor:pointer}'
      +'#permModal .pm-t{flex:1;min-width:0}#permModal .pm-sheet *{font-family:Inter,system-ui,sans-serif !important}#permModal .pm-t b{color:var(--ink,#111);font-size:.88rem;display:block;font-weight:700;text-transform:none;letter-spacing:0}#permModal .pm-t span{font-size:.74rem;color:var(--muted);line-height:1.3;display:block;font-weight:500;text-transform:none;letter-spacing:0}'
      +'#permModal .pm-it input{position:absolute;opacity:0;width:1px;height:1px}#permModal .pm-tg{width:44px;height:26px;border-radius:99px;background:#d4dedb;position:relative;flex:none;transition:background .15s}'
@@ -1981,7 +1982,7 @@ async function openPerms(email){
      +'#permModal .pm-auto{display:inline;font-size:.62rem !important;font-weight:800 !important;color:#0b7a5a !important;background:#dcf5e9;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:middle}'
      +'#permModal .pm-foot{padding:12px 16px 16px;border-top:1px solid var(--line);display:flex;gap:10px}#permModal .pm-foot button{flex:1;margin:0 !important;padding:13px !important;border-radius:14px !important;font-weight:800 !important;font-size:.9rem !important;text-transform:none !important;letter-spacing:0 !important;font-family:inherit !important}'
      +'#permModal .pm-foot button.secondary{flex:.6;background:transparent !important;color:var(--ink,#111) !important;border:1px solid var(--line) !important}'
-     +'#permModal .pm-foot button.pm-save{background:linear-gradient(90deg,#16a34a,#0d9488) !important;color:#fff !important;border:0 !important}';
+     +'#permModal .pm-foot button.pm-save{background:linear-gradient(90deg,#16a34a,#6d1f2f) !important;color:#fff !important;border:0 !important}';
       document.head.appendChild(st); }
     var groups={}, order=[]; _permTiles().forEach(function(t){ if(!groups[t.g]){ groups[t.g]=[]; order.push(t.g); } groups[t.g].push(t); });
     var parts=String(m.name||'?').trim().split(/\s+/).filter(Boolean), ini=((parts[0]||'?')[0]+((parts[1]||'')[0]||'')).toUpperCase();
@@ -2027,7 +2028,7 @@ async function loadTeamMemberList(){
           <div style="font-weight:600;font-size:0.88rem;">${escapeHtml(m.name)}</div>
           <div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(m.email)} — ${roleLabels[m.role] || m.role}</div>
           <div style="font-size:0.75rem;color:#b7791f;">${Array.isArray(m.perms)?'Custom access: '+m.perms.length+' feature'+(m.perms.length===1?'':'s'):''}</div>
-          <div style="font-size:0.75rem;color:var(--c1,#0ea5e9);">${m.role==='admin' ? 'All courses' : (Array.isArray(m.courses) ? (m.courses.length ? 'Courses: ' + escapeHtml(m.courses.join(', ')) : 'No courses assigned') : 'All courses (not restricted)')}</div>
+          <div style="font-size:0.75rem;color:var(--c1,#6d1f2f);">${m.role==='admin' ? 'All courses' : (Array.isArray(m.courses) ? (m.courses.length ? 'Courses: ' + escapeHtml(m.courses.join(', ')) : 'No courses assigned') : 'All courses (not restricted)')}</div>
         </div>
         <div style="display:flex;gap:6px;">${m.role==='admin' ? '' : `<button class="secondary" style="padding:5px 10px;font-size:0.7rem;" data-email="${escapeHtml(m.email)}" onclick="openPerms(this.dataset.email)">Access</button><button class="secondary" style="padding:5px 10px;font-size:0.7rem;" data-email="${escapeHtml(m.email)}" onclick="assignCourses(this.dataset.email)">Assign courses</button>`}<button class="secondary" style="padding:5px 10px;font-size:0.7rem;" onclick="removeTeamMember(${escapeHtml(JSON.stringify(m.email))})">Remove</button></div>
       </div>
@@ -2181,9 +2182,9 @@ async function tagScanOpen(mode){
   if(_tagS) return;
   _tagS={mode:(mode==='daily'?'daily':'tag'),course:course,date:date,n:0,last:'',lastAt:0,stream:null,raf:0,busy:false}; tagAudio(); try{ history.pushState({tag:1},''); _tagS.hs=1; window.addEventListener('popstate',tagBack); }catch(e){}
   const o=document.createElement('div'); o.id='tagOv'; o.style.cssText='position:fixed;inset:0;z-index:99990;background:#000;color:#fff;display:flex;flex-direction:column;font-family:inherit';
-  o.innerHTML='<div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0b2e1f"><div><div style="font-weight:700">'+escapeHtml(course)+'</div><div style="font-size:.8rem;opacity:.8">'+escapeHtml(date)+' · present <b id="tagN">'+tagPresCount()+'</b></div></div><button type="button" id="tagDone" style="background:#fff;color:#0b2e1f;border:0;border-radius:10px;padding:10px 16px;font-weight:700">Done</button></div>'
+  o.innerHTML='<div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#521723"><div><div style="font-weight:700">'+escapeHtml(course)+'</div><div style="font-size:.8rem;opacity:.8">'+escapeHtml(date)+' · present <b id="tagN">'+tagPresCount()+'</b></div></div><button type="button" id="tagDone" style="background:#fff;color:#521723;border:0;border-radius:10px;padding:10px 16px;font-weight:700">Done</button></div>'
    +'<div style="position:relative;flex:1;min-height:0"><video id="tagVid" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:50%;top:50%;width:62%;max-width:300px;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid rgba(255,255,255,.85);border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)"></div></div>'
-   +'<div id="tagRes" style="padding:16px;text-align:center;font-weight:700;min-height:84px;background:#0b2e1f">Point the camera at a student tag</div><canvas id="tagCv" style="display:none"></canvas>';
+   +'<div id="tagRes" style="padding:16px;text-align:center;font-weight:700;min-height:84px;background:#521723">Point the camera at a student tag</div><canvas id="tagCv" style="display:none"></canvas>';
   document.body.appendChild(o);
   document.getElementById('tagDone').onclick=tagScanClose;
   const res=document.getElementById('tagRes');
@@ -2664,7 +2665,7 @@ async function loadPending(keep){
     try{ const t=_TCH_TILES.filter(x=>x.id==='pendingCard')[0]; if(t&&!t.s){ t.d=wait.length?(wait.length+' waiting for you'):'Review TA uploads before students see them.'; t.c=wait.length?'t-lab':''; attRenderTiles(); } }catch(e){}
     const chip=x=>'<span style="background:rgba(120,150,150,.16);border-radius:99px;padding:4px 10px;font-size:.76rem;font-weight:600">'+x+'</span>';
     const tag=(t,c,bg)=>'<span style="display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:3px 9px;margin-bottom:8px;background:'+bg+';color:'+c+'">'+t+'</span>';
-    const who=i=>'<div style="display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);margin:2px 0 10px"><span style="width:26px;height:26px;border-radius:50%;background:#0ea5e9;color:#fff;font-weight:800;font-size:.7rem;display:grid;place-items:center">'+escapeHtml(_pdWho(i))+'</span>'+escapeHtml(i.byName||i.by)+' &middot; '+escapeHtml(_pdDay(i.at))+', '+escapeHtml(_pdWhen(i.at))+'</div>';
+    const who=i=>'<div style="display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);margin:2px 0 10px"><span style="width:26px;height:26px;border-radius:50%;background:#6d1f2f;color:#fff;font-weight:800;font-size:.7rem;display:grid;place-items:center">'+escapeHtml(_pdWho(i))+'</span>'+escapeHtml(i.byName||i.by)+' &middot; '+escapeHtml(_pdDay(i.at))+', '+escapeHtml(_pdWhen(i.at))+'</div>';
     const btns=(i,l)=>'<div style="display:flex;gap:10px"><button style="flex:1;margin:0;padding:12px;border-radius:14px;background:#1f9d55;color:#fff;font-weight:800" onclick="decidePending(\''+escapeHtml(i.id)+'\',\'approve\')">'+l+'</button><button class="secondary" style="flex:1;margin:0;padding:12px;border-radius:14px;font-weight:800;color:#b3302c;border:1.5px solid #e6b3b1;background:transparent" onclick="decidePending(\''+escapeHtml(i.id)+'\',\'reject\')">Reject</button></div>';
     const card='border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px;background:var(--card)';
     let h='<div style="display:flex;gap:6px;border:1px solid var(--line);border-radius:99px;padding:4px;margin:6px 0 14px"><button type="button" onclick="pdTab(\'wait\')" style="flex:1;margin:0;padding:9px 6px;border-radius:99px;font-size:.85rem;font-weight:700;'+(_pdTab==='wait'?'background:#f59e0b;color:#111':'background:transparent;color:var(--muted)')+'">Waiting'+(wait.length?' <span style="background:#d9534f;color:#fff;border-radius:99px;padding:1px 7px;font-size:.7rem;margin-left:4px">'+wait.length+'</span>':'')+'</button><button type="button" onclick="pdTab(\'done\')" style="flex:1;margin:0;padding:9px 6px;border-radius:99px;font-size:.85rem;font-weight:700;'+(_pdTab==='done'?'background:#f59e0b;color:#111':'background:transparent;color:var(--muted)')+'">Decided</button></div>';
@@ -2695,7 +2696,7 @@ async function loadPending(keep){
          +'<div style="font-weight:800;font-size:1rem;line-height:1.25">'+escapeHtml(i.course)+'</div><div class="hint" style="margin:2px 0 0;font-size:.9rem">'+escapeHtml(i.assessmentName)+'</div>'+who(i)
          +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+chip(i.count+' students')+(i.max?chip('out of '+escapeHtml(String(i.max))):'')+(i.top!==null&&i.top!==undefined?chip('scores '+escapeHtml(String(i.low))+' to '+escapeHtml(String(i.top))):'')+'</div>'
          +'<div class="hint" style="margin:0 0 4px;font-weight:700">Save under this course</div><select id="pc_'+escapeHtml(i.id)+'" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px">'+_pcOpts(i.course)+'</select>'
-         +'<div style="font-size:.82rem;border:1px dashed var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px;color:var(--muted)">Preview: '+(i.sample||[]).slice(0,2).map(r=>escapeHtml(r.indexNumber)+' &middot; '+escapeHtml(r.score)).join(' &nbsp;&nbsp; ')+(rest?' &nbsp;<span style="color:#0ea5e9;font-weight:700">+'+rest+' more</span>':'')+'</div>'
+         +'<div style="font-size:.82rem;border:1px dashed var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px;color:var(--muted)">Preview: '+(i.sample||[]).slice(0,2).map(r=>escapeHtml(r.indexNumber)+' &middot; '+escapeHtml(r.score)).join(' &nbsp;&nbsp; ')+(rest?' &nbsp;<span style="color:#6d1f2f;font-weight:700">+'+rest+' more</span>':'')+'</div>'
          +btns(i,'Approve')+'</div>';
       });
     } else {
@@ -2870,7 +2871,7 @@ async function _renderGradebook(){
   const missing=cols.filter((c,i)=>!(numOf(maxes[i])>0));
   const isTA=(currentUserRole==='ta');
   let h='<table><tr><th>Student</th>'+cols.map(c=>'<th>'+escapeHtml(c)+'</th>').join('')+'<th>Total</th><th>Final /40</th></tr>';
-  h+='<tr style="background:rgba(14,165,233,.08)"><td style="white-space:normal"><b style="font-size:.72rem">Out of</b></td>'+cols.map((c,i)=>'<td><input type="number" class="gbMax" data-i="'+i+'" data-o="'+escapeHtml(String(maxes[i]))+'" oninput="gbCount()" min="0" step="any" value="'+escapeHtml(String(maxes[i]))+'" style="width:64px;padding:6px;margin:0"></td>').join('')+'<td><b>'+(totalMax||'')+'</b></td><td><b>40</b></td></tr>';
+  h+='<tr style="background:rgba(109,31,47,.08)"><td style="white-space:normal"><b style="font-size:.72rem">Out of</b></td>'+cols.map((c,i)=>'<td><input type="number" class="gbMax" data-i="'+i+'" data-o="'+escapeHtml(String(maxes[i]))+'" oninput="gbCount()" min="0" step="any" value="'+escapeHtml(String(maxes[i]))+'" style="width:64px;padding:6px;margin:0"></td>').join('')+'<td><b>'+(totalMax||'')+'</b></td><td><b>40</b></td></tr>';
   rows.forEach((r,ri)=>{ h+='<tr data-s="'+escapeHtml((String(r.index||'')+' '+String(r.name||'')).toLowerCase())+'"><td><div class="gb-nm">'+escapeHtml(r.name||r.index)+'</div>'+(r.name?'<div class="gb-ix">'+escapeHtml(r.index)+'</div>':'')+'</td>'+r.vals.map((v,ci)=>'<td><input type="text" inputmode="decimal" class="gbScore" data-r="'+ri+'" data-c="'+ci+'" data-o="'+escapeHtml(String(v))+'" value="'+escapeHtml(String(v))+'" oninput="gbMark(this)" style="width:58px;padding:6px;margin:0"></td>').join('')+'<td>'+escapeHtml(String(r.total))+'</td><td><b>'+escapeHtml(String(r.final))+'</b></td></tr>'; });
   h+='</table>';
   box.innerHTML=h;
@@ -3089,7 +3090,7 @@ async function renderGbLevel(){
     var h='<div class="hint" style="margin:0 0 8px">Level '+lv+(prog?' ('+prog+')':'')+': '+courses.length+' course'+(courses.length===1?'':'s')+', '+keys.length+' student'+(keys.length===1?'':'s')+'. Each cell is the final out of 40. To change a mark, pick the course above.'+(shared.length?' No programme is set for: '+shared.map(escapeHtml).join(', ')+' (shown for both). Set it under Connect class lists.':'')+'</div>';
     h+='<div class="gb-tools"><input type="search" id="gbLvSearch" placeholder="Search name or index number" oninput="gbLvFilter()" autocomplete="off"><button type="button" onclick="downloadGbLevel()">Excel &#8681;</button></div>';
     h+='<div style="border:1px solid var(--line);border-radius:16px;max-height:68vh;overflow:auto"><table><tr><th>Student</th>'+courses.map(function(c){ return '<th>'+escapeHtml(c.replace(/\s*[-\u2013]?\s*\(?(?:level|lvl)\s*'+lv+'\)?/i,''))+'</th>'; }).join('')+'</tr>';
-    h+='<tr style="background:rgba(14,165,233,.08)"><td><b style="font-size:.72rem">Class average</b></td>'+info.map(function(i){ return '<td><b>'+(i.avg===null?'-':i.avg)+'</b>'+(i.hasMax?'':'<div class="hint" style="margin:0;font-size:.6rem">no "out of" set</div>')+(i.fin?'<div class="hint" style="margin:0;font-size:.6rem">final</div>':'')+'</td>'; }).join('')+'</tr>';
+    h+='<tr style="background:rgba(109,31,47,.08)"><td><b style="font-size:.72rem">Class average</b></td>'+info.map(function(i){ return '<td><b>'+(i.avg===null?'-':i.avg)+'</b>'+(i.hasMax?'':'<div class="hint" style="margin:0;font-size:.6rem">no "out of" set</div>')+(i.fin?'<div class="hint" style="margin:0;font-size:.6rem">final</div>':'')+'</td>'; }).join('')+'</tr>';
     keys.forEach(function(k){ h+='<tr data-s="'+escapeHtml((String(stu[k].index||'')+' '+String(stu[k].name||'')).toLowerCase())+'"><td><div class="gb-nm">'+escapeHtml(stu[k].name||stu[k].index)+'</div>'+(stu[k].name?'<div class="gb-ix">'+escapeHtml(stu[k].index)+'</div>':'')+'</td>'+courses.map(function(c){ var v=(cells[k]||{})[c]; if(v===undefined) return '<td style="color:var(--muted)">&ndash;</td>'; if(v===null) return '<td style="color:var(--muted)">-</td>'; return '<td'+(v<20?' style="color:#b91c1c;font-weight:700"':'')+'>'+v+'</td>'; }).join('')+'</tr>'; });
     box.innerHTML=h+'</table></div>';
   }catch(e){ box.innerHTML='<div class="msg err">Could not open this level: '+escapeHtml(String((e&&e.message)||e))+'</div>'; }
@@ -3153,7 +3154,7 @@ function hcTab(t){ _hc.tab=t; hcRender(); }
 function hcRender(){
   var j=_hc, out=document.getElementById('hcOut'); if(!j) return;
   var safe=j.typos.filter(hcSafe), rest=j.typos.filter(function(t){ return !hcSafe(t); });
-  var h='<style>#hcOut .hc-tabs{display:flex;gap:6px;margin:0 0 10px}#hcOut .hc-tab{flex:1;margin:0;padding:9px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:.82rem;text-transform:none;letter-spacing:0;box-shadow:none}#hcOut .hc-tab.on{background:var(--navy,#0f2a43);color:#fff;border-color:transparent}#hcOut .hc-r{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}#hcOut .hc-r:last-child{border-bottom:0}#hcOut .hc-m{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:.84rem;line-height:1.35;overflow-wrap:anywhere}#hcOut .hc-m small{display:block;font-family:Inter,system-ui,sans-serif;font-size:.68rem;color:var(--muted)}#hcOut mark.o{background:rgba(220,38,38,.18);color:#b91c1c;border-radius:3px;padding:0 1px}#hcOut mark.n{background:rgba(22,163,74,.2);color:#15803d;border-radius:3px;padding:0 1px}#hcOut .hc-b{flex:none;margin:0;padding:7px 14px;border-radius:99px;font-size:.78rem;font-weight:800;text-transform:none;letter-spacing:0;background:transparent;border:1.5px solid #0d9488;color:#0d9488;box-shadow:none}#hcOut .hc-b.d{border-color:#dc2626;color:#dc2626}#hcOut .hc-all{width:100%;margin:0 0 10px;padding:11px;border-radius:12px;font-weight:800;text-transform:none;letter-spacing:0;background:#0d9488;color:#fff;border:0}#hcOut .hc-box{border:1px solid var(--line);border-radius:14px;padding:4px 12px;background:var(--card)}#hcOut .hc-done{color:#15803d;font-size:.76rem;font-weight:700}</style>';
+  var h='<style>#hcOut .hc-tabs{display:flex;gap:6px;margin:0 0 10px}#hcOut .hc-tab{flex:1;margin:0;padding:9px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:.82rem;text-transform:none;letter-spacing:0;box-shadow:none}#hcOut .hc-tab.on{background:var(--navy,#0f2a43);color:#fff;border-color:transparent}#hcOut .hc-r{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}#hcOut .hc-r:last-child{border-bottom:0}#hcOut .hc-m{flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:.84rem;line-height:1.35;overflow-wrap:anywhere}#hcOut .hc-m small{display:block;font-family:Inter,system-ui,sans-serif;font-size:.68rem;color:var(--muted)}#hcOut mark.o{background:rgba(220,38,38,.18);color:#b91c1c;border-radius:3px;padding:0 1px}#hcOut mark.n{background:rgba(22,163,74,.2);color:#15803d;border-radius:3px;padding:0 1px}#hcOut .hc-b{flex:none;margin:0;padding:7px 14px;border-radius:99px;font-size:.78rem;font-weight:800;text-transform:none;letter-spacing:0;background:transparent;border:1.5px solid #6d1f2f;color:#6d1f2f;box-shadow:none}#hcOut .hc-b.d{border-color:#dc2626;color:#dc2626}#hcOut .hc-all{width:100%;margin:0 0 10px;padding:11px;border-radius:12px;font-weight:800;text-transform:none;letter-spacing:0;background:#6d1f2f;color:#fff;border:0}#hcOut .hc-box{border:1px solid var(--line);border-radius:14px;padding:4px 12px;background:var(--card)}#hcOut .hc-done{color:#15803d;font-size:.76rem;font-weight:700}</style>';
   h+='<div class="hint" style="margin:0 0 10px">Checked '+j.counts.accounts+' accounts, '+j.counts.roster+' class-list entries, '+j.counts.marks+' attendance marks.</div>';
   h+='<div class="hc-tabs"><button type="button" class="hc-tab'+(j.tab==='typos'?' on':'')+'" onclick="hcTab(\'typos\')">Wrong numbers ('+j.typos.length+')</button><button type="button" class="hc-tab'+(j.tab==='dups'?' on':'')+'" onclick="hcTab(\'dups\')">Double accounts ('+j.doubles.length+')</button></div>';
   if(j.tab==='typos'){
@@ -3387,7 +3388,7 @@ async function rgOpen(id){
 }
 async function rgSent(){
   var box=document.getElementById('rgSent'); if(!box) return; box.textContent='Loading...';
-  try{ var j=await rgCall({action:'grp_list'}); box.innerHTML=(j.sets||[]).length?j.sets.map(function(s){ return '<div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px"><b>'+escapeHtml(s.course)+'</b>'+(s.title?' &middot; '+escapeHtml(s.title):'')+'<div class="hint" style="margin:2px 0">'+s.groups+' groups, '+s.students+' students'+(s.contacts?' (contacts shared)':'')+' &middot; '+escapeHtml(new Date(s.at).toLocaleDateString())+'</div><button type="button" onclick="rgOpen(\''+s.id+'\')" style="padding:6px 12px;margin-right:6px">Open and change</button><button type="button" onclick="gwOpen(\''+s.id+'\')" style="padding:6px 12px;margin-right:6px;background:#6d28d9">Coursework</button><button type="button" onclick="gwExcel(\''+s.id+'\')" style="padding:6px 12px;margin-right:6px;background:#1f9d55">Download Excel</button><button type="button" class="secondary" onclick="rgRemove(\''+s.id+'\')" style="padding:6px 12px">Remove from students</button></div>'; }).join(''):'<div class="hint">Nothing sent yet.</div>'; }
+  try{ var j=await rgCall({action:'grp_list'}); box.innerHTML=(j.sets||[]).length?j.sets.map(function(s){ return '<div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px"><b>'+escapeHtml(s.course)+'</b>'+(s.title?' &middot; '+escapeHtml(s.title):'')+'<div class="hint" style="margin:2px 0">'+s.groups+' groups, '+s.students+' students'+(s.contacts?' (contacts shared)':'')+' &middot; '+escapeHtml(new Date(s.at).toLocaleDateString())+'</div><button type="button" onclick="rgOpen(\''+s.id+'\')" style="padding:6px 12px;margin-right:6px">Open and change</button><button type="button" onclick="gwOpen(\''+s.id+'\')" style="padding:6px 12px;margin-right:6px;background:#521723">Coursework</button><button type="button" onclick="gwExcel(\''+s.id+'\')" style="padding:6px 12px;margin-right:6px;background:#1f9d55">Download Excel</button><button type="button" class="secondary" onclick="rgRemove(\''+s.id+'\')" style="padding:6px 12px">Remove from students</button></div>'; }).join(''):'<div class="hint">Nothing sent yet.</div>'; }
   catch(e){ box.textContent=String(e.message||e); }
 }
 
@@ -3409,7 +3410,7 @@ function gwKeep(){ var t=document.getElementById('gwTitle'), d=document.getEleme
 function gwSize(n){ return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'; }
 function gwDraw(){
   var many=_gw.vers.length>1;
-  var h='<div class="dp-item" style="border-left-color:#6d28d9;margin-top:12px"><b>Coursework for these '+_gw.groups+' groups</b>'
+  var h='<div class="dp-item" style="border-left-color:#521723;margin-top:12px"><b>Coursework for these '+_gw.groups+' groups</b>'
    +'<div class="hint" style="margin:4px 0 8px">One task for everyone, or add versions (A, B, C). Each group is given one version at random, shared out evenly. Students see only their own. A version can have text, a file, or both.</div>'
    +((_gw.lists&&_gw.lists.length)?'<div style="margin:8px 0;padding:10px;border-radius:12px;background:#f3eefe"><b>Use coursework from another list</b><select id="gwFrom" style="margin-top:6px">'+_gw.lists.map(function(x){return '<option value="'+x.id+'">'+escapeHtml(x.course+(x.title?' / '+x.title:'')+' - '+x.wtitle+' ('+x.versions+(x.versions>1?' versions':' version')+')')+'</option>';}).join('')+'</select><button type="button" class="secondary" style="margin-top:6px" onclick="gwCopy()">Copy it to this list</button><div class="hint">Copies the title, text and files, and shares the versions out afresh across these groups. '+(_gw.had?'This replaces the coursework below.':'')+'</div></div>':'')
    +'<input type="text" id="gwTitle" placeholder="Title, e.g. Assignment 2" value="'+escapeHtml(_gw.title||'')+'">'
@@ -3419,7 +3420,7 @@ function gwDraw(){
      +'<div style="margin-top:6px">'+(v.f?'<span style="font-size:.9rem">&#128206; '+escapeHtml(v.f.n)+' ('+gwSize(v.f.s)+')</span> <a href="#" onclick="gwNoFile('+i+');return false" style="font-size:.85rem;color:#b00020">remove file</a>':'<label class="secondary" style="display:inline-block;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0">Attach a file (PDF or Word)<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg" style="display:none" onchange="gwFile('+i+',this)"></label>')+'</div></div>'; }).join('')
    +(_gw.vers.length<8?'<button type="button" class="secondary" style="margin-top:10px" onclick="gwAdd()">+ Add another version</button>':'')
    +'<label style="display:flex!important;gap:10px;align-items:flex-start;margin-top:12px;text-transform:none;letter-spacing:0;font-family:inherit;font-size:.92rem;cursor:pointer"><input type="checkbox" id="gwSubmit" style="width:auto;margin:3px 0 0" '+(_gw.submit?'checked':'')+'><span><b>Let groups hand in their report online</b><br><span class="hint">The group leader gets the hand-in button. If a group has no leader, any member can hand in. Set leaders in Open and change.</span></span></label>'
-   +'<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="background:#1f9d55" onclick="gwExcel(_gw.id)">Download Excel</button><button type="button" style="background:#6d28d9" onclick="gwSave(false)">'+(_gw.had?'Send again':'Send to groups')+'</button>'
+   +'<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" style="background:#1f9d55" onclick="gwExcel(_gw.id)">Download Excel</button><button type="button" style="background:#521723" onclick="gwSave(false)">'+(_gw.had?'Send again':'Send to groups')+'</button>'
    +(_gw.had?'<button type="button" style="background:#be185d" onclick="gwSave(false)">Reshuffle the versions</button><button type="button" class="secondary" onclick="gwSave(true)">Update only (keep who got what)</button><button type="button" class="secondary" onclick="gwClear()">Remove coursework</button>':'')+'</div>'
    +'<div id="gwMsg" style="margin-top:8px"></div>'+(_gw.had&&_gw.submit?'<div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)"><button type="button" class="secondary" onclick="gwSubs()">See what groups have handed in</button><div id="gwSubs" style="margin-top:8px"></div></div>':'')+'</div>';
   document.getElementById('gwPanel').innerHTML=h;
@@ -4597,7 +4598,7 @@ async function lmList(){
     (d.announcements||[]).forEach(function(x){ items.push({k:'announcements',id:x.id,c:x.course,t:(x.text||'').slice(0,70),when:x.date,tag:'Announcement'+(x.group?' ('+x.group+')':''),o:x}); });
     (d.videos||[]).forEach(function(x){ items.push({k:'videos',id:x.id,c:x.course,t:x.title,when:x.addedAt,tag:'Video',o:x}); });
     items=items.filter(function(i){ return lmMine(i.o) && lmAllowed(i.c); }).sort(function(a,b){ return new Date(b.when)-new Date(a.when); }).slice(0,15);
-    if(!document.getElementById('lmBtnCss')){ var st=document.createElement('style'); st.id='lmBtnCss'; st.textContent='a.lm-b:not(#z),button.lm-b:not(#z){display:inline-block;padding:6px 14px !important;font-size:.78rem !important;font-weight:600 !important;text-transform:none !important;letter-spacing:0 !important;font-family:inherit !important;border-radius:999px !important;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}a.lm-d:not(#z){background:#0b2a3c !important;color:#fff !important;border-color:#0b2a3c !important}button.lm-x:not(#z){background:transparent !important;color:#b91c1c !important;border:1px solid #fca5a5 !important}'; document.head.appendChild(st); }
+    if(!document.getElementById('lmBtnCss')){ var st=document.createElement('style'); st.id='lmBtnCss'; st.textContent='a.lm-b:not(#z),button.lm-b:not(#z){display:inline-block;padding:6px 14px !important;font-size:.78rem !important;font-weight:600 !important;text-transform:none !important;letter-spacing:0 !important;font-family:inherit !important;border-radius:999px !important;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}a.lm-d:not(#z){background:#521723 !important;color:#fff !important;border-color:#521723 !important}button.lm-x:not(#z){background:transparent !important;color:#b91c1c !important;border:1px solid #fca5a5 !important}'; document.head.appendChild(st); }
     var dl=function(u,n){ u=String(u||''); return /\/upload\//.test(u) ? u.replace('/upload/','/upload/fl_attachment:'+encodeURIComponent(String(n||'file').replace(/\.[^.]+$/,'').replace(/[^\w\-]+/g,'_'))+'/') : u; };
     box.innerHTML = items.length ? items.map(function(i){
       var o=i.o||{}, acts='';
@@ -6889,19 +6890,19 @@ function updateWhoBar(){
 })();
 </script>
 <style id="modernBtns">
-.card button:not([class]):not([data-m]):not([style*="padding"]):not([style*="font-size"]){background:linear-gradient(135deg,#16a34a,#0d9488) !important;color:#fff !important;border:0 !important;border-radius:14px !important;padding:13px 20px !important;font-size:.95rem !important;font-weight:700 !important;letter-spacing:0 !important;text-transform:none !important;box-shadow:0 6px 16px rgba(22,163,74,.25) !important;transition:transform .12s,box-shadow .12s}
+.card button:not([class]):not([data-m]):not([style*="padding"]):not([style*="font-size"]){background:linear-gradient(135deg,#16a34a,#6d1f2f) !important;color:#fff !important;border:0 !important;border-radius:14px !important;padding:13px 20px !important;font-size:.95rem !important;font-weight:700 !important;letter-spacing:0 !important;text-transform:none !important;box-shadow:0 6px 16px rgba(22,163,74,.25) !important;transition:transform .12s,box-shadow .12s}
 .card button:not([class]):not([data-m]):not([style*="padding"]):not([style*="font-size"]):active{transform:scale(.98)}
 .card button:not([class]):not([data-m]):disabled{opacity:.55;box-shadow:none !important}
 .card button.secondary:not(.navback){border-radius:14px !important;padding:12px 18px !important;font-weight:700 !important}
 </style>
 <script src="exam.js?v=9"></script>
-<script src="atrisk.js?v=1"></script>
-<script src="usage.js?v=1"></script>
+<script src="atrisk.js?v=2"></script>
+<script src="usage.js?v=2"></script>
 <script src="absence.js?v=7"></script>
 <script>if(!window.ceDeptCached){window.ceDeptCached=function(){try{var at=+localStorage.getItem('ceDeptsAt')||0,c=JSON.parse(localStorage.getItem('ceDepts')||'null');if(Array.isArray(c)&&c.length&&Date.now()-at<21600000&&Date.now()>=at)return c.slice()}catch(e){}return null};window.ceDeptStore=function(l){try{if(Array.isArray(l)&&l.length){localStorage.setItem('ceDepts',JSON.stringify(l));localStorage.setItem('ceDeptsAt',String(Date.now()))}}catch(e){}}}</script>
 <script src="oexam.js?v=36"></script>
 <script src="oexam-imp.js?v=2"></script>
-<script src="notify.js?v=1"></script>
+<script src="notify.js?v=2"></script>
 <script src="oexam-rev.js?v=32"></script>
 <script src="as-staff.js?v=7"></script>
 <script src="teamui.js?v=2"></script>
@@ -6927,11 +6928,11 @@ function updateWhoBar(){
 #gradebookTable td:nth-child(2){min-width:130px}
 #gradebookTable input.gbScore{width:62px !important;padding:7px 6px !important;margin:0 !important;border-radius:10px !important;text-align:center}
 #gradebookTable input.gbMax{width:62px !important;border-radius:10px !important;text-align:center}
-#gradebookTable tr:nth-child(2) td{background:rgba(14,165,233,.07)}
+#gradebookTable tr:nth-child(2) td{background:rgba(109,31,47,.07)}
 </style>
 <style>.ah-hero .ah-actions:not(#z){display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;gap:10px !important;width:100% !important}.ah-hero .ah-actions:not(#z) button:not(#z){flex:1 1 0 !important;width:auto !important;min-width:0 !important;justify-content:center !important;text-align:center !important;white-space:nowrap !important;padding:10px 8px !important;font-size:.84rem !important}</style>
-<script src="gbcharts.js?v=1"></script>
-<script src="scorehist.js?v=1"></script>
-<script src="backup.js?v=1"></script>
+<script src="gbcharts.js?v=2"></script>
+<script src="scorehist.js?v=2"></script>
+<script src="backup.js?v=2"></script>
 </body>
 </html>

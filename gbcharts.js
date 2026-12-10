@@ -11,14 +11,14 @@ css.textContent='#gbCharts{margin-top:18px}'
 +'#gbCharts .gc-sub{font-size:.76rem;color:var(--muted);margin:-4px 0 12px}'
 +'#gbCharts .gc-cols{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:18px}'
 +'#gbCharts .gc-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}'
-+'#gbCharts .gc-col i{display:block;width:100%;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#0ea5e9,#0d9488);min-height:2px}'
++'#gbCharts .gc-col i{display:block;width:100%;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#6d1f2f,#6d1f2f);min-height:2px}'
 +'#gbCharts .gc-col em{font-style:normal;font-size:.72rem;font-weight:700;margin-bottom:3px}'
 +'#gbCharts .gc-lab{display:flex;gap:6px;margin-top:6px}'
 +'#gbCharts .gc-lab span{flex:1;text-align:center;font-size:.64rem;color:var(--muted);min-width:0}'
 +'#gbCharts .gc-row{display:grid;grid-template-columns:minmax(80px,34%) 1fr 44px;gap:8px;align-items:center;margin:8px 0;font-size:.8rem}'
 +'#gbCharts .gc-row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
 +'#gbCharts .gc-bar{height:12px;border-radius:99px;background:rgba(127,127,127,.18);overflow:hidden}'
-+'#gbCharts .gc-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#0d9488)}'
++'#gbCharts .gc-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#6d1f2f)}'
 +'#gbCharts .gc-row b{text-align:right}';
 document.head.appendChild(css);
 function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }

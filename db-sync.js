@@ -18,6 +18,8 @@ try{ if(localStorage.getItem('ceCacheV')!=='2611c'){ Object.keys(localStorage).f
       var get=async function(c){ try{ var r=await c.auth.getSession(); return r&&r.data&&r.data.session?r.data.session.access_token:''; }catch(e){ return ''; } };
       var tok=adm?await get(adm):''; if(!tok&&cl) tok=await get(cl);
       var h={'Content-Type':'application/json',apikey:this.key};
+      /* sign-in already refused for this same token: stop asking for a minute instead of hammering the server */
+      if(this._dead && this._dead.tok===tok && Date.now()-this._dead.t<60000 && (payload.action==='db_op'||String(payload.action||'').indexOf('stu_')===0)) throw this.err('Your sign-in expired. Please sign in again.');
       if(tok){ var iss=''; try{ iss=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).iss||''; }catch(e){} h[iss.indexOf('qqnsbuirelhwfrshafay')>=0?'x-student-token':'x-staff-token']=tok; }
       if(payload.action==='checkin'||payload.action==='qr_check'){ try{ Object.keys(sessionStorage).forEach(function(k){ if(k.indexOf('ceGA:')===0) sessionStorage.removeItem(k); }); }catch(e){} }
       if(h['x-student-token'] && payload.action==='db_op' && payload.op==='getAll'){
@@ -50,6 +52,7 @@ try{ if(localStorage.getItem('ceCacheV')!=='2611c'){ Object.keys(localStorage).f
       var r=null;
       if(fast){ try{ r=await fetch(this.url+'/functions/v1/attend',{method:'POST',headers:h,body:JSON.stringify(payload)}); if(r.status>=500) r=null; }catch(e){ r=null; } }
       if(!r) r=await fetch(this.url+'/functions/v1/api',{method:'POST',headers:h,body:JSON.stringify(payload)});
+      if(r.status===401){ this._dead={t:Date.now(),tok:tok}; }
       var j=null; try{ j=await r.json(); }catch(e){}
       if(!j||!j.ok) throw this.err((j&&j.error)||('The back end did not answer ('+r.status+')'));
       return j;

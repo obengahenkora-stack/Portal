@@ -18,11 +18,12 @@
 
   function fdate(d){ try{ return new Date(d+'T00:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(e){ return d; } }
   function myName(){ try{ return (typeof studentCurrentAccount!=='undefined'&&studentCurrentAccount&&studentCurrentAccount.name)||''; }catch(e){ return ''; } }
-  var B=null, tick=null, shown=-1, fetching=false;
+  var B=null, tick=null, shown=-1, fetching=false, failAt=0, fails=0;
   async function fetchBatch(){
     if(fetching) return; fetching=true;
     try{ var t0=Date.now(); var j=await _stu({action:'stu_exc_tagcode'}); if(!j||!j.ok) throw new Error((j&&j.error)||'Could not get your code');
-      var t1=Date.now(); B={idx:j.idx,slot:j.slot,step:j.step||4,sigs:j.sigs||[],off:(j.now||t1)-Math.round((t0+t1)/2),fetchedAt:t1,date:new Date((j.now||t1)).toISOString().slice(0,10)}; try{ localStorage.setItem('ceQrBatch',JSON.stringify({B:B,name:myName(),email:key().split('|')[0]})); }catch(e){} }
+      var t1=Date.now(); fails=0; B={idx:j.idx,slot:j.slot,step:j.step||4,sigs:j.sigs||[],off:(j.now||t1)-Math.round((t0+t1)/2),fetchedAt:t1,date:new Date((j.now||t1)).toISOString().slice(0,10)}; try{ localStorage.setItem('ceQrBatch',JSON.stringify({B:B,name:myName(),email:key().split('|')[0]})); }catch(e){} }
+    catch(e){ failAt=Date.now(); fails++; throw e; }
     finally{ fetching=false; }
   }
   /* Quietly get a fresh bundle of codes. Only this small request, never a whole page reload. */
@@ -33,7 +34,7 @@
   function paint(){
     var box=$('sqBody'); if(!box||!B) return;
     var sl=curSlot(), i=sl-B.slot, left=B.sigs.length-i;
-    if(left<75 && !fetching && (Date.now()-B.fetchedAt>20000)){ fetchBatch().catch(function(){}); }
+    if(left<75 && !fetching && (Date.now()-B.fetchedAt>20000) && (Date.now()-failAt>Math.min(600000,30000*Math.pow(2,fails)))){ fetchBatch().catch(function(){}); }
     var img=$('sqImg'); if(!img) return;
     if(i<0||i>=B.sigs.length){ img.classList.add('off'); var cv=img.querySelector('.sq-cover'); if(cv) cv.textContent='No signal. Tap here to refresh your tag.'; shown=-1; return; }
     if(sl===shown) return; shown=sl;

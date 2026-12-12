@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ce-portal-v289';
+const CACHE_NAME = 'ce-portal-v290';
 const urlsToCache = [
   'index.html',
   'theme.css',

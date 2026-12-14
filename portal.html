@@ -4262,6 +4262,7 @@ async function deleteCourse(){
     const remaining = existing.filter(r => !_inLv(r));
     const removedCount = existing.length - remaining.length;
     await saveAllRecords(remaining);
+    try{ const {data:{session:_s}}=await supabaseClient.auth.getSession(); if(_s) fetch(SUPABASE_URL+'/functions/v1/audit',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':_s.access_token},body:JSON.stringify({action:'audit_add',what:'Deleted results',detail:(removedCount+' records. '+(asm?asm:'All assessments')+(lvl?', Level '+lvl:', all levels')).slice(0,200),course:String(course).slice(0,80)})}).catch(()=>{}); }catch(e){}
     msg.innerHTML = `<div class="msg ok">Deleted ${removedCount} record(s) for "${course}"${asm?' - '+escapeHtml(asm):''}${lvl?' (Level '+escapeHtml(lvl)+')':''}.</div>`;
     loadRecords();
   }catch(e){

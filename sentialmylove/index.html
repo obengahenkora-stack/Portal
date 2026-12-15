@@ -95,6 +95,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .lock input:focus-visible{outline:2px solid var(--gold)}
 .lock .e{color:var(--rose);min-height:1.4em;margin-top:10px}
 .locked .wrap,.locked canvas{visibility:hidden}
+.wsh textarea{font:inherit;width:100%;min-height:130px;padding:14px;color:var(--fg);background:var(--card);border:1px solid var(--line);resize:vertical}
+.wsh textarea:focus-visible{outline:2px solid var(--gold)}
+.wsh .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.wsh .row a{display:none;background:var(--gold);color:#2a1220;padding:12px 22px;font-weight:800;text-decoration:none}
+.wsh .row a.on{display:inline-block}
+.wsh .hint{color:var(--mute);font-size:.9rem;margin-top:8px}
 .end{text-align:center;padding-bottom:72px}
 .end h2{font-size:clamp(2rem,9vw,3.2rem);color:var(--rose)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}canvas{display:none}}
@@ -197,6 +203,15 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
     <h2>Why I love you</h2>
     <p class="lead">Tap a card to turn it over</p>
     <div class="reasons" id="rs"></div>
+  </section>
+
+  <section class="wsh">
+    <h2>Your wishes for this year</h2>
+    <p class="lead">Write what you want this year to bring. Then send it to me.</p>
+    <label for="wt" style="position:absolute;left:-9999px">Your wishes</label>
+    <textarea id="wt" maxlength="600" placeholder="This year I wish for..."></textarea>
+    <div class="row"><a id="ws" href="#">Send it to him</a></div>
+    <p class="hint" id="wh2">A text opens with your wishes. Press send so he gets it.</p>
   </section>
 
   <section class="end">
@@ -310,6 +325,11 @@ document.documentElement.classList.add('locked');
   $('le').textContent='Not quite. Try again.';$('lc').value='';$('lc').focus()});
  $('lc').focus();
 })();
+var wt=$('wt'),ws=$('ws');
+try{wt.value=localStorage.getItem('wish')||''}catch(e){}
+function wsync(){var v=wt.value.trim();ws.classList.toggle('on',v.length>0);ws.href='sms:+233200684070&body='+encodeURIComponent('My wishes for this year: '+v);try{localStorage.setItem('wish',wt.value)}catch(e){}}
+wt.addEventListener('input',wsync);wsync();
+ws.addEventListener('click',function(){if(!reduce)rain(20)});
 $('rain').onclick=function(){if(!reduce){rain(70);show(4)}};
 })();
 </script>

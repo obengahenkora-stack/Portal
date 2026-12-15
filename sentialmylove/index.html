@@ -113,8 +113,8 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--gold);outline-offse
 .wsh textarea:focus-visible{outline:1px solid var(--gold)}
 .wsh .row a{display:none}.wsh .row a.on{display:inline-block}
 .wsh .hint{color:var(--mute);font-size:.9rem;margin-top:12px}
-.mu{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:20;background:rgba(14,7,9,.8);border:1px solid var(--gold);color:var(--gold);padding:9px 16px;font-size:.85rem;letter-spacing:.04em}
-.mu2{bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 46px)}
+.mu{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:calc(max(10px,env(safe-area-inset-top,0px)) + 6px);z-index:20;background:rgba(14,7,9,.7);border:1px solid var(--gold);color:var(--gold);padding:5px 12px;font-size:.74rem;letter-spacing:.04em;opacity:.85}
+.mu2{top:calc(max(10px,env(safe-area-inset-top,0px)) + 40px)}
 .cl{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(ellipse 80% 65% at 50% 45%,rgba(255,170,90,.08) 0,rgba(30,10,6,.22) 60%,rgba(8,3,3,.55) 100%)}
 .cl::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 45% at 50% 50%,rgba(255,190,110,.10),transparent 70%);animation:fk 3.2s ease-in-out infinite alternate}
 .candle .cl{opacity:1}

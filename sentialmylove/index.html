@@ -119,6 +119,19 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--gold);outline-offse
 .cl::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 45% at 50% 50%,rgba(255,190,110,.10),transparent 70%);animation:fk 3.2s ease-in-out infinite alternate}
 .candle .cl{opacity:1}
 @keyframes fk{from{opacity:.55}to{opacity:1}}
+.gated .wrap>section:not(.intro){display:none}
+.hold{display:none;text-align:center;margin-top:40px;padding-bottom:20px}
+.hold.on{display:block}
+.hold p{margin:0}
+.hold .tt{font-family:var(--font-d);font-size:1.7rem;line-height:1.2}
+.hold .st{color:var(--mute);margin:6px 0 20px}
+.hb{position:relative;width:170px;height:170px;margin:0 auto;display:block;background:none;border:0;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hb svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.hb circle{fill:none;stroke-width:3}
+.hb .bg{stroke:var(--line)}.hb .fg{stroke:var(--gold);stroke-linecap:round}
+.hb span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-d);font-style:italic;font-size:1.25rem;color:var(--gold)}
+.secret{font-family:var(--font-d);font-size:1.55rem;line-height:1.45;margin:26px 0 0;animation:fi 1.4s ease both}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .locked .mu,.locked .cl{visibility:hidden}
 .end{padding-block:72px 90px}
 .end h2{font-size:clamp(2.4rem,11vw,3.6rem)}
@@ -148,13 +161,20 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--gold);outline-offse
   </div>
 </header>
 <div class="wrap">
-  <section style="padding-top:36px">
+  <section class="intro" style="padding-top:36px">
     <svg class="candles" viewBox="0 0 300 130" aria-label="Seven birthday candles">
       <g id="candles"></g>
       <rect x="20" y="112" width="260" height="1.5" fill="#c9a45c"/>
     </svg>
     <p class="wishline" id="wl">Make a wish. Then blow out the candles.</p>
     <button class="cta" id="blow" type="button">Blow out the candles</button>
+    <div class="hold" id="hold">
+      <p class="tt">A secret for tonight</p>
+      <p class="st">Press and hold the circle until it fills.</p>
+      <button class="hb" id="hb" type="button" aria-label="Press and hold to reveal a secret"><svg viewBox="0 0 170 170"><circle class="bg" cx="85" cy="85" r="78"/><circle class="fg" id="hr" cx="85" cy="85" r="78"/></svg><span id="hl">Hold</span></button>
+      <p class="secret" id="secret" hidden>I couldn't decide what to get you for your birthday, so tonight I'm giving you all of me. Be ready.</p>
+      <button class="cta" id="go" type="button" hidden>Tap to continue</button>
+    </div>
   </section>
 
   <section>
@@ -386,6 +406,23 @@ function jSync(){if(!JG.ctx)return;if(jShould()){if(JG.ctx.state!=='running')JG.
 function jLabel(){var b=$('mu');var playing=JG.ctx&&JG.on&&!JG.muted&&JG.ctx.state!=='suspended';b.textContent=playing?'Music on':'Music off';b.setAttribute('aria-pressed',playing?'true':'false')}
 $('mu').onclick=function(){if(!JG.ctx){jStart();return}JG.muted=!JG.muted;jSync()};
 $('cd').onclick=function(){var on=document.documentElement.classList.toggle('candle');$('cd').textContent=on?'Candlelight on':'Candlelight off';$('cd').setAttribute('aria-pressed',on?'true':'false')};
+/* intro: blow candles, hold to reveal, then open the page */
+document.documentElement.classList.add('gated');
+(function(){var hb=$('hb'),ring=$('hr'),C=2*Math.PI*78,t0=0,raf=0,done=false;
+ ring.style.strokeDasharray=C;ring.style.strokeDashoffset=C;
+ function finish(){document.documentElement.classList.remove('gated');try{sessionStorage.setItem('intro','1')}catch(e){}
+  var secs=document.querySelectorAll('.wrap>section');if(secs[1])secs[1].scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+ try{if(sessionStorage.getItem('intro')==='1'){document.documentElement.classList.remove('gated');return}}catch(e){}
+ $('blow').addEventListener('click',function(){setTimeout(function(){$('hold').classList.add('on');$('hold').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})},reduce?0:1800)},{once:true});
+ function step(now){var p=Math.min(1,(now-t0)/3000);ring.style.strokeDashoffset=C*(1-p);if(p>=1){complete();return}raf=requestAnimationFrame(step)}
+ function complete(){done=true;cancelAnimationFrame(raf);$('hl').textContent='';$('secret').hidden=false;$('go').hidden=false;hb.disabled=true;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}if(!reduce){show(5);rain(24)}$('go').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}
+ function down(e){if(done)return;e.preventDefault();t0=performance.now();cancelAnimationFrame(raf);ring.style.transition='none';raf=requestAnimationFrame(step)}
+ function up(){if(done)return;cancelAnimationFrame(raf);ring.style.transition='stroke-dashoffset .5s';ring.style.strokeDashoffset=C}
+ hb.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(function(n){hb.addEventListener(n,up)});
+ hb.addEventListener('contextmenu',function(e){e.preventDefault()});
+ hb.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){if(!done)complete()}});
+ $('go').addEventListener('click',finish);
+})();
 /* lock */
 document.documentElement.classList.add('locked');
 (function(){var OK=['66c03337b22c301d55a339a94165dc09628491c3dfe01a57ef62e3eab452e898','8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92'];

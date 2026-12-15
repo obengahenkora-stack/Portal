@@ -215,7 +215,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--gold);outline-offse
 
   <section>
     <h2>Love coupons</h2>
-    <p class="lead">Five gifts from me. Tap Use it and a text opens for me.</p>
+    <p class="lead">Four gifts from me. Tap Use it and a text opens for me.</p>
     <div class="cps" id="cps"></div>
   </section>
 
@@ -343,7 +343,7 @@ wire(va,vp,$('vt'),$('vb'),sa);wire(sa,sp,$('st'),$('sbb'),va);
 /* gallery */
 $('gp').onclick=function(){$('gal').scrollBy({left:-300,behavior:'smooth'})};$('gn').onclick=function(){$('gal').scrollBy({left:300,behavior:'smooth'})};
 /* coupons */
-var CP=[['A dinner of your choice','You pick the place. I pay and I show up on time.'],['Breakfast in bed','I will make it and bring it to you.'],['A nails day','Your choice of style, my treat.'],['Movie night','You choose the movie and the snacks. No phone for me.'],['You decide everything','For one whole day, whatever you say goes.']];
+var CP=[['A dinner of your choice','You pick the place. I pay and I show up on time.'],['Breakfast in bed','I will make it and bring it to you.'],['A nails day','Your choice of style, my treat.'],['Movie night','You choose the movie and the snacks. No phone for me.']];
 var used={};try{used=JSON.parse(localStorage.getItem('cpUsed')||'{}')}catch(e){}
 CP.forEach(function(c,i){var d=document.createElement('div');d.className='cp'+(used[i]?' used':'');
  d.innerHTML='<div class="l"></div><div class="r"><b></b><small></small></div>';d.querySelector('b').textContent=c[0];d.querySelector('small').textContent=c[1];

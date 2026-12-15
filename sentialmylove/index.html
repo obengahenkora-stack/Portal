@@ -205,6 +205,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
     <div class="reasons" id="rs"></div>
   </section>
 
+  <section>
+    <h2>Open when...</h2>
+    <p class="lead">Keep these for the right moment. Tap one to open it.</p>
+    <div id="ow"></div>
+  </section>
+
   <section class="wsh">
     <h2>Your wishes for this year</h2>
     <p class="lead">Write what you want this year to bring. Then send it to me.</p>
@@ -330,6 +336,17 @@ try{wt.value=localStorage.getItem('wish')||''}catch(e){}
 function wsync(){var v=wt.value.trim();ws.classList.toggle('on',v.length>0);ws.href='sms:+233200684070&body='+encodeURIComponent('My wishes for this year: '+v);try{localStorage.setItem('wish',wt.value)}catch(e){}}
 wt.addEventListener('input',wsync);wsync();
 ws.addEventListener('click',function(){if(!reduce)rain(20)});
+var OW=[['you miss me',"I miss you too, more than I say. Close your eyes and remember the last time we laughed until it hurt. I am only a call away, and I am counting down to the next time I see you.","I love you, Cutie."],
+['you are sad',"I am sorry it is a heavy day. It will not stay this way. You are stronger than this moment, and you do not have to carry it alone. Take a deep breath, drink some water, and call me.","I am proud of you. Always."],
+['you cannot sleep',"Put the phone down for a moment and breathe slowly. Think of something good that happened this week. Tomorrow will take care of itself. Goodnight, my love, and dream of us.","Sleep well, Cutie."],
+['you need a laugh',"Remember the silliest thing we ever did together. Now smile, because I am smiling too. You are the funniest person I know, even when you are trying to be serious.","Never stop laughing."],
+['you doubt yourself',"Listen to me. You are intelligent, kind and worth every good thing. The way you handle life amazes me. When you cannot see it, believe me, because I see it clearly.","You are enough, exactly as you are."],
+['we have an argument',"If you are reading this, I probably got something wrong, and I am sorry. I would always choose us over being right. Come here and let us talk and fix it together.","I love you, even on the hard days."]];
+OW.forEach(function(l){var b=document.createElement('button');b.type='button';b.className='env';
+ b.innerHTML='<div class="top"><div class="seal">&#9993;</div><div class="t"></div></div><div class="body"><p></p><p class="sg"></p></div>';
+ var t=b.querySelector('.t');t.textContent='Open when '+l[0];
+ var ps=b.querySelectorAll('.body p');ps[0].textContent=l[1];ps[1].textContent=l[2];
+ b.onclick=function(){var o=b.classList.toggle('open');if(o&&!reduce)rain(10)};$('ow').appendChild(b)});
 $('rain').onclick=function(){if(!reduce){rain(70);show(4)}};
 })();
 </script>

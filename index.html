@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="errlog.js"></script>
+<head>
+<script>
+/* Already signed in? Opening the site takes you straight back to your dashboard. */
+(function(){try{
+  var q=location.search||'';if(/[?&](home|stay)=1/.test(q))return;
+  var ref=document.referrer||'';if(ref&&ref.indexOf(location.host)>-1)return; /* only when opened directly, not when clicking Home inside the site */
+  var ks=Object.keys(localStorage),staff=ks.some(function(k){return /^sb-mdbhlndjuddymvderuun-auth-token/.test(k)}),stu=ks.some(function(k){return /^sb-qqnsbuirelhwfrshafay-auth-token/.test(k)});
+  if(localStorage.getItem('ceNoRemember')==='1'&&!staff)return;
+  if(staff)location.replace('portal.html');else if(stu)location.replace('dashboard.html');
+}catch(e){}})();
+</script>
+<script src="errlog.js"></script>
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.puter.com https://*.facebook.net https://*.facebook.com https://*.fbcdn.net https://*.twitter.com https://*.twimg.com https://*.x.com">
 <meta name="description" content="Construction cost, procurement, safety and research. Publications, services and student resources.">
 <meta property="og:type" content="website">

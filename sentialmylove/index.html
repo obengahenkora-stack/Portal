@@ -410,9 +410,8 @@ $('cd').onclick=function(){var on=document.documentElement.classList.toggle('can
 document.documentElement.classList.add('gated');
 (function(){var hb=$('hb'),ring=$('hr'),C=2*Math.PI*78,t0=0,raf=0,done=false;
  ring.style.strokeDasharray=C;ring.style.strokeDashoffset=C;
- function finish(){document.documentElement.classList.remove('gated');try{sessionStorage.setItem('intro','1')}catch(e){}
+ function finish(){document.documentElement.classList.remove('gated');
   var secs=document.querySelectorAll('.wrap>section');if(secs[1])secs[1].scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
- try{if(sessionStorage.getItem('intro')==='1'){document.documentElement.classList.remove('gated');return}}catch(e){}
  $('blow').addEventListener('click',function(){setTimeout(function(){$('hold').classList.add('on');$('hold').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})},reduce?0:1800)},{once:true});
  function step(now){var p=Math.min(1,(now-t0)/3000);ring.style.strokeDashoffset=C*(1-p);if(p>=1){complete();return}raf=requestAnimationFrame(step)}
  function complete(){done=true;cancelAnimationFrame(raf);$('hl').textContent='';$('secret').hidden=false;$('go').hidden=false;hb.disabled=true;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}if(!reduce){show(5);rain(24)}$('go').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}
@@ -426,8 +425,7 @@ document.documentElement.classList.add('gated');
 /* lock */
 document.documentElement.classList.add('locked');
 (function(){var OK=['66c03337b22c301d55a339a94165dc09628491c3dfe01a57ef62e3eab452e898','8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92'];
- function unlock(){$('lock').remove();document.documentElement.classList.remove('locked');try{sessionStorage.setItem('ok','1')}catch(e){}if(!reduce)show(6);jStart()}
- try{if(sessionStorage.getItem('ok')==='1'){$('lock').remove();document.documentElement.classList.remove('locked');return}}catch(e){}
+ function unlock(){$('lock').remove();document.documentElement.classList.remove('locked');if(!reduce)show(6);jStart()}
  async function sha(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
  $('lf').addEventListener('submit',async function(e){e.preventDefault();var v=$('lc').value.replace(/\D/g,'');
   try{var h=await sha(v);if(OK.indexOf(h)>-1){unlock();return}}catch(err){}

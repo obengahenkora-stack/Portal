@@ -113,6 +113,8 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--gold);outline-offse
 .wsh textarea:focus-visible{outline:1px solid var(--gold)}
 .wsh .row a{display:none}.wsh .row a.on{display:inline-block}
 .wsh .hint{color:var(--mute);font-size:.9rem;margin-top:12px}
+.mu{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:20;background:rgba(14,7,9,.8);border:1px solid var(--gold);color:var(--gold);padding:9px 16px;font-size:.85rem;letter-spacing:.04em}
+.locked .mu{visibility:hidden}
 .end{padding-block:72px 90px}
 .end h2{font-size:clamp(2.4rem,11vw,3.6rem)}
 .end h2::after{margin-inline:0}
@@ -130,6 +132,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--gold);outline-offse
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap">
 </head><body>
 <div class="lock" id="lock"><form id="lf"><div><h2>Hi, Cutie</h2><p>Enter the code to open your gift. Hint: today's date, day and month.</p><input id="lc" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Code" placeholder="&bull;&bull;&bull;&bull;"><p class="e" id="le" aria-live="polite"></p><button class="cta" type="submit" style="margin-top:6px">Open</button></div></form></div>
+<button class="mu" id="mu" type="button" aria-pressed="false">Music off</button>
 <canvas id="hearts"></canvas><canvas id="fx"></canvas>
 <header class="hero">
   <img src="photos/p1.jpg" alt="Sential">
@@ -336,8 +339,8 @@ $('cf').addEventListener('submit',async function(e){e.preventDefault();var n=$('
 var va=$('va'),vp=$('vp'),sa=$('sa'),sp=$('sp');
 function wire(a,btn,txt,bar,other,label){
  btn.onclick=function(){if(a.paused){if(!other.paused)other.pause();a.play().catch(function(){txt.textContent='Could not play. Try again.'})}else a.pause()};
- a.onplay=function(){btn.classList.add('pl');if(!reduce)rain(10)};a.onpause=function(){btn.classList.remove('pl')};
- a.onended=function(){btn.classList.remove('pl');bar.style.width='0';txt.textContent='Press play to hear it again';if(!reduce)rain(24)};
+ a.onplay=function(){btn.classList.add('pl');if(!reduce)rain(10);jSync()};a.onpause=function(){btn.classList.remove('pl');jSync()};
+ a.onended=function(){btn.classList.remove('pl');bar.style.width='0';txt.textContent='Press play to hear it again';if(!reduce)rain(24);jSync()};
  a.ontimeupdate=function(){if(a.duration){bar.style.width=(100*a.currentTime/a.duration)+'%';var r=Math.ceil(a.duration-a.currentTime);txt.textContent=Math.floor(r/60)+':'+pad(r%60)+' left'}}}
 wire(va,vp,$('vt'),$('vb'),sa);wire(sa,sp,$('st'),$('sbb'),va);
 /* gallery */
@@ -358,10 +361,28 @@ try{wt.value=localStorage.getItem('wish')||''}catch(e){}
 function wsync(){var v=wt.value.trim();ws.classList.toggle('on',v.length>0);ws.href='sms:+233200684070&body='+encodeURIComponent('My wishes for this year: '+v);try{localStorage.setItem('wish',wt.value)}catch(e){}}
 wt.addEventListener('input',wsync);wsync();
 ws.addEventListener('click',function(){if(!reduce)rain(14)});
+/* birthday jingle: starts when she unlocks, pauses while her voice message or song plays */
+var JG={ctx:null,on:false,muted:false,next:0,timer:0};
+var NOTES={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,Bb4:466.16,C5:523.25};
+var MEL=[['C4',.75],['C4',.25],['D4',1],['C4',1],['F4',1],['E4',2],['C4',.75],['C4',.25],['D4',1],['C4',1],['G4',1],['F4',2],['C4',.75],['C4',.25],['C5',1],['A4',1],['F4',1],['E4',1],['D4',1],['Bb4',.75],['Bb4',.25],['A4',1],['F4',1],['G4',1],['F4',2]];
+function jTone(t,f,d,v,type){var c=JG.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(JG.bus);o.start(t);o.stop(t+d+.05)}
+function jCycle(t0){var B=.62,t=t0;MEL.forEach(function(n){var d=n[1]*B;jTone(t,NOTES[n[0]],d*1.8,.16,'triangle');jTone(t,NOTES[n[0]]*2,d*1.2,.04,'sine');t+=d});
+ [[0,130.81],[6,174.61],[12,130.81],[18,196],[24,130.81]].forEach(function(p){jTone(t0+p[0]*B,p[1],B*5.4,.05,'sine')});
+ return t+B*5}
+function jPump(){var c=JG.ctx;if(!c||c.state!=='running')return;while(JG.next<c.currentTime+3)JG.next=jCycle(JG.next)}
+function jStart(){if(JG.ctx||reduce)return;try{var C=window.AudioContext||window.webkitAudioContext;var c=new C();JG.ctx=c;
+ var master=c.createGain();master.gain.value=.55;var lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;
+ var dl=c.createDelay();dl.delayTime.value=.32;var fb=c.createGain();fb.gain.value=.32;dl.connect(fb);fb.connect(dl);
+ JG.bus=c.createGain();JG.bus.connect(lp);JG.bus.connect(dl);dl.connect(lp);lp.connect(master);master.connect(c.destination);
+ JG.next=c.currentTime+.2;JG.on=true;JG.muted=false;jPump();JG.timer=setInterval(jPump,400);jLabel()}catch(e){}}
+function jShould(){return JG.on&&!JG.muted&&va.paused&&sa.paused}
+function jSync(){if(!JG.ctx)return;if(jShould()){if(JG.ctx.state!=='running')JG.ctx.resume().then(jPump)}else if(JG.ctx.state==='running')JG.ctx.suspend();jLabel()}
+function jLabel(){var b=$('mu');var playing=JG.ctx&&JG.on&&!JG.muted&&JG.ctx.state!=='suspended';b.textContent=playing?'Music on':'Music off';b.setAttribute('aria-pressed',playing?'true':'false')}
+$('mu').onclick=function(){if(!JG.ctx){jStart();return}JG.muted=!JG.muted;jSync()};
 /* lock */
 document.documentElement.classList.add('locked');
 (function(){var OK=['66c03337b22c301d55a339a94165dc09628491c3dfe01a57ef62e3eab452e898','8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92'];
- function unlock(){$('lock').remove();document.documentElement.classList.remove('locked');try{sessionStorage.setItem('ok','1')}catch(e){}if(!reduce)show(6)}
+ function unlock(){$('lock').remove();document.documentElement.classList.remove('locked');try{sessionStorage.setItem('ok','1')}catch(e){}if(!reduce)show(6);jStart()}
  try{if(sessionStorage.getItem('ok')==='1'){$('lock').remove();document.documentElement.classList.remove('locked');return}}catch(e){}
  async function sha(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
  $('lf').addEventListener('submit',async function(e){e.preventDefault();var v=$('lc').value.replace(/\D/g,'');

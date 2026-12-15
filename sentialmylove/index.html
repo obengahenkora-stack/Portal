@@ -87,12 +87,21 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .vn .m{flex:1;min-width:0}.vn b{font-family:var(--font-d);font-size:1.15rem;display:block}
 .vn .bar{height:6px;background:var(--line);margin-top:10px}.vn .bar i{display:block;height:100%;width:0;background:var(--rose)}
 .vn small{color:var(--mute)}
+.lock{position:fixed;inset:0;z-index:50;background:radial-gradient(900px 600px at 50% 0,#3a1530 0,#1a0b16 70%);display:grid;place-items:center;padding:24px;text-align:center}
+.lock div{max-width:340px;width:100%}
+.lock h2{font-size:1.7rem;margin-bottom:8px}
+.lock p{color:var(--mute);margin:0 0 18px}
+.lock input{font:inherit;font-size:1.6rem;letter-spacing:.4em;text-align:center;width:100%;padding:14px;color:var(--fg);background:var(--card);border:1px solid var(--line)}
+.lock input:focus-visible{outline:2px solid var(--gold)}
+.lock .e{color:var(--rose);min-height:1.4em;margin-top:10px}
+.locked .wrap,.locked canvas{visibility:hidden}
 .end{text-align:center;padding-bottom:72px}
 .end h2{font-size:clamp(2rem,9vw,3.2rem);color:var(--rose)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}canvas{display:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Playfair+Display:ital,wght@0,700;1,400&display=swap">
 </head><body>
+<div class="lock" id="lock"><form id="lf"><div><h2>Hi Cutie</h2><p>Enter the code to open your gift. Hint: today's date, day and month.</p><input id="lc" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Code" placeholder="&bull;&bull;&bull;&bull;"><p class="e" id="le" aria-live="polite"></p><button class="cta" type="submit" style="margin-top:6px">Open</button></div></form></div>
 <canvas id="hearts"></canvas><canvas id="fx"></canvas>
 <div class="wrap">
   <section style="padding-top:44px">
@@ -291,6 +300,16 @@ vp.addEventListener('click',function(){if(!sa.paused)sa.pause()});
 sa.onplay=function(){sp.innerHTML='&#10074;&#10074;';if(!reduce)rain(20)};sa.onpause=function(){sp.innerHTML='&#9654;'};
 sa.onended=function(){sp.innerHTML='&#9654;';$('sbb').style.width='0';$('st').textContent='Press play to hear it again';if(!reduce)rain(30)};
 sa.ontimeupdate=function(){if(sa.duration){$('sbb').style.width=(100*sa.currentTime/sa.duration)+'%';var r=Math.ceil(sa.duration-sa.currentTime);$('st').textContent=Math.floor(r/60)+':'+pad(r%60)+' left'}};
+document.documentElement.classList.add('locked');
+(function(){var OK=['66c03337b22c301d55a339a94165dc09628491c3dfe01a57ef62e3eab452e898','8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92'];
+ function unlock(){$('lock').remove();document.documentElement.classList.remove('locked');try{sessionStorage.setItem('ok','1')}catch(e){}if(!reduce)show(6)}
+ try{if(sessionStorage.getItem('ok')==='1'){$('lock').remove();document.documentElement.classList.remove('locked');return}}catch(e){}
+ async function sha(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+ $('lf').addEventListener('submit',async function(e){e.preventDefault();var v=$('lc').value.replace(/\D/g,'');
+  try{var h=await sha(v);if(OK.indexOf(h)>-1){unlock();return}}catch(err){}
+  $('le').textContent='Not quite. Try again.';$('lc').value='';$('lc').focus()});
+ $('lc').focus();
+})();
 $('rain').onclick=function(){if(!reduce){rain(70);show(4)}};
 })();
 </script>

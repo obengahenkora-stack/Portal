@@ -179,7 +179,8 @@ function paint(){
    ['dashAssignCard','doc','#7b5cd6','#ece8fa','Assignments &amp; Exams','Coursework and online exams',open?open+' open':''],
    ['dashExcuseCard','cal','#5d6d7e','#e8eef3','Absence Excuse','Tell your lecturer why you missed class',''],
    ['dashReportsCard','warn','#e0752b','#fdeadb','Reports',txt('ovsRep')||'Report an issue, see replies',rep?rep+' repl'+(rep>1?'ies':'y'):''],
-   ['dashQaCard','help','#c0457a','#fbe3ee','Q&amp;A Board','Ask and answer questions','']
+   ['dashQaCard','help','#c0457a','#fbe3ee','Q&amp;A Board','Ask and answer questions',''],
+   ['dashTutorCard','group','#8c2a3d','#f6e1e6','Peer Tutors','Get help or tutor others','']
   ];
   $('shSv').innerHTML=S.map(function(r){ return '<div role="button" tabindex="0" class="sh-r" data-g="'+r[0]+'"><span class="st" style="background:'+r[2]+'"></span><i style="background:'+r[2]+'24">'+svg(r[1],r[2],24)+'</i><span class="tx"><b>'+r[4]+'</b><small>'+esc(r[5])+'</small></span>'+(r[6]?'<span class="bd" style="background:'+r[2]+'24;color:'+r[2]+'">'+esc(r[6])+'</span>':'')+'</div>'; }).join('');
   var who=(a&&a.name)||txt('studentWhoAmI');

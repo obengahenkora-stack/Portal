@@ -794,6 +794,13 @@
       <button class="secondary" onclick="loadPending()" style="margin-top:10px">Refresh</button>
     </div>
 
+    <div class="card hidden" id="tutorStaffCard">
+      <label>Peer tutors</label>
+      <div class="hint">Students who volunteer to tutor a course. Approve the ones you trust. Only your own courses are shown.</div>
+      <div id="tutorStaffList"><div class="hint">Loading...</div></div>
+      <button class="secondary" onclick="tutorStaffLoad()" style="margin-top:10px">Refresh</button>
+    </div>
+
     <div class="card hidden" id="activityCard">
       <label>Activity log</label>
       <div class="hint">What TAs uploaded, added and changed, with the name and time. The newest is at the top.</div>
@@ -1825,7 +1832,7 @@ async function addTeamMember(){
 async function teamApi(payload){
   try{
     const { data:{ session } } = await supabaseClient.auth.getSession();
-    const r=await fetch(SUPABASE_URL+(String(payload&&payload.action||'').indexOf('rv_')===0?'/functions/v1/review':((String(payload&&payload.action||'').indexOf('pending_')===0||(payload&&(payload.action==='oe_marks'||payload.action==='bin_get'||payload.action==='report_reply')))?'/functions/v1/approvals':'/functions/v1/api')),{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':session?session.access_token:''},body:JSON.stringify(payload)});
+    const r=await fetch(SUPABASE_URL+(String(payload&&payload.action||'').indexOf('rv_')===0?'/functions/v1/review':((String(payload&&payload.action||'').indexOf('tutor_')===0?'/functions/v1/tutor':(String(payload&&payload.action||'').indexOf('pending_')===0||(payload&&(payload.action==='oe_marks'||payload.action==='bin_get'||payload.action==='report_reply')))?'/functions/v1/approvals':'/functions/v1/api'))),{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,'x-staff-token':session?session.access_token:''},body:JSON.stringify(payload)});
     const out=await r.json();
     try{ if(out&&out.ok) auditNote(payload); }catch(e){}
     return out;
@@ -1917,7 +1924,7 @@ async function testBackend(){
   }catch(e){ m.innerHTML='<span style="color:var(--danger);">Could not reach the back end: '+escapeHtml(e.message)+'</span>'; }
 }
 // ===== Per-person feature access (the owner ticks what each team member may use) =====
-var _PERM_SKIP={pendingCard:1,activityCard:1,teamAccessCard:1,settingsCard:1,restoreCard:1,deleteCourseCard:1,dbMigrateCard:1,attendanceCleanupCard:1,practiceCard:1,changePasscodeCard:1,mfaCard:1};
+var _PERM_SKIP={tutorStaffCard:1,pendingCard:1,activityCard:1,teamAccessCard:1,settingsCard:1,restoreCard:1,deleteCourseCard:1,dbMigrateCard:1,attendanceCleanupCard:1,practiceCard:1,changePasscodeCard:1,mfaCard:1};
 function _permTiles(){ var seen={}, out=[]; _ATT_TILES.concat(_TCH_TILES).forEach(function(t){ if(_PERM_SKIP[t.id]||seen[t.id]) return; seen[t.id]=1; out.push(t); }); out.push({g:'Records',id:'absenceApprove',t:'Approve absence excuses',d:'Can approve or decline excuse requests for their courses.',i:'check'}); return out; }
 var _PERM_ROLE_DEF={ ta:['takeAttendanceCard','qrCheckinCard','attendanceSummaryCard','reportsCard','lectureMaterialsCard'] };
 function _permDefaults(role){ if(_PERM_ROLE_DEF[role]) return _PERM_ROLE_DEF[role]; var no={backupCard:1,digestCard:1,rosterEditCard:1,allSessionsCard:1}; return _permTiles().map(function(t){return t.id;}).filter(function(i){return !no[i];}); }
@@ -2390,6 +2397,7 @@ var _TCH_TILES=[
  {g:'Teaching',id:'rgCard',t:'Random Groups',d:'Mix a class into groups of 5 (or any size) and download.',i:'users'},
  {g:'Teaching',id:'reportsCard',t:'Issue Reports',d:'Read and reply to student reports.',i:'users'},
  {g:'Teaching',id:'emCard',t:'Email Delivery',d:'See how many student emails went out, are waiting or failed.',i:'list'},
+ {g:'Teaching',id:'tutorStaffCard',t:'Peer Tutors',d:'Approve students who want to tutor.',i:'users'},
  {g:'Administration',id:'pendingCard',t:'Pending Approvals',d:'Review TA uploads before students see them.',i:'check'},
  {g:'My account',id:'changePasscodeCard',t:'Change Password',d:'Set a new password for your account.',i:'check'},
  {g:'My account',id:'mfaCard',t:'Two-step sign-in',d:'Ask for a phone code at every sign-in.',i:'check'}
@@ -2427,6 +2435,24 @@ function lchGo(k,id){
   lchRender(k);
   try{ if(L.cur==='uploadCard'){ loadUploadCourses(); try{ loadMyPending(); }catch(e){} } if(L.cur==='gradebookCard') loadGradebookCourses(); if(L.cur==='emCard') emLoad(); if(L.cur==='mfaCard') mfaInit(); }catch(e){}
   window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function tutorStaffLoad(){
+  var box=document.getElementById('tutorStaffList'); if(!box) return;
+  var r=await teamApi({action:'tutor_staff_list'});
+  if(!r||!r.ok){ box.innerHTML='<div class="hint">'+escapeHtml((r&&r.error)||'Could not load')+'</div>'; return; }
+  if(!r.apps.length){ box.innerHTML='<div class="hint">No applications yet.</div>'; return; }
+  box.innerHTML=r.apps.map(function(a){
+    var b=function(d,l){ return '<button class="secondary" style="margin:6px 6px 0 0" onclick="tutorDecide(\''+a.id+'\',\''+d+'\')">'+l+'</button>'; };
+    return '<div style="border:1px solid #e6d9dc;border-radius:10px;padding:10px 12px;margin-top:8px"><b>'+escapeHtml(a.name)+'</b> ('+escapeHtml(a.idx)+', Level '+escapeHtml(a.level)+')<br>'+escapeHtml(a.course)+'<br><span class="hint">'+(a.topics?'Topics: '+escapeHtml(a.topics)+'. ':'')+(a.note?'Note: '+escapeHtml(a.note)+'. ':'')+'Status: <b>'+escapeHtml(a.status)+'</b>'+(a.status==='approved'?', '+a.hours+' h tutored':'')+'</span><br>'
+      +(a.status==='pending'?b('approve','Approve')+b('decline','Decline'):a.status==='approved'?b('remove','Remove tutor'):a.status==='declined'?b('approve','Approve instead'):'')+'</div>';
+  }).join('');
+}
+async function tutorDecide(id,d){
+  if(d!=='approve' && !confirm(d==='remove'?'Remove this tutor? Their open times are deleted.':'Decline this application?')) return;
+  var r=await teamApi({action:'tutor_decide',id:id,decision:d});
+  if(!r||!r.ok) alert((r&&r.error)||'Failed');
+  tutorStaffLoad();
 }
 
 /* move the owner-only cards into the Owner Tools page */
@@ -2568,6 +2594,7 @@ async function onAuthReady(showToast){
     loadExportCourseOptions();
     loadFillCourseOptions();
 
+    if(isAdmin()||currentUserRole==='lecturer'){ document.getElementById('tutorStaffCard').classList.remove('hidden'); try{ tutorStaffLoad(); }catch(e){} }
     document.getElementById('rosterUploadCard').classList.remove('hidden');
     document.getElementById('signupRosterCard').classList.remove('hidden');
     document.getElementById('classCheckCard').classList.remove('hidden'); try{ fillClassCheckLists(); }catch(e){}

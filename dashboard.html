@@ -810,6 +810,7 @@ html.sh-pre #shLoad{display:block}
         <button class="ov-link" data-go="dashExcuseCard"><i>&#128221;</i><b>Absence Excuse</b><span>Tell your lecturer why you missed class</span></button>
         <button class="ov-link" data-go="dashReportsCard"><i>&#128172;</i><b>My Reports</b><span id="ovsRep">View replies</span></button>
         <button class="ov-link" data-go="dashQaCard"><i>&#10067;</i><b>Q&amp;A Board</b><span>Ask and answer questions</span></button>
+        <button class="ov-link" id="tutTile" style="display:none" data-go="dashTutorCard"><i>&#127891;</i><b>Peer Tutors</b><span>Get help or tutor others</span></button>
         <button class="ov-link" data-go="dashIssueCard"><i>&#9888;&#65039;</i><b>Report an Issue</b><span>Tell us about a problem</span></button>
       </div>
     </div>
@@ -852,6 +853,12 @@ html.sh-pre #shLoad{display:block}
     <div class="card dash-sec" id="dashReportsCard">
       <h2>My Reports</h2>
       <div id="dashReports"><div class="empty">No data.</div></div>
+    </div>
+
+    <div class="card dash-sec pane-off" id="dashTutorCard">
+      <h2>Peer Tutors</h2>
+      <p style="color:var(--muted);margin-top:0;">Book 30 minutes with a student who did well in the course, or become a tutor yourself.</p>
+      <div id="tutMsg"></div><div id="tutTabs" style="display:flex;gap:8px;flex-wrap:wrap"></div><div id="tutBody"></div>
     </div>
 
     <div class="card dash-sec pane-off" id="dashQaCard">
@@ -2312,7 +2319,7 @@ setInterval(updateWhoBar,1500);
 </script>
 <script>
 (function(){
-  var SEC=['dashOverviewCard','dashLectureHall','dashQaCard','dashChatCard','dashScoresCard','dashAttCard','dashReportsCard','dashIssueCard','dashExcuseCard','dashExamCard','dashAssignCard'];
+  var SEC=['dashOverviewCard','dashLectureHall','dashQaCard','dashTutorCard','dashChatCard','dashScoresCard','dashAttCard','dashReportsCard','dashIssueCard','dashExcuseCard','dashExamCard','dashAssignCard'];
   var _saved=null, _ready=false; try{ _saved=sessionStorage.getItem('ceDashTab'); }catch(e){}
   try{ var _go=new URLSearchParams(location.search).get('go'), _gm={exams:'dashExamCard',exam:'dashExamCard',assignments:'dashAssignCard',assignment:'dashAssignCard'}; if(_go&&_gm[String(_go).toLowerCase()]){ _saved=_gm[String(_go).toLowerCase()]; try{ sessionStorage.setItem('ceDashTab',_saved); }catch(e){} } }catch(e){}
   window.dashTab=function(id){
@@ -2321,6 +2328,7 @@ setInterval(updateWhoBar,1500);
     SEC.forEach(function(x){ var e=document.getElementById(x); if(e) e.classList.toggle('pane-off', x!==id); });
     document.querySelectorAll('#dashNav a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-tab')===id); });
     try{ if(id==='dashQaCard' && window.qaOpen) window.qaOpen(); }catch(e){}
+    try{ if(id==='dashTutorCard' && window.tutorOpen) window.tutorOpen(); }catch(e){}
     try{ if(window.ChatUI){ if(id==='dashChatCard') ChatUI.embed(document.getElementById('dashChatCard')); else ChatUI.unembed(); } }catch(e){}
     var bk=document.getElementById('dashBack'); if(bk) bk.classList.toggle('hidden', id==='dashOverviewCard');
     try{ var n=document.getElementById('dashBack'); var y=n.getBoundingClientRect().top+window.scrollY-12; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); }catch(e){}
@@ -2778,5 +2786,6 @@ document.addEventListener('click',function(e){
 .attc-d:last-child{border-bottom:0}
 </style>
 <script src="stuhome.js?v=22"></script>
+<script src="tutor.js?v=1"></script>
 </body>
 </html>

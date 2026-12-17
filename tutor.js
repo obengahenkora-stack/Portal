@@ -106,15 +106,15 @@
     try{
       var seen=localStorage.getItem('tutorSeen')==='1';
       var tile=E('tutTile'); if(tile && !seen && !tile.querySelector('.tutnew')){ var b=tile.querySelector('b'); if(b) b.insertAdjacentHTML('beforeend',' <span class="tutnew" style="background:#f6c453;color:#3a0f18;border-radius:999px;font-size:.66rem;font-weight:800;padding:1px 7px;margin-left:4px">NEW</span>'); }
-      var ov=E('dashOverviewCard'); if(!ov||seen||E('tutNotice')) return;
-      var d=document.createElement('div'); d.id='tutNotice'; d.style.cssText='margin-top:16px;border:1px solid #6d1f2f;background:#fbf1f3;color:#3a0f18;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start';
+      var ov=E('dashOverviewCard'); if(!ov||seen) return; var ex=E('tutNotice'); if(ex){ if(ov.firstChild!==ex) ov.insertBefore(ex,ov.firstChild); return; }
+      var d=document.createElement('div'); d.id='tutNotice'; if(!E('tutNoticeCss')){ var cs=document.createElement('style'); cs.id='tutNoticeCss'; cs.textContent='#tutNotice,#tutNotice *{color:#3a0f18 !important}#tutNotice{background:#fbf1f3 !important}#tutNotice #tutNoticeGo{background:#6d1f2f !important;color:#fff !important}'; document.head.appendChild(cs); } d.style.cssText='margin-top:16px;border:1px solid #6d1f2f;background:#fbf1f3;color:#3a0f18;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start';
       d.innerHTML='<div style="flex:1"><b style="color:#3a0f18">New: Peer Tutors</b><div style="font-size:.9rem;margin-top:2px;color:#3a0f18">Need help in a course? Book 30 minutes with a student who did well in it. Did well yourself? Apply to tutor and earn a certificate.</div><button type="button" id="tutNoticeGo" '+B+'background:#6d1f2f;color:#fff;margin-top:8px">Open Peer Tutors</button></div><button type="button" id="tutNoticeX" aria-label="Close" style="border:0;background:none;font-size:1.3rem;cursor:pointer;color:#6d1f2f">&times;</button>';
       d.style.margin='0 0 14px'; ov.insertBefore(d,ov.firstChild);
       function done(){ try{ localStorage.setItem('tutorSeen','1'); }catch(e){} d.remove(); }
       E('tutNoticeX').onclick=done; E('tutNoticeGo').onclick=function(){ done(); if(window.dashTab) dashTab('dashTutorCard'); };
     }catch(e){}
   }
-  function start(){ notice(); setTimeout(notice,1500); setTimeout(notice,5000); }
+  function start(){ notice(); setTimeout(notice,800); setTimeout(notice,2000); setTimeout(notice,5000); setInterval(notice,4000); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
   window.tutorOpen=function(){ try{ localStorage.setItem('tutorSeen','1'); var n=E('tutNotice'); if(n) n.remove(); }catch(e){} S.tab=S.tab||'find'; refresh(); };
 })();

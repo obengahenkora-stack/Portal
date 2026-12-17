@@ -13,62 +13,87 @@
   function when(iso){ var d=new Date(iso); return d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); }
   function say(t,ok){ var m=E('tutMsg'); if(m) m.innerHTML=t?'<div class="msg '+(ok?'ok':'err')+'">'+esc(t)+'</div>':''; if(t) setTimeout(function(){ if(m&&m.firstChild) m.innerHTML=''; },6000); }
   function courses(){ var src=E('reportCourseSelect'), n=[]; if(src) Array.prototype.forEach.call(src.options,function(o){ if(o.value) n.push(o.value); }); return n; }
-  var B='style="padding:8px 14px;border-radius:10px;border:1px solid #6d1f2f;cursor:pointer;font-weight:600;'; 
-  function btn(id,label,on){ return '<button type="button" data-tt="'+id+'" '+B+(on?'background:#6d1f2f;color:#fff;':'background:#fff;color:#6d1f2f;')+'">'+label+'</button>'; }
-  function small(act,id,label,extra){ return '<button type="button" data-act="'+act+'" data-id="'+esc(id)+'" '+(extra||'')+' '+B+'background:#fff;color:#6d1f2f;padding:6px 10px;font-size:.82rem">'+label+'</button>'; }
+  var CSS='#dashTutorCard .tt-seg{display:flex;gap:4px;background:rgba(127,127,127,.14);border-radius:14px;padding:4px;margin:6px 0 4px}'
+  +'#dashTutorCard .tt-seg button{flex:1;border:0;border-radius:10px;padding:10px 6px;font:inherit;font-weight:700;font-size:.9rem;background:transparent;color:inherit;cursor:pointer;opacity:.75}'
+  +'#dashTutorCard .tt-seg button.on{background:#8c2a3d;color:#fff;opacity:1;box-shadow:0 4px 12px rgba(140,42,61,.35)}'
+  +'#dashTutorCard .tt-c{border:1px solid rgba(127,127,127,.28);border-left:4px solid #b23a52;border-radius:14px;padding:14px 16px;margin-top:12px;background:rgba(127,127,127,.07)}'
+  +'#dashTutorCard .tt-h{display:flex;align-items:center;gap:12px}'
+  +'#dashTutorCard .tt-av{flex:none;width:44px;height:44px;border-radius:50%;background:#8c2a3d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem}'
+  +'#dashTutorCard .tt-n{font-weight:800;font-size:1.02rem;line-height:1.2}'
+  +'#dashTutorCard .tt-s{font-size:.84rem;opacity:.72;margin-top:2px}'
+  +'#dashTutorCard .tt-co{font-weight:700;margin-top:10px}'
+  +'#dashTutorCard .tt-lb{font-size:.8rem;font-weight:700;opacity:.7;margin:12px 0 6px}'
+  +'#dashTutorCard .tt-ch{display:flex;flex-wrap:wrap;gap:8px}'
+  +'#dashTutorCard .tt-b{border:1.5px solid #c24861;background:transparent;color:inherit;border-radius:999px;padding:9px 14px;font:inherit;font-weight:600;font-size:.86rem;cursor:pointer;text-align:left;line-height:1.25}'
+  +'#dashTutorCard .tt-b small{display:block;font-weight:500;opacity:.7;font-size:.76rem}'
+  +'#dashTutorCard .tt-b:active,#dashTutorCard .tt-b:hover{background:#8c2a3d;border-color:#8c2a3d;color:#fff}'
+  +'#dashTutorCard .tt-b.p{background:#8c2a3d;border-color:#8c2a3d;color:#fff}'
+  +'#dashTutorCard .tt-b:disabled{opacity:.5}'
+  +'#dashTutorCard .tt-p{height:8px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;margin-top:6px}#dashTutorCard .tt-p i{display:block;height:100%;background:linear-gradient(90deg,#b23a52,#e0a14a)}'
+  +'#dashTutorCard .tt-tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.74rem;font-weight:800}'
+  +'#dashTutorCard .tt-ok{background:rgba(31,138,76,.2);color:#3fbf78}#dashTutorCard .tt-wait{background:rgba(224,161,74,.22);color:#e0a14a}#dashTutorCard .tt-no{background:rgba(192,57,43,.2);color:#ff7b6b}'
+  +'#dashTutorCard .tt-f{display:grid;gap:8px;margin-top:8px}#dashTutorCard .tt-f input,#dashTutorCard .tt-f select,#dashTutorCard .tt-f textarea{width:100%;box-sizing:border-box}'
+  +'#dashTutorCard .tt-e{text-align:center;padding:26px 10px;opacity:.75}#dashTutorCard .tt-e b{display:block;font-size:1.05rem;margin-bottom:4px}'
+  +'#dashTutorCard h3{margin:20px 0 0;font-size:1.05rem}';
+  (function(){ var s=document.createElement('style'); s.textContent=CSS; document.head.appendChild(s); })();
+  function ini(n){ var p=String(n||'?').trim().split(/\s+/); return ((p[0]||'?')[0]+((p.length>1&&p[p.length-1][0])||'')).toUpperCase(); }
+  function tag(st){ return st==='approved'?'<span class="tt-tag tt-ok">Approved</span>':st==='pending'?'<span class="tt-tag tt-wait">Waiting for your lecturer</span>':'<span class="tt-tag tt-no">Not approved</span>'; }
+  function btn(id,label,on){ return '<button type="button" data-tt="'+id+'" class="'+(on?'on':'')+'">'+label+'</button>'; }
+  function small(act,id,label,extra,cls){ return '<button type="button" data-act="'+act+'" data-id="'+esc(id)+'" '+(extra||'')+' class="tt-b '+(cls||'')+'">'+label+'</button>'; }
+  var B='';
 
   function viewFind(){
-    var t=S.list; if(!t) return '<div class="hint">Loading tutors...</div>';
-    if(!t.length) return '<div class="empty" style="padding:18px 0;color:var(--muted)">No tutors have open times yet. Check back soon, or apply to become a tutor.</div>';
+    var t=S.list; if(!t) return '<div class="tt-e">Loading tutors...</div>';
+    if(!t.length) return '<div class="tt-e"><b>No tutors yet</b>Tutors appear here once they add open times. Know a course well? Open Be a tutor.</div>';
     return t.map(function(x){
-      return '<div style="border:1px solid #e6d9dc;border-radius:12px;padding:12px 14px;margin-top:10px"><b>'+esc(x.name)+'</b> <span style="color:var(--muted);font-size:.85rem">Level '+esc(x.level)+' &middot; '+esc(x.hours)+' h tutored</span>'
-        +'<div style="font-weight:600;margin-top:2px">'+esc(x.course)+'</div>'
-        +(x.topics?'<div style="color:var(--muted);font-size:.88rem">Helps with: '+esc(x.topics)+'</div>':'')
-        +(x.slots.length? '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">'+x.slots.map(function(s){ return small('book',s.id,esc(when(s.start))+' &middot; '+esc(s.place)); }).join('')+'</div>' : '<div style="color:var(--muted);font-size:.85rem;margin-top:6px">No open times right now.</div>')
+      return '<div class="tt-c"><div class="tt-h"><div class="tt-av">'+esc(ini(x.name))+'</div><div><div class="tt-n">'+esc(x.name)+'</div><div class="tt-s">Level '+esc(x.level)+' &middot; '+esc(x.hours)+' h tutored</div></div></div>'
+        +'<div class="tt-co">'+esc(x.course)+'</div>'+(x.topics?'<div class="tt-s">Helps with: '+esc(x.topics)+'</div>':'')
+        +'<div class="tt-lb">'+(x.slots.length?'Pick a time':'No open times right now')+'</div>'
+        +(x.slots.length?'<div class="tt-ch">'+x.slots.map(function(s){ return small('book',s.id,esc(when(s.start))+'<small>'+esc(s.place)+'</small>'); }).join('')+'</div>':'')
         +'</div>';
     }).join('');
   }
   function sessRow(s,role){
-    var past=new Date(s.start).getTime()<=Date.now(), h='<div style="border:1px solid #e6d9dc;border-radius:12px;padding:10px 14px;margin-top:8px"><b>'+esc(s.course)+'</b> &middot; '+esc(when(s.start))+', '+esc(s.place)
-      +'<div style="color:var(--muted);font-size:.85rem">'+(role==='tutor'?'With '+esc(s.tutee):'Tutor: '+esc(s.tutor))+(s.topic?' &middot; '+esc(s.topic):'')+'</div><div style="margin-top:6px">';
-    if(s.status==='cancelled') h+='<span style="color:var(--muted)">Cancelled</span>';
-    else if(s.status==='done') h+='<span style="color:#1f8a4c;font-weight:600">Done and confirmed</span>';
+    var past=new Date(s.start).getTime()<=Date.now(), h='<div class="tt-c"><div class="tt-n">'+esc(s.course)+'</div><div class="tt-s">'+esc(when(s.start))+' &middot; '+esc(s.place)+'</div><div class="tt-s">'+(role==='tutor'?'With '+esc(s.tutee):'Tutor: '+esc(s.tutor))+(s.topic?' &middot; '+esc(s.topic):'')+'</div><div class="tt-ch" style="margin-top:10px">';
+    if(s.status==='cancelled') h+='<span class="tt-tag tt-no">Cancelled</span>';
+    else if(s.status==='done') h+='<span class="tt-tag tt-ok">Done and confirmed</span>';
     else{
-      if(role==='tutor' && past && !s.held) h+=small('held',s.id,'I held this session')+' ';
-      if(role==='tutor' && s.held) h+='<span style="color:var(--muted)">Waiting for the student to confirm</span> ';
-      if(role==='tutee' && s.held) h+=small('confirm',s.id,'Yes, we met')+' ';
-      if(role==='tutee' && !s.held && past) h+='<span style="color:var(--muted)">Waiting for the tutor to mark it held</span> ';
+      if(role==='tutor' && past && !s.held) h+=small('held',s.id,'I held this session','','p');
+      if(role==='tutor' && s.held) h+='<span class="tt-tag tt-wait">Waiting for the student to confirm</span>';
+      if(role==='tutee' && s.held) h+=small('confirm',s.id,'Yes, we met','','p');
+      if(role==='tutee' && !s.held && past) h+='<span class="tt-tag tt-wait">Waiting for the tutor</span>';
       if(!s.held) h+=small('cancel',s.id,'Cancel');
     }
     return h+'</div></div>';
   }
   function viewMine(){
-    var d=S.data; if(!d) return '<div class="hint">Loading...</div>';
-    var h='<h3 style="margin:14px 0 4px">Sessions I booked</h3>'+(d.asTutee.length?d.asTutee.map(function(s){return sessRow(s,'tutee');}).join(''):'<div style="color:var(--muted)">None yet. Find a tutor and book a time.</div>');
-    if(d.asTutor.length) h+='<h3 style="margin:18px 0 4px">Sessions I tutor</h3>'+d.asTutor.map(function(s){return sessRow(s,'tutor');}).join('');
+    var d=S.data; if(!d) return '<div class="tt-e">Loading...</div>';
+    var h='<h3>Sessions I booked</h3>'+(d.asTutee.length?d.asTutee.map(function(s){return sessRow(s,'tutee');}).join(''):'<div class="tt-e"><b>Nothing booked</b>Find a tutor and pick a time.</div>');
+    if(d.asTutor.length) h+='<h3>Sessions I tutor</h3>'+d.asTutor.map(function(s){return sessRow(s,'tutor');}).join('');
     return h;
   }
   function viewTutor(){
-    var d=S.data; if(!d) return '<div class="hint">Loading...</div>';
+    var d=S.data; if(!d) return '<div class="tt-e">Loading...</div>';
     var h='';
     d.apps.forEach(function(a){
-      h+='<div style="border:1px solid #e6d9dc;border-radius:12px;padding:12px 14px;margin-top:10px"><b>'+esc(a.course)+'</b> &middot; '+(a.status==='approved'?'<span style="color:#1f8a4c;font-weight:600">Approved</span>':a.status==='pending'?'<span style="color:#b36b00;font-weight:600">Waiting for your lecturer</span>':'<span style="color:#c0392b;font-weight:600">Not approved</span>');
+      h+='<div class="tt-c"><div class="tt-n">'+esc(a.course)+'</div><div style="margin-top:6px">'+tag(a.status)+'</div>';
       if(a.status==='approved'){
-        h+='<div style="color:var(--muted);font-size:.88rem">'+esc(a.hours)+' of '+esc(d.certHours)+' hours for a certificate</div>';
-        if(a.canCert) h+='<div style="margin-top:6px">'+small('cert',a.id,'Get my certificate')+'</div>';
-        h+='<div style="margin-top:10px;font-weight:600">Add a '+d.slotMins+'-minute time</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><input type="datetime-local" data-f="start" data-app="'+esc(a.id)+'" style="flex:1;min-width:170px"><input type="text" maxlength="80" placeholder="Where? e.g. Library, 2nd floor" data-f="place" data-app="'+esc(a.id)+'" style="flex:1;min-width:170px">'+small('slot',a.id,'Add time')+'</div>';
-        h+=a.slots.map(function(s){ return '<div style="margin-top:6px;font-size:.9rem">'+esc(when(s.start))+', '+esc(s.place)+' &mdash; '+(s.booked?'booked by '+esc(s.booked.tutee):'open '+small('unslot',s.id,'Remove'))+'</div>'; }).join('');
+        var pc=Math.min(100,Math.round(a.hours/d.certHours*100));
+        h+='<div class="tt-lb">'+esc(a.hours)+' of '+esc(d.certHours)+' hours for your certificate</div><div class="tt-p"><i style="width:'+pc+'%"></i></div>';
+        if(a.canCert) h+='<div style="margin-top:10px">'+small('cert',a.id,'Get my certificate','','p')+'</div>';
+        h+='<div class="tt-lb">Add a '+d.slotMins+'-minute time</div><div class="tt-f"><input type="datetime-local" data-f="start" data-app="'+esc(a.id)+'"><input type="text" maxlength="80" placeholder="Where? e.g. Library, 2nd floor" data-f="place" data-app="'+esc(a.id)+'">'+small('slot',a.id,'Add time','','p')+'</div>';
+        if(a.slots.length) h+='<div class="tt-lb">Your times</div>'+a.slots.map(function(s){ return '<div class="tt-s" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;opacity:1"><span>'+esc(when(s.start))+', '+esc(s.place)+'<br><span style="opacity:.7">'+(s.booked?'Booked by '+esc(s.booked.tutee):'Open')+'</span></span>'+(s.booked?'':small('unslot',s.id,'Remove'))+'</div>'; }).join('');
       }
       h+='</div>';
     });
     var cs=courses();
-    h+='<h3 style="margin:18px 0 4px">Become a tutor</h3><div style="color:var(--muted);font-size:.9rem">Did well in a course? Help others. Your lecturer approves you first. Five confirmed hours earn a certificate.</div>'
-      +'<div style="display:grid;gap:8px;margin-top:8px"><select id="tutCourse">'+cs.map(function(n){return '<option>'+esc(n)+'</option>';}).join('')+'</select><input id="tutTopics" maxlength="160" placeholder="Topics you can help with"><textarea id="tutNote" maxlength="300" rows="2" placeholder="Your grade or a short note for the lecturer"></textarea>'+small('apply','','Apply to tutor','id="tutApply"')+'</div>';
+    h+='<h3>'+(d.apps.length?'Tutor another course':'Become a tutor')+'</h3><div class="tt-s">Did well in a course? Help others. Your lecturer approves you first. Five confirmed hours earn a certificate.</div>'
+      +'<div class="tt-f"><select id="tutCourse">'+cs.map(function(n){return '<option>'+esc(n)+'</option>';}).join('')+'</select><input id="tutTopics" maxlength="160" placeholder="Topics you can help with"><textarea id="tutNote" maxlength="300" rows="2" placeholder="Your grade or a short note for the lecturer"></textarea>'+small('apply','','Apply to tutor','id="tutApply"','p')+'</div>';
     return h;
   }
   function draw(){
     var c=E('tutBody'); if(!c) return;
-    E('tutTabs').innerHTML=btn('find','Find a tutor',S.tab==='find')+' '+btn('mine','My sessions',S.tab==='mine')+' '+btn('tutor','Be a tutor',S.tab==='tutor');
+    E('tutTabs').className='tt-seg'; E('tutTabs').innerHTML=btn('find','Find a tutor',S.tab==='find')+btn('mine','My sessions',S.tab==='mine')+btn('tutor','Be a tutor',S.tab==='tutor');
     c.innerHTML=S.tab==='find'?viewFind():S.tab==='mine'?viewMine():viewTutor();
   }
   async function refresh(){

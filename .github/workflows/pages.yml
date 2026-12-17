@@ -9,7 +9,7 @@ permissions:
   id-token: write
 concurrency:
   group: site-publish
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest

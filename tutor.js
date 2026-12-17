@@ -34,6 +34,12 @@
   +'#dashTutorCard .tt-ok{background:rgba(31,138,76,.2);color:#3fbf78}#dashTutorCard .tt-wait{background:rgba(224,161,74,.22);color:#e0a14a}#dashTutorCard .tt-no{background:rgba(192,57,43,.2);color:#ff7b6b}'
   +'#dashTutorCard .tt-f{display:grid;gap:8px;margin-top:8px}#dashTutorCard .tt-f input,#dashTutorCard .tt-f select,#dashTutorCard .tt-f textarea{width:100%;box-sizing:border-box}'
   +'#dashTutorCard .tt-e{text-align:center;padding:26px 10px;opacity:.75}#dashTutorCard .tt-e b{display:block;font-size:1.05rem;margin-bottom:4px}'
+  +'html body #dashTutorCard .tt-seg{background:rgba(127,127,127,.18) !important;border-radius:16px !important;padding:4px !important;gap:4px !important}'
+  +'html body #dashTutorCard .tt-seg button{background:transparent !important;color:inherit !important;border:0 !important;border-radius:12px !important;min-height:0 !important;height:auto !important;width:auto !important;flex:1 1 0 !important;padding:11px 4px !important;font-size:.86rem !important;font-weight:700 !important;text-transform:none !important;letter-spacing:0 !important;box-shadow:none !important;white-space:nowrap !important;opacity:.8}'
+  +'html body #dashTutorCard .tt-seg button.on{background:#8c2a3d !important;color:#fff !important;opacity:1;box-shadow:0 4px 12px rgba(140,42,61,.35) !important}'
+  +'html body #dashTutorCard .tt-b{background:transparent !important;color:inherit !important;border:1.5px solid #c24861 !important;border-radius:999px !important;min-height:0 !important;height:auto !important;width:auto !important;padding:9px 14px !important;font-size:.86rem !important;font-weight:600 !important;text-transform:none !important;letter-spacing:0 !important;box-shadow:none !important}'
+  +'html body #dashTutorCard .tt-b.p,html body #dashTutorCard .tt-b:active{background:#8c2a3d !important;border-color:#8c2a3d !important;color:#fff !important}'
+  +'html body #dashTutorCard .tt-c{border-radius:14px !important}'
   +'#dashTutorCard h3{margin:20px 0 0;font-size:1.05rem}';
   (function(){ var s=document.createElement('style'); s.textContent=CSS; document.head.appendChild(s); })();
   function ini(n){ var p=String(n||'?').trim().split(/\s+/); return ((p[0]||'?')[0]+((p.length>1&&p[p.length-1][0])||'')).toUpperCase(); }

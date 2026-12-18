@@ -2451,7 +2451,12 @@ async function tutorStaffLoad(){
 async function tutorDecide(id,d){
   if(d!=='approve' && !confirm(d==='remove'?'Remove this tutor? Their open times are deleted.':'Decline this application?')) return;
   var r=await teamApi({action:'tutor_decide',id:id,decision:d});
-  if(!r||!r.ok) alert((r&&r.error)||'Failed');
+  if(!r||!r.ok){
+    /* a weak connection can drop the reply after the server already saved it: look again before complaining */
+    var want={approve:'approved',decline:'declined',remove:'removed'}[d], done=false;
+    try{ var l=await teamApi({action:'tutor_staff_list'}); if(l&&l.ok){ var a=l.apps.filter(function(x){return x.id===id;})[0]; done=d==='remove'?(!a||a.status==='removed'):(a&&a.status===want); } }catch(e){}
+    if(!done) alert(/load failed|failed to fetch|network/i.test(String(r&&r.error||''))?'The connection dropped. Check your signal and tap again.':((r&&r.error)||'Failed'));
+  }
   tutorStaffLoad();
 }
 

@@ -2786,6 +2786,28 @@ document.addEventListener('click',function(e){
 .attc-d:last-child{border-bottom:0}
 </style>
 <script src="stuhome.js?v=23"></script>
+<script>
+/* Keep attendance and scores fresh: when a student comes back to the page after a minute or more, reload their data quietly. */
+(function(){
+  var hiddenAt=0, last=Date.now();
+  function ok(){
+    try{
+      if(window._lookIdx) return false;
+      var r=document.getElementById('dashResults'); if(!r||r.classList.contains('hidden')) return false;
+      var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+      var on=[].slice.call(document.querySelectorAll('.dash-sec')).filter(function(e){return !e.classList.contains('pane-off');}).map(function(e){return e.id;});
+      return on.every(function(i){ return ['dashOverviewCard','dashAttCard','dashScoresCard','dashTutorCard'].indexOf(i)>=0; });
+    }catch(e){ return false; }
+  }
+  function soon(){
+    if(Date.now()-last<45000 || !ok() || typeof loadDashboard!=='function') return;
+    last=Date.now();
+    Promise.resolve(loadDashboard(true)).then(function(){ var m=document.getElementById('dashMsg'); if(m&&/Loading/.test(m.textContent)) m.innerHTML=''; }).catch(function(){});
+  }
+  document.addEventListener('visibilitychange',function(){ if(document.hidden){ hiddenAt=Date.now(); } else if(hiddenAt && Date.now()-hiddenAt>45000){ hiddenAt=0; soon(); } });
+  setInterval(function(){ if(!document.hidden) soon(); },180000);
+})();
+</script>
 <script src="tutor.js?v=7"></script>
 </body>
 </html>

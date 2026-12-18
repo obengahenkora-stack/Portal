@@ -848,7 +848,7 @@
         <div class="hint">Upload a photo or scan of your signature (PNG or JPG). A white or transparent background works best. It appears on every certificate.</div>
         <div id="tutorSigPrev" style="margin:8px 0;min-height:50px"></div>
         <input type="file" id="tutorSigFile" accept="image/png,image/jpeg">
-        <div style="margin-top:8px"><button class="secondary" onclick="tutorSigRemove()">Remove signature</button></div>
+        <div style="margin-top:8px"><button class="secondary" onclick="tutorSigRemove()">Remove signature</button> <button class="secondary" onclick="tutorCertPreview()">Preview certificate</button></div>
         <div id="tutorSigMsg" class="hint"></div>
       </div>
       </details>
@@ -2547,6 +2547,15 @@ async function tutorCoursesSave(){
 function tutorCourseAdd(){ var i=document.getElementById('tutorCourseNew'), v=(i.value||'').trim(); if(!v) return; if(_tutCourses.indexOf(v)<0) _tutCourses.push(v); i.value=''; tutorCoursesDraw(); tutorCoursesSave(); }
 function tutorCourseDel(n){ _tutCourses.splice(n,1); tutorCoursesDraw(); tutorCoursesSave(); }
 function tutorCoursesFlyer(){ _tutCourses=['CIVL 151','CIVL 159','CIVL 257','CIVL 361']; tutorCoursesDraw(); tutorCoursesSave(); }
+async function tutorCertPreview(){
+  var m=document.getElementById('tutorSigMsg'), w=null;
+  try{ w=window.open('','_blank'); if(w) w.document.write('<p style="font-family:Arial;padding:20px">Preparing the sample...</p>'); }catch(e){}
+  var r=await teamApi({action:'tutor_cert_preview'});
+  if(!r||!r.ok||!r.pdf){ try{ if(w) w.close(); }catch(e){} m.textContent=(r&&r.error)||'Could not make the sample.'; return; }
+  var bin=atob(r.pdf), u8=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  var url=URL.createObjectURL(new Blob([u8],{type:'application/pdf'}));
+  if(w) w.location.href=url; else location.href=url;
+}
 async function tutorSigLoad(){
   var box=document.getElementById('tutorSigBox'); if(!box) return;
   if(!isAdmin()){ box.classList.add('hidden'); return; }

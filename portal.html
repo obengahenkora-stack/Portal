@@ -799,6 +799,14 @@
       <div class="hint">Students who volunteer to tutor a course. Approve the ones you trust. Only your own courses are shown.</div>
       <div id="tutorStaffList"><div class="hint">Loading...</div></div>
       <button class="secondary" onclick="tutorStaffLoad()" style="margin-top:10px">Refresh</button>
+      <div id="tutorCoursesBox" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid #e6d9dc">
+        <label>Courses open for peer tutoring</label>
+        <div class="hint">Students of any level can apply to tutor only these courses. If the list is empty, they can pick any of their own courses.</div>
+        <div id="tutorCoursesList" style="margin:8px 0;display:flex;flex-wrap:wrap;gap:6px"></div>
+        <div style="display:flex;gap:8px"><input type="text" id="tutorCourseNew" maxlength="120" placeholder="Course, e.g. CIVL 151 Elementary Structures" style="flex:1;min-width:0"><button class="secondary" type="button" onclick="tutorCourseAdd()">Add</button></div>
+        <div style="margin-top:8px"><button class="secondary" type="button" onclick="tutorCoursesFlyer()">Use the flyer courses</button></div>
+        <div id="tutorCoursesMsg" class="hint"></div>
+      </div>
       <div id="tutorSigBox" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid #e6d9dc">
         <label>Your signature on certificates</label>
         <div class="hint">Upload a photo or scan of your signature (PNG or JPG). A white or transparent background works best. It appears on every certificate.</div>
@@ -2459,6 +2467,26 @@ async function tutorStaffLoad(){
   }).join('');
 }
 
+
+var _tutCourses=[];
+function tutorCoursesDraw(){
+  var l=document.getElementById('tutorCoursesList'); if(!l) return;
+  l.innerHTML=_tutCourses.length?_tutCourses.map(function(c,i){ return '<span style="background:#f6e1e6;color:#3a0f18;border-radius:999px;padding:5px 6px 5px 12px;font-size:.88rem;display:inline-flex;align-items:center;gap:6px">'+escapeHtml(c)+'<button type="button" onclick="tutorCourseDel('+i+')" aria-label="Remove" style="border:0;background:none;color:#8c2a3d;font-size:1.1rem;cursor:pointer;padding:0 6px">&times;</button></span>'; }).join(''):'<span class="hint">No courses chosen yet.</span>';
+}
+async function tutorCoursesLoad(){
+  var b=document.getElementById('tutorCoursesBox'); if(!b) return;
+  if(!isAdmin()){ b.classList.add('hidden'); return; }
+  b.classList.remove('hidden');
+  var r=await teamApi({action:'tutor_courses'}); if(r&&r.ok){ _tutCourses=r.courses||[]; tutorCoursesDraw(); }
+}
+async function tutorCoursesSave(){
+  var m=document.getElementById('tutorCoursesMsg'); m.textContent='Saving...';
+  var r=await teamApi({action:'tutor_courses_set',courses:_tutCourses});
+  m.textContent=(r&&r.ok)?'Saved. Students see this list now.':((r&&r.error)||'Could not save.');
+}
+function tutorCourseAdd(){ var i=document.getElementById('tutorCourseNew'), v=(i.value||'').trim(); if(!v) return; if(_tutCourses.indexOf(v)<0) _tutCourses.push(v); i.value=''; tutorCoursesDraw(); tutorCoursesSave(); }
+function tutorCourseDel(n){ _tutCourses.splice(n,1); tutorCoursesDraw(); tutorCoursesSave(); }
+function tutorCoursesFlyer(){ _tutCourses=['CIVL 151','CIVL 159','CIVL 257','CIVL 361']; tutorCoursesDraw(); tutorCoursesSave(); }
 async function tutorSigLoad(){
   var box=document.getElementById('tutorSigBox'); if(!box) return;
   if(!isAdmin()){ box.classList.add('hidden'); return; }
@@ -2645,7 +2673,7 @@ async function onAuthReady(showToast){
     loadExportCourseOptions();
     loadFillCourseOptions();
 
-    if(isAdmin()||currentUserRole==='lecturer'){ document.getElementById('tutorStaffCard').classList.remove('hidden'); try{ tutorStaffLoad(); tutorSigLoad(); }catch(e){} }
+    if(isAdmin()||currentUserRole==='lecturer'){ document.getElementById('tutorStaffCard').classList.remove('hidden'); try{ tutorStaffLoad(); tutorSigLoad(); tutorCoursesLoad(); }catch(e){} }
     document.getElementById('rosterUploadCard').classList.remove('hidden');
     document.getElementById('signupRosterCard').classList.remove('hidden');
     document.getElementById('classCheckCard').classList.remove('hidden'); try{ fillClassCheckLists(); }catch(e){}

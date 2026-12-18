@@ -1,6 +1,6 @@
 /* Peer Tutors: student side. Needs dashboard globals: supabaseClient, SUPABASE_URL, SUPABASE_KEY */
 (function(){
-  var S={data:null,list:null,tab:'find'};
+  var S={data:null,list:null,tab:'find',open:[]};
   function E(i){return document.getElementById(i);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   async function call(p){
@@ -95,7 +95,7 @@
       }
       h+='</div>';
     });
-    var cs=courses();
+    var cs=(S.open&&S.open.length)?S.open:courses();
     h+='<h3>'+(d.apps.length?'Tutor another course':'Become a tutor')+'</h3><div class="tt-s">Did well in a course? Help others. Your lecturer approves you first. Five confirmed hours earn a certificate.</div>'
       +'<div class="tt-f"><select id="tutCourse">'+cs.map(function(n){return '<option>'+esc(n)+'</option>';}).join('')+'</select><input id="tutTopics" maxlength="160" placeholder="Topics you can help with"><textarea id="tutNote" maxlength="300" rows="2" placeholder="Your grade or a short note for the lecturer"></textarea>'+small('apply','','Apply to tutor','id="tutApply"','p')+'</div>';
     return h;
@@ -107,7 +107,9 @@
   }
   async function refresh(){
     var a=await call({action:'tutor_my'}); if(a.ok) S.data=a; else say(a.error);
-    var b=await call({action:'tutor_list'}); if(b.ok) S.list=b.tutors; draw();
+    var b=await call({action:'tutor_list'}); if(b.ok) S.list=b.tutors;
+    var oc=await call({action:'tutor_courses'}); if(oc&&oc.ok) S.open=oc.courses||[];
+    draw();
   }
   function certHtml(c,auto){
     var d=new Date(c.date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});

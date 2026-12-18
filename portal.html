@@ -848,7 +848,7 @@
         <div class="hint">Upload a photo or scan of your signature (PNG or JPG). A white or transparent background works best. It appears on every certificate.</div>
         <div id="tutorSigPrev" style="margin:8px 0;min-height:50px"></div>
         <input type="file" id="tutorSigFile" accept="image/png,image/jpeg">
-        <div style="margin-top:8px"><button class="secondary" onclick="tutorSigRemove()">Remove signature</button> <button class="secondary" onclick="tutorCertPreview()">Preview certificate</button></div>
+        <div style="margin-top:8px"><button class="secondary" onclick="tutorSigRotate(-90)">&#8634; Rotate left</button> <button class="secondary" onclick="tutorSigRotate(90)">Rotate right &#8635;</button> <button class="secondary" onclick="tutorSigRotate(-5)">Tilt -5&deg;</button> <button class="secondary" onclick="tutorSigRotate(5)">Tilt +5&deg;</button></div><div style="margin-top:8px"><button class="secondary" onclick="tutorSigRemove()">Remove signature</button> <button class="secondary" onclick="tutorCertPreview()">Preview certificate</button></div>
         <div id="tutorSigMsg" class="hint"></div>
       </div>
       </details>
@@ -2561,7 +2561,20 @@ async function tutorSigLoad(){
   if(!isAdmin()){ box.classList.add('hidden'); return; }
   box.classList.remove('hidden');
   var r=await teamApi({action:'tutor_sig_get'}), pv=document.getElementById('tutorSigPrev');
-  pv.innerHTML=(r&&r.ok&&r.sig)?'<img src="'+r.sig+'" alt="Signature" style="max-height:70px;max-width:260px;background:#fff;border:1px solid #ddd;padding:4px;border-radius:6px">':'<span class="hint">No signature uploaded yet.</span>';
+  window._tutSig=(r&&r.ok&&r.sig)||'';
+  pv.innerHTML=window._tutSig?'<div class="hint" style="margin-bottom:4px">How it appears on the certificate:</div><div style="background:#fbf6ee;border:1px solid #e6d9dc;border-radius:6px;padding:10px 14px;width:260px"><div style="height:62px;display:flex;align-items:flex-end;justify-content:center"><img src="'+window._tutSig+'" alt="Signature" style="max-height:62px;max-width:200px"></div><div style="border-top:1px solid #3a0f18;margin-top:2px;padding-top:3px;font:bold 10px Georgia,serif;color:#3a0f18">Engr. Nana Kwame Obeng-Ahenkora, Ph.D.<br><span style="font-weight:normal">Course Lecturer</span></div></div>':'<span class="hint">No signature uploaded yet.</span>';
+}
+function tutorSigRotate(deg){
+  var s=window._tutSig, m=document.getElementById('tutorSigMsg'); if(!s){ m.textContent='Upload a signature first.'; return; }
+  var im=new Image();
+  im.onload=function(){
+    var a=deg*Math.PI/180, w=im.width, h=im.height, cw=Math.round(Math.abs(w*Math.cos(a))+Math.abs(h*Math.sin(a))), ch=Math.round(Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a)));
+    var sc=Math.min(1,600/cw,220/ch), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(cw*sc)); c.height=Math.max(1,Math.round(ch*sc));
+    var x=c.getContext('2d'); x.translate(c.width/2,c.height/2); x.rotate(a); x.scale(sc,sc); x.drawImage(im,-w/2,-h/2);
+    var out=c.toDataURL('image/png'); if(out.length>400000) out=c.toDataURL('image/jpeg',0.85);
+    tutorSigSave(out);
+  };
+  im.src=s;
 }
 async function tutorSigSave(dataUrl){
   var m=document.getElementById('tutorSigMsg'); m.textContent='Saving...';

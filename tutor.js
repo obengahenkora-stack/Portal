@@ -129,6 +129,15 @@
     +'<div class="sg"><div class="l">'+(c.sig&&/^data:image\/(png|jpeg);base64,/.test(c.sig)?'<img src="'+c.sig+'" alt="">':'')+'<b>Engr. Nana Kwame Obeng-Ahenkora, Ph.D.</b><br>Course Lecturer</div><div class="m">PEER<br>TUTOR<br>AWARD</div><div class="l"><b>'+esc(d)+'</b><br>Date awarded</div></div>'
     +'</div><div class="rf">Certificate reference '+esc(c.ref)+'</div></div>'+(auto?'<script>setTimeout(function(){print()},500)<\/script>':'');
   }
+  async function getCert(appId){
+    var w=null; try{ w=window.open('','_blank'); if(w) w.document.write('<p style="font-family:Arial;padding:20px">Preparing your certificate...</p>'); }catch(e){}
+    var r=await call({action:'tutor_cert',app:appId});
+    if(!r||!r.ok||!r.pdf){ try{ if(w) w.close(); }catch(e){} say((r&&r.error)||'Could not open the certificate.'); return false; }
+    var bin=atob(r.pdf), u8=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+    var url=URL.createObjectURL(new Blob([u8],{type:'application/pdf'}));
+    if(w) w.location.href=url; else location.href=url;
+    return true;
+  }
   window.tutorCertHtml=certHtml;
   function cert(c){
     var w=window.open('','_blank'); if(!w){ say('Allow pop-ups to see the certificate.'); return; }
@@ -146,7 +155,7 @@
     else if(a==='unslot') r=await call({action:'tutor_slot_remove',id:id});
     else if(a==='slot'){ var st=document.querySelector('#dashTutorCard [data-f=start][data-app="'+id+'"]'), pl=document.querySelector('#dashTutorCard [data-f=place][data-app="'+id+'"]'); r=await call({action:'tutor_slot_add',app:id,start:st&&st.value?new Date(st.value).toISOString():'',place:pl&&pl.value}); }
     else if(a==='apply'){ r=await call({action:'tutor_apply',course:E('tutCourse').value,topics:E('tutTopics').value,note:E('tutNote').value}); if(r.ok) say('Sent to your lecturer.',true); }
-    else if(a==='cert'){ r=await call({action:'tutor_cert',app:id}); if(r.ok){ cert(r.cert); r=null; } }
+    else if(a==='cert'){ await getCert(id); r=null; }
     if(r&&!r.ok) say(r.error);
     await refresh();
   });
@@ -183,7 +192,7 @@
       ov.insertBefore(d,ov.firstChild);
       var done=function(){ try{ localStorage.setItem(k,'1'); }catch(e){} d.remove(); };
       E('tutCertX').onclick=done;
-      E('tutCertGo').onclick=async function(){ var c=await call({action:'tutor_cert',app:a.id}); if(c&&c.ok){ done(); cert(c.cert); } else say((c&&c.error)||'Could not open it.'); };
+      E('tutCertGo').onclick=async function(){ if(await getCert(a.id)) done(); };
     }catch(e){}
   }
   (function(){ var s=document.createElement('style'); s.textContent='#tutCertBanner{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid #e0a14a !important;background:#fff4dc !important}#tutCertBanner,#tutCertBanner *{color:#3a0f18 !important}#tutCertBanner .tt-b.p{background:#8c2a3d !important;color:#fff !important;border-radius:999px !important;padding:9px 16px !important;border:0 !important;font-weight:700 !important}'; document.head.appendChild(s); })();

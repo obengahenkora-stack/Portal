@@ -2497,9 +2497,15 @@ function tscRender(){
   var by=function(s){ return _tscApps.filter(function(a){return a.status===s;}); };
   var P=by('pending'), A=by('approved'), D=by('declined');
   var tab=function(k,l,n){ return '<div class="tsa-tab'+(_tscTab===k?' on':'')+'" onclick="tscTab(\''+k+'\')">'+l+' '+n+'</div>'; };
-  var list=by(_tscTab);
-  var h='<div class="tsa-tabs">'+tab('pending','Waiting',P.length)+tab('approved','Approved',A.length)+tab('declined','Declined',D.length)+'</div>';
-  if(!list.length) h+='<div class="tsc-empty"><b>'+(_tscTab==='pending'?'Nothing waiting':'Nothing here')+'</b>'+(_tscTab==='pending'?'New applications appear here.':'')+'</div>';
+  var C=_tscApps.filter(function(a){return a.status==='approved'&&(a.certSent||a.hours>=5);});
+  var list=_tscTab==='certs'?[]:by(_tscTab);
+  var h='<div class="tsa-tabs">'+tab('pending','Waiting',P.length)+tab('approved','Approved',A.length)+tab('declined','Declined',D.length)+tab('certs','Certificates',C.length)+'</div>';
+  if(_tscTab==='certs'){
+    if(!C.length) h+='<div class="tsc-empty"><b>No certificates yet</b>Tutors who reach 5 confirmed hours appear here.</div>';
+    var fd=function(s){ try{ return new Date(s).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } };
+    C.forEach(function(a){ h+='<div class="tsa-row" style="cursor:default"><span class="tsa-dot" style="background:'+(a.dl?'#2e7d4f':'#e0a14a')+'"></span><div class="tsa-t"><b>'+escapeHtml(a.name)+'</b><span>'+escapeHtml(a.idx)+' &middot; '+a.hours+' h &middot; '+(a.dl?('Downloaded '+a.dl+'x, last '+fd(a.dlAt)):'Not downloaded yet')+(a.certSent?' &middot; Emailed '+fd(a.certSent):'')+'</span></div><span class="tsa-c">'+escapeHtml(a.course)+'</span></div>'; });
+  }
+  if(_tscTab!=='certs'&&!list.length) h+='<div class="tsc-empty"><b>'+(_tscTab==='pending'?'Nothing waiting':'Nothing here')+'</b>'+(_tscTab==='pending'?'New applications appear here.':'')+'</div>';
   list.forEach(function(a){
     var open=_tscOpen===a.id, dot=a.status==='pending'?'#e0a14a':a.status==='approved'?'#2e7d4f':'#b03a2e';
     var prev=a.reply?('Your note: '+a.reply):(a.note||a.topics||'');

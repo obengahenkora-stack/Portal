@@ -106,11 +106,33 @@
     var a=await call({action:'tutor_my'}); if(a.ok) S.data=a; else say(a.error);
     var b=await call({action:'tutor_list'}); if(b.ok) S.list=b.tutors; draw();
   }
+  function certHtml(c,auto){
+    var d=new Date(c.date).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    var css='@page{size:A4 landscape;margin:0}*{box-sizing:border-box;margin:0}html,body{width:297mm;height:210mm}body{background:#fff;font-family:Georgia,"Times New Roman",serif;color:#3a0f18;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    +'.p{position:relative;width:297mm;height:210mm;padding:9mm;background:#fbf6ee}'
+    +'.o{position:absolute;inset:7mm;border:2.2mm solid #6d1f2f}.o2{position:absolute;inset:12mm;border:.5mm solid #c9a24a}'
+    +'.in{position:absolute;inset:16mm 24mm 26mm;display:flex;flex-direction:column;align-items:center;text-align:center}'
+    +'.top{font:600 3.3mm Arial,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:#6d1f2f;margin-top:2mm}'
+    +'.rule{width:70mm;height:.6mm;background:#c9a24a;margin:4mm 0}'
+    +'h1{font-size:15mm;line-height:1;font-weight:700;color:#6d1f2f;margin-top:2mm}'
+    +'.sm{font-style:italic;font-size:5mm;margin-top:7mm;color:#6b4a52}'
+    +'.nm{font-size:17mm;line-height:1.1;font-weight:700;margin-top:3mm;padding:0 10mm 2mm;border-bottom:.5mm solid #c9a24a}'
+    +'.tx{font-size:5.2mm;line-height:1.55;margin-top:7mm;max-width:200mm}.tx b{color:#6d1f2f}'
+    +'.sg{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:flex-end;padding:0 6mm 3mm}'
+    +'.sg div{width:80mm;font-size:3.6mm;line-height:1.35}.sg .l{border-top:.4mm solid #3a0f18;padding-top:2mm}'
+    +'.sg .m{width:34mm;height:34mm;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2d27a,#c9a24a 60%,#9c7a2c);border:1.2mm double #6d1f2f;display:flex;align-items:center;justify-content:center;text-align:center;font:700 3.4mm Arial,sans-serif;color:#4a0f1c;letter-spacing:.06em;line-height:1.3}'
+    +'.rf{position:absolute;bottom:15mm;left:0;right:0;text-align:center;font:3mm Arial,sans-serif;color:#8a6a70;letter-spacing:.08em}';
+    return '<!doctype html><meta charset="utf-8"><title>Peer Tutor Certificate</title><style>'+css+'</style><div class="p"><div class="o"></div><div class="o2"></div><div class="in">'
+    +'<div class="top">University of Energy and Natural Resources</div><div class="rule"></div>'
+    +'<h1>Certificate of Peer Tutoring</h1><div class="sm">is proudly awarded to</div><div class="nm">'+esc(c.name)+'</div>'
+    +'<div class="tx">for generously giving their time as a volunteer peer tutor in <b>'+esc(c.course)+'</b>, completing <b>'+esc(c.hours)+' hours</b> of tutoring across <b>'+esc(c.sessions)+' confirmed sessions</b>, and helping fellow students learn and succeed.</div>'
+    +'<div class="sg"><div class="l"><b>Engr. Nana Kwame Obeng-Ahenkora, Ph.D.</b><br>Course Lecturer</div><div class="m">PEER<br>TUTOR<br>AWARD</div><div class="l"><b>'+esc(d)+'</b><br>Date awarded</div></div>'
+    +'</div><div class="rf">Certificate reference '+esc(c.ref)+'</div></div>'+(auto?'<script>setTimeout(function(){print()},500)<\/script>':'');
+  }
+  window.tutorCertHtml=certHtml;
   function cert(c){
     var w=window.open('','_blank'); if(!w){ say('Allow pop-ups to see the certificate.'); return; }
-    var d=new Date(c.date).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
-    w.document.write('<!doctype html><title>Peer Tutor Certificate</title><body style="margin:0;font-family:Georgia,serif;background:#fff"><div style="margin:30px;border:8px double #6d1f2f;padding:50px 30px;text-align:center;color:#3a0f18"><div style="letter-spacing:.15em">UNIVERSITY OF ENERGY AND NATURAL RESOURCES<br>Civil and Environmental Engineering</div><h1 style="font-size:2.4rem;margin:30px 0 6px">Certificate of Peer Tutoring</h1><p>This certifies that</p><h2 style="font-size:2rem;margin:6px 0">'+esc(c.name)+'</h2><p>volunteered as a peer tutor in<br><b>'+esc(c.course)+'</b><br>and completed <b>'+esc(c.hours)+' hours</b> ('+esc(c.sessions)+' confirmed sessions).</p><p style="margin-top:40px">'+esc(d)+'<br><small>Reference '+esc(c.ref)+'</small></p></div><script>setTimeout(function(){print()},400)<\/script>');
-    w.document.close();
+    w.document.write(certHtml(c,true)); w.document.close();
   }
   document.addEventListener('click',async function(e){
     var t=e.target.closest&&e.target.closest('#dashTutorCard [data-tt],#dashTutorCard [data-act]'); if(!t) return;

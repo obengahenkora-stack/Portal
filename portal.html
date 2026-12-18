@@ -848,7 +848,7 @@
         <div class="hint">Upload a photo or scan of your signature (PNG or JPG). A white or transparent background works best. It appears on every certificate.</div>
         <div id="tutorSigPrev" style="margin:8px 0;min-height:50px"></div>
         <input type="file" id="tutorSigFile" accept="image/png,image/jpeg">
-        <div style="margin-top:8px"><button class="secondary" onclick="tutorSigRotate(-90)">&#8634; Rotate left</button> <button class="secondary" onclick="tutorSigRotate(90)">Rotate right &#8635;</button> <button class="secondary" onclick="tutorSigRotate(-5)">Tilt -5&deg;</button> <button class="secondary" onclick="tutorSigRotate(5)">Tilt +5&deg;</button></div><div style="margin-top:8px"><button class="secondary" onclick="tutorSigRemove()">Remove signature</button> <button class="secondary" onclick="tutorCertPreview()">Preview certificate</button></div>
+        <div style="margin-top:8px"><button class="secondary" onclick="tutorSigZoom(1.25)">Bigger +</button> <button class="secondary" onclick="tutorSigZoom(0.8)">Smaller &minus;</button> <button class="secondary" onclick="tutorSigRotate(-90)">&#8634; Rotate left</button> <button class="secondary" onclick="tutorSigRotate(90)">Rotate right &#8635;</button> <button class="secondary" onclick="tutorSigRotate(-5)">Tilt -5&deg;</button> <button class="secondary" onclick="tutorSigRotate(5)">Tilt +5&deg;</button></div><div style="margin-top:8px"><button class="secondary" onclick="tutorSigRemove()">Remove signature</button> <button class="secondary" onclick="tutorCertPreview()">Preview certificate</button></div>
         <div id="tutorSigMsg" class="hint"></div>
       </div>
       </details>
@@ -2561,9 +2561,9 @@ async function tutorSigLoad(){
   if(!isAdmin()){ box.classList.add('hidden'); return; }
   box.classList.remove('hidden');
   var r=await teamApi({action:'tutor_sig_get'}), pv=document.getElementById('tutorSigPrev');
-  window._tutSig=(r&&r.ok&&r.sig)||'';
+  window._tutSig=(r&&r.ok&&r.sig)||''; window._tutZoom=(r&&r.zoom)||1;
   if(window._tutSig&&!window._tutSigTried){ window._tutSigTried=true; tutorSigClean(window._tutSig,function(o,ok){ if(ok&&o&&o.length<440000&&o!==window._tutSig){ tutorSigSave(o); } }); }
-  pv.innerHTML=window._tutSig?'<div class="hint" style="margin-bottom:4px">How it appears on the certificate:</div><div style="background:#fbf6ee;border:1px solid #e6d9dc;border-radius:6px;padding:10px 14px;width:260px"><div style="height:62px;display:flex;align-items:flex-end;justify-content:center"><img src="'+window._tutSig+'" alt="Signature" style="max-height:62px;max-width:200px"></div><div style="border-top:1px solid #3a0f18;margin-top:2px;padding-top:3px;font:bold 10px Georgia,serif;color:#3a0f18">Engr. Nana Kwame Obeng-Ahenkora, Ph.D.<br><span style="font-weight:normal">Course Lecturer</span></div></div>':'<span class="hint">No signature uploaded yet.</span>';
+  pv.innerHTML=window._tutSig?'<div class="hint" style="margin-bottom:4px">How it appears on the certificate:</div><div style="background:#fbf6ee;border:1px solid #e6d9dc;border-radius:6px;padding:10px 14px;width:260px"><div style="height:100px;display:flex;align-items:flex-end;justify-content:center"><img src="'+window._tutSig+'" alt="Signature" style="max-height:'+Math.min(100,Math.round(110*window._tutZoom*0.8))+'px;max-width:'+Math.min(240,Math.round(280*window._tutZoom*0.8))+'px"></div><div style="border-top:1px solid #3a0f18;margin-top:2px;padding-top:3px;font:bold 10px Georgia,serif;color:#3a0f18">Engr. Nana Kwame Obeng-Ahenkora, Ph.D.<br><span style="font-weight:normal">Course Lecturer</span></div></div>':'<span class="hint">No signature uploaded yet.</span>';
 }
 function tutorSigClean(src,cb){
   var im=new Image();
@@ -2584,6 +2584,13 @@ function tutorSigClean(src,cb){
     cb(o.toDataURL('image/png'),true);
   };
   im.src=src;
+}
+async function tutorSigZoom(f){
+  var m=document.getElementById('tutorSigMsg'); if(!window._tutSig){ m.textContent='Upload a signature first.'; return; }
+  var z=Math.max(0.4,Math.min(2.5,(window._tutZoom||1)*f)); m.textContent='Saving size...';
+  var r=await teamApi({action:'tutor_sig_set',zoomOnly:true,zoom:z});
+  m.textContent=(r&&r.ok)?'Size saved. Tap Preview certificate to check.':((r&&r.error)||'Could not save.');
+  tutorSigLoad();
 }
 function tutorSigRotate(deg){
   var s=window._tutSig, m=document.getElementById('tutorSigMsg'); if(!s){ m.textContent='Upload a signature first.'; return; }

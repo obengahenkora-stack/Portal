@@ -811,6 +811,21 @@
 #tutorStaffCard .tsc-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #tutorStaffCard .tsc-b{border:1.5px solid #8c2a3d !important;background:transparent !important;color:#8c2a3d !important;border-radius:999px !important;padding:9px 16px !important;font-weight:700 !important;font-size:.88rem !important;min-height:0 !important;height:auto !important;width:auto !important;margin:0 !important;cursor:pointer;box-shadow:none !important}
 #tutorStaffCard .tsc-b.p{background:#8c2a3d !important;color:#fff !important}
+#tutorStaffCard .tsa-tabs{display:flex;background:rgba(127,127,127,.16);border-radius:14px;padding:4px;margin:10px 0 12px}
+#tutorStaffCard .tsa-tab{flex:1;text-align:center;padding:10px 0;font-weight:700;font-size:.86rem;border-radius:10px;cursor:pointer;opacity:.75}
+#tutorStaffCard .tsa-tab.on{background:#8c2a3d;color:#fff;opacity:1}
+#tutorStaffCard .tsa-row{display:flex;align-items:center;gap:10px;border:1px solid #eadfe1;border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;background:rgba(127,127,127,.05)}
+#tutorStaffCard .tsa-dot{flex:none;width:10px;height:10px;border-radius:50%}
+#tutorStaffCard .tsa-t{flex:1;min-width:0}#tutorStaffCard .tsa-t b{display:block;font-size:.97rem}#tutorStaffCard .tsa-t span{display:block;font-size:.78rem;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tutorStaffCard .tsa-c{flex:none;font-size:.75rem;font-weight:800;background:#f6e1e6;color:#8c2a3d;border-radius:8px;padding:3px 8px}
+#tutorStaffCard .tsa-ch{opacity:.4;font-size:1.2rem}
+#tutorStaffCard .tsa-open{border:1.5px solid #8c2a3d;border-radius:12px;padding:12px;margin-bottom:10px;background:rgba(127,127,127,.05)}
+#tutorStaffCard .tsa-hd{display:flex;align-items:center;gap:10px;cursor:pointer}
+#tutorStaffCard .tsa-open p{font-size:.86rem;margin:8px 0 0;opacity:.85}
+#tutorStaffCard .tsa-fl{margin-top:6px;font-size:.8rem}#tutorStaffCard .tsa-fl a{color:#8c2a3d;font-weight:700}
+#tutorStaffCard .tsa-btns{display:flex;gap:8px;margin-top:10px}
+#tutorStaffCard .tsa-bt{flex:1;text-align:center;padding:12px 6px;border-radius:10px;font-weight:800;font-size:.9rem;border:1.5px solid #8c2a3d;color:#8c2a3d;cursor:pointer}
+#tutorStaffCard .tsa-bt.ap{background:#8c2a3d;color:#fff}
 #tutorStaffCard .tsc-empty{text-align:center;padding:22px 8px;opacity:.75}#tutorStaffCard .tsc-empty b{display:block;font-size:1.05rem;margin-bottom:3px}
 #tutorStaffCard details.tsc-set{margin-top:18px;border-top:1px solid #e6d9dc;padding-top:10px}#tutorStaffCard details.tsc-set>summary{cursor:pointer;font-weight:800;padding:6px 0}
 </style>
@@ -2475,30 +2490,41 @@ function lchGo(k,id){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
+var _tscTab='pending', _tscOpen='', _tscApps=[];
+function tscRender(){
+  var box=document.getElementById('tutorStaffList'); if(!box) return;
+  var ini=function(n){ var p=String(n||'?').trim().split(/\s+/); return ((p[0]||'?')[0]+((p.length>1&&p[p.length-1][0])||'')).toUpperCase(); };
+  var by=function(s){ return _tscApps.filter(function(a){return a.status===s;}); };
+  var P=by('pending'), A=by('approved'), D=by('declined');
+  var tab=function(k,l,n){ return '<div class="tsa-tab'+(_tscTab===k?' on':'')+'" onclick="tscTab(\''+k+'\')">'+l+' '+n+'</div>'; };
+  var list=by(_tscTab);
+  var h='<div class="tsa-tabs">'+tab('pending','Waiting',P.length)+tab('approved','Approved',A.length)+tab('declined','Declined',D.length)+'</div>';
+  if(!list.length) h+='<div class="tsc-empty"><b>'+(_tscTab==='pending'?'Nothing waiting':'Nothing here')+'</b>'+(_tscTab==='pending'?'New applications appear here.':'')+'</div>';
+  list.forEach(function(a){
+    var open=_tscOpen===a.id, dot=a.status==='pending'?'#e0a14a':a.status==='approved'?'#2e7d4f':'#b03a2e';
+    var prev=a.reply?('Your note: '+a.reply):(a.note||a.topics||'');
+    if(!open){
+      h+='<div class="tsa-row" onclick="tscOpen(\''+a.id+'\')"><span class="tsa-dot" style="background:'+dot+'"></span><div class="tsa-t"><b>'+escapeHtml(a.name)+'</b><span>Level '+escapeHtml(a.level)+(prev?' &middot; '+escapeHtml(prev):'')+'</span></div><span class="tsa-c">'+escapeHtml(a.course)+'</span><span class="tsa-ch">&rsaquo;</span></div>';
+    } else {
+      h+='<div class="tsa-open"><div class="tsa-hd" onclick="tscOpen(\'\')"><span class="tsa-dot" style="background:'+dot+'"></span><div class="tsa-t"><b>'+escapeHtml(a.name)+'</b><span>'+escapeHtml(a.idx)+' &middot; Level '+escapeHtml(a.level)+'</span></div><span class="tsa-c">'+escapeHtml(a.course)+'</span></div>'
+        +(a.topics?'<p>Topics: '+escapeHtml(a.topics)+'</p>':'')+(a.note?'<p>Their note: '+escapeHtml(a.note)+'</p>':'')+(a.status==='approved'?'<p>'+a.hours+' h tutored</p>':'')
+        +(a.reply?'<div class="tsc-r"><b>Your note</b>'+escapeHtml(a.reply)+'</div>':'');
+      if(a.status!=='approved') h+='<input type="text" id="tn_'+a.id+'" maxlength="400" placeholder="Note to the student (optional)" class="tsc-in"><div class="tsa-fl"><a href="javascript:void(0)" onclick="tutorSuggest(\''+a.id+'\')">Use the flyer courses note</a></div>';
+      var bt=function(d,l,cls){ return '<div class="tsa-bt '+(cls||'')+'" onclick="tutorDecide(\''+a.id+'\',\''+d+'\')">'+l+'</div>'; };
+      h+='<div class="tsa-btns">'+(a.status==='pending'?bt('decline','Decline')+bt('approve','Approve','ap'):a.status==='approved'?bt('remove','Remove tutor'):bt('decline','Send note')+bt('approve','Approve instead','ap'))+'</div></div>';
+    }
+  });
+  box.innerHTML=h;
+}
+function tscTab(k){ _tscTab=k; _tscOpen=''; tscRender(); }
+function tscOpen(id){ _tscOpen=id; tscRender(); try{ var i=document.getElementById('tn_'+id); }catch(e){} }
 async function tutorStaffLoad(){
   var box=document.getElementById('tutorStaffList'); if(!box) return;
   var r=await teamApi({action:'tutor_staff_list'});
   if(!r||!r.ok){ box.innerHTML='<div class="hint">'+escapeHtml((r&&r.error)||'Could not load')+'</div>'; return; }
-  if(!r.apps.length){ box.innerHTML='<div class="tsc-empty"><b>No applications yet</b>When students apply to tutor, they appear here.</div>'; return; }
-  var ini=function(n){ var p=String(n||'?').trim().split(/\s+/); return ((p[0]||'?')[0]+((p.length>1&&p[p.length-1][0])||'')).toUpperCase(); };
-  var btn=function(id,d,l,cls){ return '<button type="button" class="tsc-b '+(cls||'')+'" onclick="tutorDecide(\''+id+'\',\''+d+'\')">'+l+'</button>'; };
-  var card=function(a){
-    var tag=a.status==='pending'?'<span class="tsc-t w">Waiting</span>':a.status==='approved'?'<span class="tsc-t ok">Approved</span>':'<span class="tsc-t no">Declined</span>';
-    var h='<div class="tsc-c"><div class="tsc-h"><div class="tsc-av">'+escapeHtml(ini(a.name))+'</div><div class="tsc-n"><b>'+escapeHtml(a.name)+'</b><span>'+escapeHtml(a.idx)+' &middot; Level '+escapeHtml(a.level)+'</span></div>'+tag+'</div>'
-      +'<div class="tsc-co">'+escapeHtml(a.course)+'</div>'
-      +(a.topics?'<div class="tsc-s">Topics: '+escapeHtml(a.topics)+'</div>':'')
-      +(a.note?'<div class="tsc-s">Their note: '+escapeHtml(a.note)+'</div>':'')
-      +(a.status==='approved'?'<div class="tsc-s">'+a.hours+' h tutored</div>':'')
-      +(a.reply?'<div class="tsc-r"><b>Your note</b>'+escapeHtml(a.reply)+'</div>':'');
-    if(a.status==='pending'||a.status==='declined'){
-      h+='<input type="text" id="tn_'+a.id+'" maxlength="400" placeholder="Note to the student (optional)" class="tsc-in"><div class="tsc-row"><button type="button" class="tsc-b" onclick="tutorSuggest(\''+a.id+'\')">Use the flyer courses note</button></div>';
-    }
-    h+='<div class="tsc-row">'+(a.status==='pending'?btn(a.id,'approve','Approve','p')+btn(a.id,'decline','Decline'):a.status==='approved'?btn(a.id,'remove','Remove tutor'):btn(a.id,'decline','Send this note')+btn(a.id,'approve','Approve instead','p'))+'</div></div>';
-    return h;
-  };
-  var grp=function(title,list,open){ if(!list.length) return ''; return '<details class="tsc-g"'+(open?' open':'')+'><summary>'+title+' <span>'+list.length+'</span></summary>'+list.map(card).join('')+'</details>'; };
-  var P=r.apps.filter(function(a){return a.status==='pending';}), A=r.apps.filter(function(a){return a.status==='approved';}), D=r.apps.filter(function(a){return a.status==='declined';});
-  box.innerHTML=grp('Waiting for you',P,true)+grp('Approved tutors',A,!P.length)+grp('Declined',D,false)+(P.length?'':'<div class="tsc-empty" style="padding:10px 0"><b>Nothing waiting</b></div>');
+  _tscApps=r.apps||[];
+  if(!_tscApps.filter(function(a){return a.status===_tscTab;}).length && _tscTab==='pending'){ /* stay on Waiting so the empty state shows */ }
+  tscRender();
 }
 
 

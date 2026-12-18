@@ -2722,6 +2722,7 @@ function toggleResultsVisibility(){
 async function onAuthReady(showToast){
   try{
     var _s=(await supabaseClient.auth.getSession()).data.session;
+    if(_s){ try{ document.getElementById('loginCard').classList.add('hidden'); }catch(e){} }
     if(_s && supabaseClient.auth.mfa){
       var _l=(await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel()).data;
       if(_l && _l.nextLevel==='aal2' && _l.currentLevel!=='aal2'){

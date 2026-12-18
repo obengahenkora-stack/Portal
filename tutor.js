@@ -119,14 +119,14 @@
     +'.nm{font-size:17mm;line-height:1.1;font-weight:700;margin-top:3mm;padding:0 10mm 2mm;border-bottom:.5mm solid #c9a24a}'
     +'.tx{font-size:5.2mm;line-height:1.55;margin-top:7mm;max-width:200mm}.tx b{color:#6d1f2f}'
     +'.sg{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:flex-end;padding:0 6mm 3mm}'
-    +'.sg div{width:80mm;font-size:3.6mm;line-height:1.35}.sg .l{border-top:.4mm solid #3a0f18;padding-top:2mm}'
+    +'.sg div{width:80mm;font-size:3.6mm;line-height:1.35}.sg .l{border-top:.4mm solid #3a0f18;padding-top:2mm;position:relative}.sg .l img{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);max-height:18mm;max-width:60mm;margin-bottom:-1mm}'
     +'.sg .m{width:34mm;height:34mm;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2d27a,#c9a24a 60%,#9c7a2c);border:1.2mm double #6d1f2f;display:flex;align-items:center;justify-content:center;text-align:center;font:700 3.4mm Arial,sans-serif;color:#4a0f1c;letter-spacing:.06em;line-height:1.3}'
     +'.rf{position:absolute;bottom:15mm;left:0;right:0;text-align:center;font:3mm Arial,sans-serif;color:#8a6a70;letter-spacing:.08em}';
     return '<!doctype html><meta charset="utf-8"><title>Peer Tutor Certificate</title><style>'+css+'</style><div class="p"><div class="o"></div><div class="o2"></div><div class="in">'
     +'<div class="top">Engr. Nana Kwame Obeng-Ahenkora, Ph.D.</div><div class="rule"></div>'
     +'<h1>Certificate of Peer Tutoring</h1><div class="sm">is proudly awarded to</div><div class="nm">'+esc(c.name)+'</div>'
     +'<div class="tx">for generously giving their time as a volunteer peer tutor in <b>'+esc(c.course)+'</b>, completing <b>'+esc(c.hours)+' hours</b> of tutoring across <b>'+esc(c.sessions)+' confirmed sessions</b>, and helping fellow students learn and succeed.</div>'
-    +'<div class="sg"><div class="l"><b>Engr. Nana Kwame Obeng-Ahenkora, Ph.D.</b><br>Course Lecturer</div><div class="m">PEER<br>TUTOR<br>AWARD</div><div class="l"><b>'+esc(d)+'</b><br>Date awarded</div></div>'
+    +'<div class="sg"><div class="l">'+(c.sig&&/^data:image\/(png|jpeg);base64,/.test(c.sig)?'<img src="'+c.sig+'" alt="">':'')+'<b>Engr. Nana Kwame Obeng-Ahenkora, Ph.D.</b><br>Course Lecturer</div><div class="m">PEER<br>TUTOR<br>AWARD</div><div class="l"><b>'+esc(d)+'</b><br>Date awarded</div></div>'
     +'</div><div class="rf">Certificate reference '+esc(c.ref)+'</div></div>'+(auto?'<script>setTimeout(function(){print()},500)<\/script>':'');
   }
   window.tutorCertHtml=certHtml;
@@ -169,5 +169,25 @@
   }
   function start(){ notice(); setTimeout(notice,800); setTimeout(notice,2000); setTimeout(notice,5000); setInterval(notice,4000); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+
+  /* "Your certificate is ready" banner on the home screen once a tutor reaches the hours */
+  async function certBanner(){
+    try{
+      if(E('tutCertBanner')) return;
+      var ov=E('dashOverviewCard'); if(!ov) return;
+      var r=await call({action:'tutor_my'}); if(!r||!r.ok) return;
+      var a=(r.apps||[]).filter(function(x){ return x.canCert; })[0]; if(!a) return;
+      var k='tutorCertSeen_'+a.id; if(localStorage.getItem(k)==='1') return;
+      var d=document.createElement('div'); d.id='tutCertBanner'; d.className='tt-banner';
+      d.innerHTML='<div style="flex:1"><b>Your Peer Tutor certificate is ready</b><div style="font-size:.9rem;margin-top:2px">You completed '+esc(a.hours)+' hours in '+esc(a.course)+'. We also sent it to your email.</div><button type="button" id="tutCertGo" class="tt-b p" style="margin-top:8px">Get my certificate</button></div><button type="button" id="tutCertX" aria-label="Close" style="border:0;background:none;font-size:1.3rem;cursor:pointer">&times;</button>';
+      ov.insertBefore(d,ov.firstChild);
+      var done=function(){ try{ localStorage.setItem(k,'1'); }catch(e){} d.remove(); };
+      E('tutCertX').onclick=done;
+      E('tutCertGo').onclick=async function(){ var c=await call({action:'tutor_cert',app:a.id}); if(c&&c.ok){ done(); cert(c.cert); } else say((c&&c.error)||'Could not open it.'); };
+    }catch(e){}
+  }
+  (function(){ var s=document.createElement('style'); s.textContent='#tutCertBanner{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid #e0a14a !important;background:#fff4dc !important}#tutCertBanner,#tutCertBanner *{color:#3a0f18 !important}#tutCertBanner .tt-b.p{background:#8c2a3d !important;color:#fff !important;border-radius:999px !important;padding:9px 16px !important;border:0 !important;font-weight:700 !important}'; document.head.appendChild(s); })();
+  function startCert(){ setTimeout(certBanner,1800); setTimeout(certBanner,6000); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',startCert); else startCert();
   window.tutorOpen=function(){ try{ localStorage.setItem('tutorSeen','1'); var n=E('tutNotice'); if(n) n.remove(); }catch(e){} S.tab=S.tab||'find'; refresh(); };
 })();

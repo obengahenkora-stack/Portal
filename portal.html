@@ -799,6 +799,14 @@
       <div class="hint">Students who volunteer to tutor a course. Approve the ones you trust. Only your own courses are shown.</div>
       <div id="tutorStaffList"><div class="hint">Loading...</div></div>
       <button class="secondary" onclick="tutorStaffLoad()" style="margin-top:10px">Refresh</button>
+      <div id="tutorSigBox" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid #e6d9dc">
+        <label>Your signature on certificates</label>
+        <div class="hint">Upload a photo or scan of your signature (PNG or JPG). A white or transparent background works best. It appears on every certificate.</div>
+        <div id="tutorSigPrev" style="margin:8px 0;min-height:50px"></div>
+        <input type="file" id="tutorSigFile" accept="image/png,image/jpeg">
+        <div style="margin-top:8px"><button class="secondary" onclick="tutorSigRemove()">Remove signature</button></div>
+        <div id="tutorSigMsg" class="hint"></div>
+      </div>
     </div>
 
     <div class="card hidden" id="activityCard">
@@ -2448,6 +2456,40 @@ async function tutorStaffLoad(){
       +(a.status==='pending'?b('approve','Approve')+b('decline','Decline'):a.status==='approved'?b('remove','Remove tutor'):a.status==='declined'?b('approve','Approve instead'):'')+'</div>';
   }).join('');
 }
+
+async function tutorSigLoad(){
+  var box=document.getElementById('tutorSigBox'); if(!box) return;
+  if(!isAdmin()){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  var r=await teamApi({action:'tutor_sig_get'}), pv=document.getElementById('tutorSigPrev');
+  pv.innerHTML=(r&&r.ok&&r.sig)?'<img src="'+r.sig+'" alt="Signature" style="max-height:70px;max-width:260px;background:#fff;border:1px solid #ddd;padding:4px;border-radius:6px">':'<span class="hint">No signature uploaded yet.</span>';
+}
+async function tutorSigSave(dataUrl){
+  var m=document.getElementById('tutorSigMsg'); m.textContent='Saving...';
+  var r=await teamApi({action:'tutor_sig_set',sig:dataUrl});
+  m.textContent=(r&&r.ok)?'Saved. It will show on new certificates.':((r&&r.error)||'Could not save.');
+  tutorSigLoad();
+}
+function tutorSigRemove(){ if(confirm('Remove your signature from certificates?')) tutorSigSave(''); }
+document.addEventListener('change',function(e){
+  if(!e.target||e.target.id!=='tutorSigFile') return;
+  var f=e.target.files&&e.target.files[0]; if(!f) return;
+  var m=document.getElementById('tutorSigMsg');
+  var rd=new FileReader();
+  rd.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var sc=Math.min(1,600/im.width,220/im.height), c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(im.width*sc)); c.height=Math.max(1,Math.round(im.height*sc));
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      var out=c.toDataURL('image/png'); if(out.length>400000) out=c.toDataURL('image/jpeg',0.85);
+      tutorSigSave(out);
+    };
+    im.onerror=function(){ m.textContent='That file could not be read as an image.'; };
+    im.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+});
 async function tutorDecide(id,d){
   if(d!=='approve' && !confirm(d==='remove'?'Remove this tutor? Their open times are deleted.':'Decline this application?')) return;
   var r=await teamApi({action:'tutor_decide',id:id,decision:d});
@@ -2599,7 +2641,7 @@ async function onAuthReady(showToast){
     loadExportCourseOptions();
     loadFillCourseOptions();
 
-    if(isAdmin()||currentUserRole==='lecturer'){ document.getElementById('tutorStaffCard').classList.remove('hidden'); try{ tutorStaffLoad(); }catch(e){} }
+    if(isAdmin()||currentUserRole==='lecturer'){ document.getElementById('tutorStaffCard').classList.remove('hidden'); try{ tutorStaffLoad(); tutorSigLoad(); }catch(e){} }
     document.getElementById('rosterUploadCard').classList.remove('hidden');
     document.getElementById('signupRosterCard').classList.remove('hidden');
     document.getElementById('classCheckCard').classList.remove('hidden'); try{ fillClassCheckLists(); }catch(e){}

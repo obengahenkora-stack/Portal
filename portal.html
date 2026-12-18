@@ -2562,7 +2562,28 @@ async function tutorSigLoad(){
   box.classList.remove('hidden');
   var r=await teamApi({action:'tutor_sig_get'}), pv=document.getElementById('tutorSigPrev');
   window._tutSig=(r&&r.ok&&r.sig)||'';
+  if(window._tutSig&&!window._tutSigTried){ window._tutSigTried=true; tutorSigClean(window._tutSig,function(o,ok){ if(ok&&o&&o.length<440000&&o!==window._tutSig){ tutorSigSave(o); } }); }
   pv.innerHTML=window._tutSig?'<div class="hint" style="margin-bottom:4px">How it appears on the certificate:</div><div style="background:#fbf6ee;border:1px solid #e6d9dc;border-radius:6px;padding:10px 14px;width:260px"><div style="height:62px;display:flex;align-items:flex-end;justify-content:center"><img src="'+window._tutSig+'" alt="Signature" style="max-height:62px;max-width:200px"></div><div style="border-top:1px solid #3a0f18;margin-top:2px;padding-top:3px;font:bold 10px Georgia,serif;color:#3a0f18">Engr. Nana Kwame Obeng-Ahenkora, Ph.D.<br><span style="font-weight:normal">Course Lecturer</span></div></div>':'<span class="hint">No signature uploaded yet.</span>';
+}
+function tutorSigClean(src,cb){
+  var im=new Image();
+  im.onload=function(){
+    var sc=Math.min(1,1200/im.width,500/im.height), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(im.width*sc)); c.height=Math.max(1,Math.round(im.height*sc));
+    var x=c.getContext('2d'); x.drawImage(im,0,0,c.width,c.height);
+    var d=x.getImageData(0,0,c.width,c.height), a=d.data, x0=c.width,y0=c.height,x1=0,y1=0, changed=false;
+    for(var y=0;y<c.height;y++) for(var xx=0;xx<c.width;xx++){
+      var i=(y*c.width+xx)*4, mn=Math.min(a[i],a[i+1],a[i+2]);
+      if(a[i+3]>10 && mn>200){ if(a[i+3]>10) changed=true; a[i+3]=Math.max(0,Math.round((255-mn)*255/55)); }
+      if(a[i+3]>40){ if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(y<y0)y0=y; if(y>y1)y1=y; }
+    }
+    if(x1<=x0||y1<=y0){ cb(src,false); return; }
+    x.putImageData(d,0,0);
+    var pad=6; x0=Math.max(0,x0-pad); y0=Math.max(0,y0-pad); x1=Math.min(c.width-1,x1+pad); y1=Math.min(c.height-1,y1+pad);
+    var w=x1-x0+1, h=y1-y0+1, k=Math.min(1,600/w,220/h), o=document.createElement('canvas'); o.width=Math.max(1,Math.round(w*k)); o.height=Math.max(1,Math.round(h*k));
+    o.getContext('2d').drawImage(c,x0,y0,w,h,0,0,o.width,o.height);
+    cb(o.toDataURL('image/png'),true);
+  };
+  im.src=src;
 }
 function tutorSigRotate(deg){
   var s=window._tutSig, m=document.getElementById('tutorSigMsg'); if(!s){ m.textContent='Upload a signature first.'; return; }
@@ -2595,7 +2616,7 @@ document.addEventListener('change',function(e){
       c.width=Math.max(1,Math.round(im.width*sc)); c.height=Math.max(1,Math.round(im.height*sc));
       c.getContext('2d').drawImage(im,0,0,c.width,c.height);
       var out=c.toDataURL('image/png'); if(out.length>400000) out=c.toDataURL('image/jpeg',0.85);
-      tutorSigSave(out);
+      tutorSigClean(out,function(o,ok){ tutorSigSave(ok?o:out); });
     };
     im.onerror=function(){ m.textContent='That file could not be read as an image.'; };
     im.src=rd.result;

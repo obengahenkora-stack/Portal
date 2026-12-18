@@ -40,6 +40,7 @@
   +'html body #dashTutorCard .tt-b{background:transparent !important;color:inherit !important;border:1.5px solid #c24861 !important;border-radius:999px !important;min-height:0 !important;height:auto !important;width:auto !important;padding:9px 14px !important;font-size:.86rem !important;font-weight:600 !important;text-transform:none !important;letter-spacing:0 !important;box-shadow:none !important}'
   +'html body #dashTutorCard .tt-b.p,html body #dashTutorCard .tt-b:active{background:#8c2a3d !important;border-color:#8c2a3d !important;color:#fff !important}'
   +'html body #dashTutorCard .tt-c{border-radius:14px !important}'
+  +'#dashTutorCard .tt-note{margin-top:10px;padding:10px 12px;border-radius:10px;border-left:4px solid #e0a14a;background:rgba(224,161,74,.16);font-size:.9rem;line-height:1.4}'
   +'#dashTutorCard h3{margin:20px 0 0;font-size:1.05rem}';
   (function(){ var s=document.createElement('style'); s.textContent=CSS; document.head.appendChild(s); })();
   function ini(n){ var p=String(n||'?').trim().split(/\s+/); return ((p[0]||'?')[0]+((p.length>1&&p[p.length-1][0])||'')).toUpperCase(); }
@@ -83,6 +84,8 @@
     var h='';
     d.apps.forEach(function(a){
       h+='<div class="tt-c"><div class="tt-n">'+esc(a.course)+'</div><div style="margin-top:6px">'+tag(a.status)+'</div>';
+      if(a.reply) h+='<div class="tt-note"><b>Note from your lecturer</b><br>'+esc(a.reply)+'</div>';
+      if(a.status==='declined') h+='<div class="tt-s" style="margin-top:8px">You can apply again for a different course below.</div>';
       if(a.status==='approved'){
         var pc=Math.min(100,Math.round(a.hours/d.certHours*100));
         h+='<div class="tt-lb">'+esc(a.hours)+' of '+esc(d.certHours)+' hours for your certificate</div><div class="tt-p"><i style="width:'+pc+'%"></i></div>';

@@ -2463,7 +2463,7 @@ async function tutorStaffLoad(){
     return '<div style="border:1px solid #e6d9dc;border-radius:10px;padding:10px 12px;margin-top:8px"><b>'+escapeHtml(a.name)+'</b> ('+escapeHtml(a.idx)+', Level '+escapeHtml(a.level)+')<br>'+escapeHtml(a.course)+'<br><span class="hint">'+(a.topics?'Topics: '+escapeHtml(a.topics)+'. ':'')+(a.note?'Note: '+escapeHtml(a.note)+'. ':'')+'Status: <b>'+escapeHtml(a.status)+'</b>'+(a.status==='approved'?', '+a.hours+' h tutored':'')+'</span><br>'
       +(a.reply?'<div class="hint" style="margin-top:6px"><b>Your note:</b> '+escapeHtml(a.reply)+'</div>':'')
       +((a.status==='pending'||a.status==='declined')?'<input type="text" id="tn_'+a.id+'" maxlength="400" placeholder="Note to the student (optional)" style="width:100%;box-sizing:border-box;margin-top:8px"><button type="button" class="secondary" style="margin:6px 6px 0 0" onclick="tutorSuggest(\''+a.id+'\')">Use the flyer courses note</button>':'')
-      +(a.status==='pending'?b('approve','Approve')+b('decline','Decline'):a.status==='approved'?b('remove','Remove tutor'):a.status==='declined'?b('approve','Approve instead'):'')+'</div>';
+      +(a.status==='pending'?b('approve','Approve')+b('decline','Decline'):a.status==='approved'?b('remove','Remove tutor'):a.status==='declined'?b('decline','Send this note')+b('approve','Approve instead'):'')+'</div>';
   }).join('');
 }
 
@@ -2522,7 +2522,7 @@ document.addEventListener('change',function(e){
 });
 function tutorSuggest(id){ var i=document.getElementById('tn_'+id); if(i) i.value='Please choose one of this semester\'s courses: CIVL 151, CIVL 159, CIVL 257 or CIVL 361, then apply again.'; }
 async function tutorDecide(id,d){
-  if(d!=='approve' && !confirm(d==='remove'?'Remove this tutor? Their open times are deleted.':'Decline this application?')) return;
+  if(d!=='approve' && !(d==='decline' && document.getElementById('tn_'+id) && document.getElementById('tn_'+id).value.trim()) && !confirm(d==='remove'?'Remove this tutor? Their open times are deleted.':'Decline this application?')) return;
   var ni=document.getElementById('tn_'+id), note=ni?ni.value.trim():'';
   var r=await teamApi({action:'tutor_decide',id:id,decision:d,note:note});
   if(!r||!r.ok){

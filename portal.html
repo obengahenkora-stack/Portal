@@ -794,11 +794,32 @@
       <button class="secondary" onclick="loadPending()" style="margin-top:10px">Refresh</button>
     </div>
 
+<style id="tscCss">
+#tutorStaffCard .tsc-g{margin-top:12px}
+#tutorStaffCard .tsc-g>summary{cursor:pointer;font-weight:800;font-size:1.02rem;padding:6px 0;list-style:none}
+#tutorStaffCard .tsc-g>summary span{display:inline-block;min-width:24px;text-align:center;margin-left:6px;border-radius:999px;background:#8c2a3d;color:#fff;font-size:.78rem;padding:1px 8px}
+#tutorStaffCard .tsc-c{border:1px solid #e6d9dc;border-left:4px solid #b23a52;border-radius:14px;padding:14px 16px;margin-top:10px;background:rgba(127,127,127,.05)}
+#tutorStaffCard .tsc-h{display:flex;align-items:center;gap:12px}
+#tutorStaffCard .tsc-av{flex:none;width:42px;height:42px;border-radius:50%;background:#8c2a3d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+#tutorStaffCard .tsc-n{flex:1;min-width:0;line-height:1.25}#tutorStaffCard .tsc-n b{display:block;font-size:1.02rem}#tutorStaffCard .tsc-n span{font-size:.82rem;opacity:.7}
+#tutorStaffCard .tsc-t{flex:none;border-radius:999px;padding:3px 11px;font-size:.74rem;font-weight:800}
+#tutorStaffCard .tsc-t.w{background:rgba(224,161,74,.22);color:#a8680f}#tutorStaffCard .tsc-t.ok{background:rgba(31,138,76,.18);color:#1f7a45}#tutorStaffCard .tsc-t.no{background:rgba(192,57,43,.16);color:#b03a2e}
+#tutorStaffCard .tsc-co{font-weight:700;margin-top:10px;font-size:1.02rem}
+#tutorStaffCard .tsc-s{font-size:.85rem;opacity:.75;margin-top:3px}
+#tutorStaffCard .tsc-r{margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(224,161,74,.16);border-left:4px solid #e0a14a;font-size:.88rem}#tutorStaffCard .tsc-r b{display:block;font-size:.75rem;opacity:.75;margin-bottom:2px}
+#tutorStaffCard .tsc-in{width:100%;box-sizing:border-box;margin-top:10px}
+#tutorStaffCard .tsc-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#tutorStaffCard .tsc-b{border:1.5px solid #8c2a3d !important;background:transparent !important;color:#8c2a3d !important;border-radius:999px !important;padding:9px 16px !important;font-weight:700 !important;font-size:.88rem !important;min-height:0 !important;height:auto !important;width:auto !important;margin:0 !important;cursor:pointer;box-shadow:none !important}
+#tutorStaffCard .tsc-b.p{background:#8c2a3d !important;color:#fff !important}
+#tutorStaffCard .tsc-empty{text-align:center;padding:22px 8px;opacity:.75}#tutorStaffCard .tsc-empty b{display:block;font-size:1.05rem;margin-bottom:3px}
+#tutorStaffCard details.tsc-set{margin-top:18px;border-top:1px solid #e6d9dc;padding-top:10px}#tutorStaffCard details.tsc-set>summary{cursor:pointer;font-weight:800;padding:6px 0}
+</style>
     <div class="card hidden" id="tutorStaffCard">
       <label>Peer tutors</label>
       <div class="hint">Students who volunteer to tutor a course. Approve the ones you trust. Only your own courses are shown.</div>
       <div id="tutorStaffList"><div class="hint">Loading...</div></div>
-      <button class="secondary" onclick="tutorStaffLoad()" style="margin-top:10px">Refresh</button>
+      <button type="button" class="tsc-b" onclick="tutorStaffLoad()" style="margin-top:14px !important">Refresh</button>
+      <details class="tsc-set"><summary>Settings: courses and signature</summary>
       <div id="tutorCoursesBox" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid #e6d9dc">
         <label>Courses open for peer tutoring</label>
         <div class="hint">Students of any level can apply to tutor only these courses. If the list is empty, they can pick any of their own courses.</div>
@@ -815,6 +836,7 @@
         <div style="margin-top:8px"><button class="secondary" onclick="tutorSigRemove()">Remove signature</button></div>
         <div id="tutorSigMsg" class="hint"></div>
       </div>
+      </details>
     </div>
 
     <div class="card hidden" id="activityCard">
@@ -2457,14 +2479,26 @@ async function tutorStaffLoad(){
   var box=document.getElementById('tutorStaffList'); if(!box) return;
   var r=await teamApi({action:'tutor_staff_list'});
   if(!r||!r.ok){ box.innerHTML='<div class="hint">'+escapeHtml((r&&r.error)||'Could not load')+'</div>'; return; }
-  if(!r.apps.length){ box.innerHTML='<div class="hint">No applications yet.</div>'; return; }
-  box.innerHTML=r.apps.map(function(a){
-    var b=function(d,l){ return '<button class="secondary" style="margin:6px 6px 0 0" onclick="tutorDecide(\''+a.id+'\',\''+d+'\')">'+l+'</button>'; };
-    return '<div style="border:1px solid #e6d9dc;border-radius:10px;padding:10px 12px;margin-top:8px"><b>'+escapeHtml(a.name)+'</b> ('+escapeHtml(a.idx)+', Level '+escapeHtml(a.level)+')<br>'+escapeHtml(a.course)+'<br><span class="hint">'+(a.topics?'Topics: '+escapeHtml(a.topics)+'. ':'')+(a.note?'Note: '+escapeHtml(a.note)+'. ':'')+'Status: <b>'+escapeHtml(a.status)+'</b>'+(a.status==='approved'?', '+a.hours+' h tutored':'')+'</span><br>'
-      +(a.reply?'<div class="hint" style="margin-top:6px"><b>Your note:</b> '+escapeHtml(a.reply)+'</div>':'')
-      +((a.status==='pending'||a.status==='declined')?'<input type="text" id="tn_'+a.id+'" maxlength="400" placeholder="Note to the student (optional)" style="width:100%;box-sizing:border-box;margin-top:8px"><button type="button" class="secondary" style="margin:6px 6px 0 0" onclick="tutorSuggest(\''+a.id+'\')">Use the flyer courses note</button>':'')
-      +(a.status==='pending'?b('approve','Approve')+b('decline','Decline'):a.status==='approved'?b('remove','Remove tutor'):a.status==='declined'?b('decline','Send this note')+b('approve','Approve instead'):'')+'</div>';
-  }).join('');
+  if(!r.apps.length){ box.innerHTML='<div class="tsc-empty"><b>No applications yet</b>When students apply to tutor, they appear here.</div>'; return; }
+  var ini=function(n){ var p=String(n||'?').trim().split(/\s+/); return ((p[0]||'?')[0]+((p.length>1&&p[p.length-1][0])||'')).toUpperCase(); };
+  var btn=function(id,d,l,cls){ return '<button type="button" class="tsc-b '+(cls||'')+'" onclick="tutorDecide(\''+id+'\',\''+d+'\')">'+l+'</button>'; };
+  var card=function(a){
+    var tag=a.status==='pending'?'<span class="tsc-t w">Waiting</span>':a.status==='approved'?'<span class="tsc-t ok">Approved</span>':'<span class="tsc-t no">Declined</span>';
+    var h='<div class="tsc-c"><div class="tsc-h"><div class="tsc-av">'+escapeHtml(ini(a.name))+'</div><div class="tsc-n"><b>'+escapeHtml(a.name)+'</b><span>'+escapeHtml(a.idx)+' &middot; Level '+escapeHtml(a.level)+'</span></div>'+tag+'</div>'
+      +'<div class="tsc-co">'+escapeHtml(a.course)+'</div>'
+      +(a.topics?'<div class="tsc-s">Topics: '+escapeHtml(a.topics)+'</div>':'')
+      +(a.note?'<div class="tsc-s">Their note: '+escapeHtml(a.note)+'</div>':'')
+      +(a.status==='approved'?'<div class="tsc-s">'+a.hours+' h tutored</div>':'')
+      +(a.reply?'<div class="tsc-r"><b>Your note</b>'+escapeHtml(a.reply)+'</div>':'');
+    if(a.status==='pending'||a.status==='declined'){
+      h+='<input type="text" id="tn_'+a.id+'" maxlength="400" placeholder="Note to the student (optional)" class="tsc-in"><div class="tsc-row"><button type="button" class="tsc-b" onclick="tutorSuggest(\''+a.id+'\')">Use the flyer courses note</button></div>';
+    }
+    h+='<div class="tsc-row">'+(a.status==='pending'?btn(a.id,'approve','Approve','p')+btn(a.id,'decline','Decline'):a.status==='approved'?btn(a.id,'remove','Remove tutor'):btn(a.id,'decline','Send this note')+btn(a.id,'approve','Approve instead','p'))+'</div></div>';
+    return h;
+  };
+  var grp=function(title,list,open){ if(!list.length) return ''; return '<details class="tsc-g"'+(open?' open':'')+'><summary>'+title+' <span>'+list.length+'</span></summary>'+list.map(card).join('')+'</details>'; };
+  var P=r.apps.filter(function(a){return a.status==='pending';}), A=r.apps.filter(function(a){return a.status==='approved';}), D=r.apps.filter(function(a){return a.status==='declined';});
+  box.innerHTML=grp('Waiting for you',P,true)+grp('Approved tutors',A,!P.length)+grp('Declined',D,false)+(P.length?'':'<div class="tsc-empty" style="padding:10px 0"><b>Nothing waiting</b></div>');
 }
 
 

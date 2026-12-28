@@ -3023,6 +3023,12 @@ async function eaPick(){
   cs.value=b; document.getElementById('eaName').value=g.name;
   try{ const bin=await fetchBin(); const mx=(bin.assessmentMax||{})[amKey(g.course,g.name)]; document.getElementById('eaMax').value=mx||''; }catch(e){}
 }
+async function eaOpenFor(course,name){
+  try{ lchGo('tch','editAssessCard'); await loadEditAssess();
+    var i=_ea.groups.findIndex(function(g){return g.course===course && g.name===name;});
+    if(i>=0){ document.getElementById('eaGroup').value=String(i); await eaPick(); var n=document.getElementById('eaName'); if(n){ n.focus(); n.select(); } }
+  }catch(e){}
+}
 async function eaApply(){
   const msg=document.getElementById('eaMsg');
   if(!canUploadScores() || currentUserRole==='ta'){ msg.innerHTML='<div class="msg err">TAs cannot change uploaded scores. Ask the owner.</div>'; return; }
@@ -3891,7 +3897,7 @@ async function uploadScores(){
     const combined = existing.filter(function(r){return !_n.has(_k(r));}).concat(newRecords);
     await saveAllRecords(combined, _mxArg(assessmentName,newRecords));
     for(const _c of [...new Set(newRecords.map(r => r.course || 'General'))]) await grantMeCourse(_c);
-    msg.innerHTML = `<div class="msg ok">Uploaded ${newRecords.length} record(s) for "${assessmentName}". Total now: ${combined.length}.</div>`;
+    msg.innerHTML = `<div class="msg ok">Uploaded ${newRecords.length} record(s) for "${escapeHtml(assessmentName)}". Total now: ${combined.length}.</div>` + (currentUserRole==='ta'?'':`<button type="button" onclick='eaOpenFor(${JSON.stringify(newRecords[0].course||"General").replace(/'/g,"&#39;")},${JSON.stringify(assessmentName).replace(/'/g,"&#39;")})' style="margin-top:8px;">Rename this upload</button>`);
     document.getElementById('csvInput').value = '';
     loadRecords(); loadGradebookCourses(); loadUploadCourses(); loadEditAssess(); renderGradebook();
   }catch(e){

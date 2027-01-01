@@ -216,6 +216,29 @@ window.oeDel=async function(i){
   try{ var r=await teamApi({action:'oe_delete',id:x.id}); if(!r||!r.ok) throw new Error((r&&r.error)||'Failed'); oeInit(); }catch(e){ msg('<div class="msg err">'+esc(e.message||'error')+'</div>'); }
 };
 function addQ(type){ E.questions.push(type==='text'?{id:uid(),type:'text',text:'',marks:5,guide:''}:{id:uid(),type:'mcq',text:'',options:['','','',''],answer:0,marks:1}); }
+
+/* ---- Question bank: reuse questions from your other exams ---- */
+window.oeBank=function(){
+  sync();
+  var src=LIST.filter(function(x){ return x.id!==E.id && (x.questions||[]).length; });
+  var old=$('oeBankBox'); if(old) old.remove();
+  var o=document.createElement('div'); o.id='oeBankBox';
+  o.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';
+  var body=src.length?src.map(function(x,xi){ return '<div class="oe-box" data-bx="'+xi+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><div class="oe-h" style="margin:0">'+esc(x.title||'Untitled')+'</div><div class="oe-sub" style="margin:0">'+esc(x.course||'')+' &middot; '+x.questions.length+' questions</div></div><button type="button" class="oe-mini" onclick="oeBankAll('+xi+')">Tick all</button></div>'
+      +x.questions.map(function(q,qi){ return '<label class="oe-opt" data-t="'+esc((q.text||'').toLowerCase())+'" style="align-items:flex-start;cursor:pointer"><input type="checkbox" class="oeBk" data-x="'+xi+'" data-q="'+qi+'" style="margin-top:4px"><span style="font-size:.86rem;line-height:1.35"><b>'+(q.type==='mcq'?'MCQ':'Written')+'</b> &middot; '+(q.marks||0)+' mk &middot; '+esc(String(q.text||'').slice(0,140))+'</span></label>'; }).join('')+'</div>'; }).join(''):'<div class="oe-sub">You have no other exams with questions yet.</div>';
+  o.innerHTML='<div class="card" style="max-width:600px;width:100%;margin:auto"><h3 style="margin-top:0">Reuse questions</h3><div class="oe-sub">Tick the questions from your other exams to copy into this one. Copies are independent: changing them here does not change the old exam.</div>'
+    +'<input type="text" id="oeBkS" placeholder="Search the questions" oninput="oeBankFind(this.value)" style="margin:8px 0"><div id="oeBkList">'+body+'</div>'
+    +'<div class="oe-row" style="margin-top:12px"><button type="button" class="oe-btn s" onclick="document.getElementById(\'oeBankBox\').remove()">Cancel</button><button type="button" class="oe-btn" onclick="oeBankAdd()">Add ticked questions</button></div></div>';
+  o._src=src; document.body.appendChild(o);
+};
+window.oeBankAll=function(xi){ var b=document.querySelectorAll('.oeBk[data-x="'+xi+'"]'), on=[].some.call(b,function(c){return !c.checked;}); [].forEach.call(b,function(c){ c.checked=on; }); };
+window.oeBankFind=function(v){ v=String(v||'').toLowerCase().trim(); [].forEach.call(document.querySelectorAll('#oeBkList label[data-t]'),function(l){ l.style.display=(!v||l.getAttribute('data-t').indexOf(v)>=0)?'':'none'; }); };
+window.oeBankAdd=function(){
+  var o=$('oeBankBox'); if(!o) return; var src=o._src||[], out=[];
+  [].forEach.call(document.querySelectorAll('.oeBk:checked'),function(c){ var q=src[+c.getAttribute('data-x')].questions[+c.getAttribute('data-q')]; var n=JSON.parse(JSON.stringify(q)); n.id=uid(); out.push(n); });
+  if(!out.length){ alert('Tick at least one question.'); return; }
+  o.remove(); window.oeImportInto(out);
+};
 window.oeImportInto=function(qs){ sync(); E.questions=E.questions.filter(function(q){ return !(q.type==='mcq'&&!q.text.trim()&&!q.options.some(function(x){return x.trim();})); }); qs.forEach(function(q){ delete q._check; E.questions.push(q); }); renderEdit(); msg('<div class="msg ok">Added '+qs.length+' question'+(qs.length===1?'':'s')+'. Check them, then save or publish.</div>'); };
 window.oeSetTotal=function(){
   sync(); var T=parseFloat($('oeTot').value), L=E.questions.length, n=(E.pickN>0&&E.pickN<L)?E.pickN:L, m=$('oeTotMsg');
@@ -312,7 +335,7 @@ function renderEdit(scrollEnd){
       +'<div style="display:flex;gap:6px"><button type="button" class="oe-mini" onclick="oeMove('+i+',-1)">&uarr;</button><button type="button" class="oe-mini" onclick="oeMove('+i+',1)">&darr;</button><button type="button" class="oe-mini x" onclick="oeRemQ('+i+')">Remove</button></div></div>'
       +body+'<div style="margin-top:10px;max-width:140px"><div class="oe-l">Marks</div><input type="number" id="oeQm'+i+'" min="0" step="0.5" value="'+(q.marks==null?1:q.marks)+'"></div></div>';
   }).join('');
-  h+='<div class="oe-row"><button type="button" class="oe-btn" onclick="oeImpOpen()">Import from a document</button></div><div class="oe-row"><button type="button" class="oe-btn s" onclick="oeAddQ(\'mcq\')">+ Multiple choice</button><button type="button" class="oe-btn s" onclick="oeAddQ(\'text\')">+ Written answer</button></div>'
+  h+='<div class="oe-row"><button type="button" class="oe-btn" onclick="oeImpOpen()">Import from a document</button><button type="button" class="oe-btn s" onclick="oeBank()">Reuse from another exam</button></div><div class="oe-row"><button type="button" class="oe-btn s" onclick="oeAddQ(\'mcq\')">+ Multiple choice</button><button type="button" class="oe-btn s" onclick="oeAddQ(\'text\')">+ Written answer</button></div>'
     +'<div class="oe-row" style="margin-top:18px"><button type="button" class="oe-btn s" onclick="oeSave(false)">Save draft</button><button type="button" class="oe-btn" onclick="oeSave(true)">Publish</button><button type="button" class="oe-btn s" onclick="oeReword()">Make group versions</button></div>'
     +'<button type="button" class="oe-btn s" style="margin-top:10px" onclick="oeInit()">Close without saving</button>';
   box.innerHTML=h;

@@ -1163,7 +1163,8 @@
     <div class="card hidden" id="healthCard">
       <label>Data Health Check (owner)</label>
       <div class="hint">Looks for mistyped index numbers (O instead of 0, wrong letters, a name stuck on the number) and students with two accounts. Nothing changes until you press Fix.</div>
-      <button type="button" onclick="hcScan()" id="hcBtn" style="margin-top:8px">Scan now</button>
+      <button type="button" onclick="hcStatus()" id="hsBtn" style="margin-top:8px;margin-right:6px">Is everything working?</button><button type="button" onclick="hcScan()" id="hcBtn" style="margin-top:8px">Scan now</button>
+      <div id="hsOut" style="margin-top:12px"></div>
       <div id="hcOut" style="margin-top:12px"></div>
     </div>
     <div class="card hidden" id="dbMigrateCard">
@@ -3379,6 +3380,24 @@ async function ltRun(){
     out.innerHTML='<div style="font-weight:700;color:'+(good?'#0a7a3d':'#b4281e')+'">'+(good?'Passed':'Needs attention')+'</div><div class="hint">'+ok+' of '+N+' answered. Typical '+(med/1000).toFixed(1)+' s, slowest 1 in 20: '+(p95/1000).toFixed(1)+' s, slowest '+(mx/1000).toFixed(1)+' s. Whole test took '+((performance.now()-t0)/1000).toFixed(1)+' s.'+(bad?' Failed: '+JSON.stringify(codes):'')+'</div>';
   }catch(e){ out.textContent=e.message||'Test could not run.'; }
   btn.disabled=false;
+}
+async function hcStatus(){
+  var out=document.getElementById('hsOut'), b=document.getElementById('hsBtn'); out.innerHTML='<div class="empty">Checking...</div>'; b.disabled=true;
+  try{
+    var r=await window._bkStatus({action:'status'}); if(!r.ok) throw new Error(r.error||'Could not check');
+    var j=r.json, rows=[], t0=performance.now();
+    var good=function(ok,label,note){ rows.push('<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)"><b style="color:'+(ok?'#0a7a3d':'#b4281e')+'">'+(ok?'OK':'Check')+'</b><div><div style="font-weight:700">'+escapeHtml(label)+'</div><div class="hint" style="margin:0">'+escapeHtml(note)+'</div></div></div>'); };
+    good(j.dbMs<1500,'Database','Answers in '+j.dbMs+' ms.');
+    good(j.errors.lastHour<10,'Page errors','Last hour: '+j.errors.lastHour+'. Last 24 hours: '+j.errors.last24h+'. Last 7 days: '+j.errors.last7d+'.');
+    good(j.emailServices>0,'Email','Email services set up: '+j.emailServices+'.');
+    good(true,'Students','Student accounts: '+j.accounts+'. Phones signed up for alerts: '+j.pushDevices+'.');
+    good(true,'Use','Staff actions in the last 24 hours: '+j.actions24h+'. Attendance sessions this week: '+j.sessions7d+'.');
+    var ex='';
+    try{ var c=await fetch('https://exams-api.obengahenkora.workers.dev/',{mode:'no-cors'}); good(true,'Fast exam service','Reachable.'); }catch(e){ good(false,'Fast exam service','Could not be reached from this browser.'); }
+    var top=(j.topErrors||[]).length?'<div style="font-weight:800;margin:10px 0 4px;font-size:.88rem">Most common errors today</div>'+j.topErrors.map(function(e){ return '<div class="hint" style="margin:0 0 4px">'+e.n+' &times; '+escapeHtml(e.msg||'(no message)')+'</div>'; }).join(''):'';
+    out.innerHTML=rows.join('')+top+'<div class="hint" style="margin-top:8px">Checked just now. This only reads; nothing was changed or sent.</div>';
+  }catch(e){ out.innerHTML='<div class="msg err">'+escapeHtml(e.message||String(e))+'</div>'; }
+  b.disabled=false;
 }
 async function hcScan(){
   var out=document.getElementById('hcOut'), b=document.getElementById('hcBtn'); out.innerHTML='<div class="empty">Scanning every record...</div>'; b.disabled=true;

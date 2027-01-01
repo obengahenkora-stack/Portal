@@ -220,7 +220,7 @@ window.oesStart=async function(){
     var bio='off'; if(S.x.bioStart!==false && !window._lab){ m.innerHTML='<div class="msg ok">Confirm with your fingerprint or face...</div>'; bio=await bioCheck(); m.innerHTML='<div class="msg ok">Starting...</div>'; }
     var cam=''; try{ cam=(S.stream.getVideoTracks()[0]||{}).label||''; }catch(e){}
     var j=await _stu({action:'stu_oe_start',id:S.x.id,device:device(),code:($('oerCode')||{}).value||'',photo:ph,bio:bio,cam:cam}); _off=j.now-Date.now(); S.me=j.me||null;
-    S.q=j.questions; S.ans=j.answers||{}; S.cur=Math.min(j.cur||0,S.q.length-1); S.deadline=Date.parse(j.deadline); S.leaves=j.leaves||0; S.max=j.exam.maxLeaves; S.oneWay=j.exam.oneWay||!!qtOn(S.x); S.qT=qtOn(S.x); S.qAtSrv=(S.qT&&j.qAt)?Date.parse(j.qAt):0; if(S.qT&&j.qAt) S.cur=Math.min(S.q.length-1,Math.max(S.cur,j.qCur||0)); S.running=true; S.hiddenAt=0; S.pasteN=0;
+    S.q=j.questions; S.ans=j.answers||{}; try{ (function(){ var pp=pRead(), ks=Object.keys(pp); ks.forEach(function(k){ if(S.q.some(function(q){ return q.id===k; })){ S.ans[k]=pp[k]; S.dirty[k]=pp[k]; } }); if(ks.length) setTimeout(function(){ try{ flushNow(); }catch(e){} },1500); })(); }catch(_e){} setTimeout(netBar,500); S.cur=Math.min(j.cur||0,S.q.length-1); S.deadline=Date.parse(j.deadline); S.leaves=j.leaves||0; S.max=j.exam.maxLeaves; S.oneWay=j.exam.oneWay||!!qtOn(S.x); S.qT=qtOn(S.x); S.qAtSrv=(S.qT&&j.qAt)?Date.parse(j.qAt):0; if(S.qT&&j.qAt) S.cur=Math.min(S.q.length-1,Math.max(S.cur,j.qCur||0)); S.running=true; S.hiddenAt=0; S.pasteN=0;
     begin();
   }catch(e){ var t=e.message||'error'; m.innerHTML='<div class="msg err">'+esc(t)+'</div>'; go.disabled=false; }
 };
@@ -280,17 +280,25 @@ function render(){
   tick();
 }
 function dwFlush(){ if(!S||!S.q||!S.q[S.dwI]) { S.dwT=Date.now(); S.dwI=S.cur; return; } var q=S.q[S.dwI], n=Date.now(); S.dw=S.dw||{}; S.dw[q.id]=(S.dw[q.id]||0)+Math.min(600000,n-(S.dwT||n)); S.dwT=n; S.dwI=S.cur; }
-window.oesPick=function(k){ var q=S.q[S.cur]; S.ans[q.id]=k; S.dirty[q.id]=k; render(); saveSoon(); };
-window.oesText=function(v){ var q=S.q[S.cur]; S.ans[q.id]=v; S.dirty[q.id]=v; saveSoon(); };
+window.oesPick=function(k){ var q=S.q[S.cur]; S.ans[q.id]=k; S.dirty[q.id]=k; pAdd(q.id,k); render(); saveSoon(); netBar(); };
+window.oesText=function(v){ var q=S.q[S.cur]; S.ans[q.id]=v; S.dirty[q.id]=v; pAdd(q.id,v); saveSoon(); netBar(); };
 window.oesGo=function(i){ if(i<0||i>=S.q.length) return; dwFlush(); S.cur=i; dwFlush(); qtStart(true); render(); if(S.qT) flushNow(true); else { clearTimeout(S.navT); S.navT=setTimeout(function(){ try{ flushNow(true); }catch(e){} },1500); } window.scrollTo(0,0); var r=$('oeRun'); if(r) r.scrollTop=0; };
 /* answers are saved together every few seconds (not after every tap) so hundreds of students do not overload the server; leaving the page and submitting always save everything */
+/* unsaved answers are also kept on the phone, so closing the browser or losing the network does not lose them */
+function pKey(){ return 'ceOeP_'+(S&&S.x?S.x.id:''); }
+function pRead(){ try{ return JSON.parse(localStorage.getItem(pKey())||'{}')||{}; }catch(e){ return {}; } }
+function pWrite(o){ try{ if(Object.keys(o).length) localStorage.setItem(pKey(),JSON.stringify(o)); else localStorage.removeItem(pKey()); }catch(e){} }
+function pAdd(id,v){ var o=pRead(); o[id]=v; pWrite(o); }
+function pDone(d){ var o=pRead(); Object.keys(d).forEach(function(k){ if(JSON.stringify(o[k])===JSON.stringify(d[k])) delete o[k]; }); pWrite(o); }
+function netBar(){ var b=$('oerNet'); var on=(typeof navigator.onLine==='boolean')?navigator.onLine:true; if(!b){ var r=$('oeRun'); if(!r) return; b=document.createElement('div'); b.id='oerNet'; b.style.cssText='position:sticky;top:0;z-index:5;background:#b45309;color:#fff;padding:8px 12px;font-size:.85rem;text-align:center;display:none'; r.insertBefore(b,r.firstChild); } b.textContent='No internet. Keep answering. Your answers are saved on this phone and will be sent when the internet returns. Do not close this page.'; b.style.display=on?'none':'block'; if(on&&S&&S.running&&Object.keys(S.dirty).length) try{ flushNow(); }catch(e){} }
+if(!window._oesNetBound){ window._oesNetBound=1; window.addEventListener('online',netBar); window.addEventListener('offline',netBar); }
 function saveSoon(){ if(S.saveT) return; S.saveT=setTimeout(function(){ S.saveT=0; flushNow(); },10000); var s=$('oerSave'); if(s) s.textContent='Will save in a few seconds'; }
 if(!window._oesFlushBound){ window._oesFlushBound=1; document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden'){ try{ flushNow(); }catch(e){} } }); window.addEventListener('pagehide',function(){ try{ flushNow(); }catch(e){} }); }
 async function flushNow(force){
   if(!S||!S.running||(!Object.keys(S.dirty).length&&!force)) return; var d=S.dirty; S.dirty={};
   try{ dwFlush(); var jr=await call({action:'stu_oe_save',id:S.x.id,answers:d,cur:S.cur,dw:S.dw});
     if(jr&&jr.qAt&&S.qT&&S.running){ if(jr.qCur>S.cur){ S.cur=Math.min(S.q.length-1,jr.qCur); S.qEnd=Date.parse(jr.qAt)+S.qT*1000; render(); } else if(jr.qCur===S.cur){ S.qEnd=Date.parse(jr.qAt)+S.qT*1000; } }
-    var s=$('oerSave'); if(s) s.textContent='Saved'; }
+    pDone(d); var s=$('oerSave'); if(s) s.textContent='Saved'; }
   catch(e){ Object.keys(d).forEach(function(k){ if(!(k in S.dirty)) S.dirty[k]=d[k]; }); var s2=$('oerSave'); if(s2) s2.textContent='Connection problem. Your answers are kept and will save when it returns.'; clearTimeout(S.saveT); S.saveT=setTimeout(function(){ S.saveT=0; flushNow(); },5000); }
 }
 async function leave(kind){
@@ -488,7 +496,7 @@ window.oesFinish=function(){
 window.oesSubmit=function(){ submit('Your exam has been submitted.'); };
 async function submit(msg){
   if(!S) return; var d={}; S.q.forEach(function(z){ if(S.ans[z.id]!==undefined) d[z.id]=S.ans[z.id]; });
-  try{ dwFlush(); await call({action:'stu_oe_submit',id:S.x.id,answers:d,dw:S.dw}); finished(msg); }
+  try{ dwFlush(); await call({action:'stu_oe_submit',id:S.x.id,answers:d,dw:S.dw}); pWrite({}); finished(msg); }
   catch(e){ S.ending=false; var r=$('oeRun'); if(r) warn('Could not submit: '+(e.message||'connection problem')+'. Your answers are saved. Check your internet and press Finish again.'); }
 }
 function finished(msg){

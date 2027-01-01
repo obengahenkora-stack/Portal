@@ -1,0 +1,25 @@
+/* Staff portal, "Poster" look (design R): warm off-white, condensed capitals, flat rows, one orange accent. Light mode only. */
+html:not([data-theme="dark"]) body.lch-ok{--r-bg:#faf8f3;--r-ink:#141414;--r-mut:#6b675f;--r-line:#d9d4c8;--r-acc:#d93d00;background:var(--r-bg) !important;color:var(--r-ink)}
+html:not([data-theme="dark"]) body.lch-ok .hero{background:transparent !important;color:var(--r-ink) !important;border-bottom:1px solid var(--r-ink);padding:26px 24px 18px !important}
+html:not([data-theme="dark"]) body.lch-ok .hero *{color:inherit}
+html:not([data-theme="dark"]) body.lch-ok .hero .hero-sub{color:var(--r-acc) !important}
+html:not([data-theme="dark"]) body.lch-ok .hero h1,html:not([data-theme="dark"]) body.lch-ok .hero .title{font-family:'Anton',sans-serif !important;font-weight:400 !important;letter-spacing:.01em;color:var(--r-ink) !important}
+html:not([data-theme="dark"]) body.lch-ok .hero-tabs a,html:not([data-theme="dark"]) body.lch-ok .hero-tabs .tab-static{border-radius:0 !important;background:transparent !important;color:var(--r-mut) !important;border:1px solid var(--r-line) !important}
+html:not([data-theme="dark"]) body.lch-ok .hero-tabs .active{background:var(--r-ink) !important;color:#faf8f3 !important;border-color:var(--r-ink) !important}
+/* tool tiles become flat rows */
+html:not([data-theme="dark"]) body.lch-ok .att-group{font-family:'Anton',sans-serif;font-weight:400;font-size:1.5rem !important;letter-spacing:.02em;text-transform:uppercase;color:var(--r-ink);margin:26px 0 4px;padding-top:12px;border-top:1px solid var(--r-ink)}
+html:not([data-theme="dark"]) body.lch-ok .att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr)) !important;gap:0 28px !important}
+html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z),html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z):hover,html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z):focus,html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z):active{background:transparent !important;color:var(--r-ink) !important;border:0 !important;border-bottom:1px solid var(--r-line) !important;border-radius:0 !important;box-shadow:none !important;min-height:0 !important;padding:14px 4px !important;display:grid !important;grid-template-columns:44px 1fr;grid-template-areas:"ic tt" "ic td";column-gap:14px;row-gap:2px;align-items:center;transform:none !important}
+html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z)::after{display:none}
+html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z):hover{background:#f1ece0 !important}
+html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z) .att-ic,html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z).t-danger .att-ic,html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z).t-lab .att-ic,html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z).t-go .att-ic{grid-area:ic;background:transparent !important;border:1px solid var(--r-ink);border-radius:0 !important;color:var(--r-ink) !important;width:44px !important;height:44px !important;backdrop-filter:none}
+html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z).t-danger .att-ic{color:var(--r-acc) !important;border-color:var(--r-acc)}
+html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z) .att-tt{grid-area:tt;color:var(--r-ink) !important;font-family:'Work Sans','IBM Plex Sans',sans-serif !important;font-weight:600;font-size:1rem}
+html:not([data-theme="dark"]) body.lch-ok .att-tile:not(#z) .att-td{grid-area:td;color:var(--r-mut) !important}
+/* cards and buttons */
+html:not([data-theme="dark"]) body.lch-ok .card:not(#z){background:transparent !important;border:0 !important;border-top:1px solid var(--r-ink) !important;border-radius:0 !important;box-shadow:none !important}
+html:not([data-theme="dark"]) body.lch-ok .card:not(#z) h2,html:not([data-theme="dark"]) body.lch-ok .att-title{font-family:'Anton',sans-serif !important;font-weight:400 !important;text-transform:uppercase;letter-spacing:.02em;color:var(--r-ink) !important}
+html:not([data-theme="dark"]) body.lch-ok .card:not(#z) h2::before{display:none !important}
+html:not([data-theme="dark"]) body.lch-ok .card:not(#z)>label{font-family:'Anton',sans-serif;font-weight:400;font-size:1.3rem;letter-spacing:.02em;text-transform:uppercase;color:var(--r-ink)}
+html:not([data-theme="dark"]) body.lch-ok button:not(.att-tile:not(#z)):not(.hc-tab):not(.adm-chip):not(#z){border-radius:0 !important}
+html:not([data-theme="dark"]) body.lch-ok .navback{border-radius:0 !important}

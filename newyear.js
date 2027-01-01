@@ -18,6 +18,7 @@
     +'#nyBox .t{font-family:Georgia,"Times New Roman",serif;font-size:2.1rem;line-height:1.1;font-weight:700;color:#6b1d36;margin:0 0 6px}'
     +'#nyBox .y{font-size:.82rem;letter-spacing:.3em;font-weight:700;color:#a8864f;margin-bottom:14px}'
     +'#nyBox p{margin:0 0 10px;font-size:1rem;line-height:1.5}'
+    +'#nyBox .n{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:1.15rem;font-weight:700;color:#6b1d36;margin-top:16px}'
     +'#nyBox .s{font-size:.85rem;color:#6a4a56;margin-top:14px}'
     +'#nyBox button{margin-top:18px;border:0;border-radius:999px;background:#6b1d36;color:#fff;font:700 1rem inherit;font-family:inherit;padding:12px 34px;cursor:pointer}'
     +'#nyBox i{position:absolute;top:-12px;width:8px;height:14px;opacity:.85;animation:nyf 4s linear infinite}'
@@ -30,7 +31,7 @@
     d.innerHTML='<div class="c">'+conf+'<div class="y">2027</div><div class="t">Happy New Year!</div>'
       +'<p>Wishing you a year of good health, steady progress and great success in everything you do.</p>'
       +'<p>Thank you for being part of our Department.</p>'
-      +'<div class="s">Department of Civil and Environmental Engineering, UENR</div><button type="button" id="nyOk">Thank you</button></div>';
+      +'<div class="n">Engr. Nana Kwame Obeng-Ahenkora, Ph.D.</div><div class="s" style="margin-top:4px">Department of Civil and Environmental Engineering, UENR</div><button type="button" id="nyOk">Thank you</button></div>';
     document.body.appendChild(d);
     function close(){ if(d.parentNode) d.parentNode.removeChild(d); }
     d.querySelector('#nyOk').onclick=close;

@@ -690,7 +690,7 @@
       <select id="gradebookCourse" onchange="gbLevelClear();renderGradebook()" style="padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:0.95rem;background:var(--card);color:var(--ink);"><option value="">Select a course...</option></select>
       <div id="gbStats"></div>
       <div id="gbPendingBox"></div>
-      <div class="gb-tools"><input type="search" id="gbSearch" placeholder="Search name or index number" oninput="gbFilter()" autocomplete="off"><button type="button" onclick="downloadGradebook()">Excel &#8681;</button><button type="button" id="gbReupBtn" onclick="gbReupOpen()" style="border:2px solid #6d1f2f;color:#6d1f2f">&#10227; Re-upload</button><input type="file" id="gbReupFile" accept=".xlsx,.xls,.csv" class="hidden" onchange="gbReupPick(this)"></div><div id="gbReup" class="hidden"></div>
+      <div class="gb-tools"><input type="search" id="gbSearch" placeholder="Search name or index number" oninput="gbFilter()" autocomplete="off"><button type="button" onclick="downloadGradebook()">Excel &#8681;</button><button type="button" onclick="gbPrint()">Result sheet (PDF)</button><button type="button" id="gbReupBtn" onclick="gbReupOpen()" style="border:2px solid #6d1f2f;color:#6d1f2f">&#10227; Re-upload</button><input type="file" id="gbReupFile" accept=".xlsx,.xls,.csv" class="hidden" onchange="gbReupPick(this)"></div><div id="gbReup" class="hidden"></div>
       <div id="gradebookTable" style="overflow-x:auto"></div>
       <div id="gbOpts"></div>
       <div id="gbMsg"></div>
@@ -2372,6 +2372,21 @@ function sfZoom(n){
   const o=document.createElement('div'); o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:16px;';
   o.innerHTML=`<img src="${r.photo}" style="width:min(86vw,420px);height:min(86vw,420px);object-fit:cover;border-radius:12px;"><div style="margin-top:10px;font-weight:700">${escapeHtml(r.name||'(not on list)')}</div><div>${escapeHtml(r.idx)}</div><div style="opacity:.7;margin-top:8px;font-size:.85rem">Tap anywhere to close</div>`;
   o.onclick=function(){ o.remove(); }; document.body.appendChild(o);
+}
+function gbPrint(){
+  var t=document.getElementById('gradebookTable'); var sel=document.getElementById('gradebookCourse');
+  var course=sel&&sel.value?(sel.options[sel.selectedIndex].text||sel.value):'';
+  if(!t||!t.querySelector('table')){ alert('Choose a course first so the table shows.'); return; }
+  var c=t.cloneNode(true);
+  [].forEach.call(c.querySelectorAll('input,select,textarea'),function(i){ var s=document.createElement('span'); s.textContent=i.type==='checkbox'?(i.checked?'Yes':''):(i.value||''); i.parentNode.replaceChild(s,i); });
+  [].forEach.call(c.querySelectorAll('button,.gb-tools'),function(b){ b.remove(); });
+  [].forEach.call(c.querySelectorAll('tr'),function(r){ if(r.style.display==='none') r.remove(); });
+  var st=document.getElementById('gbPrintCss'); if(!st){ st=document.createElement('style'); st.id='gbPrintCss'; st.textContent='@media print{body.gbPrinting *{visibility:hidden!important}body.gbPrinting #gbPrintArea,body.gbPrinting #gbPrintArea *{visibility:visible!important}body.gbPrinting #gbPrintArea{position:absolute;left:0;top:0;width:100%;background:#fff;color:#000}#gbPrintArea table{border-collapse:collapse;width:100%;font-size:10px}#gbPrintArea th,#gbPrintArea td{border:1px solid #888;padding:3px 5px;text-align:left}#gbPrintArea tr{break-inside:avoid}@page{size:A4 landscape;margin:12mm}}'; document.head.appendChild(st); }
+  var a=document.getElementById('gbPrintArea'); if(a) a.remove(); a=document.createElement('div'); a.id='gbPrintArea';
+  a.innerHTML='<div style="font-family:sans-serif"><div style="font-size:16px;font-weight:700">Department of Civil and Environmental Engineering, UENR</div><div style="font-size:14px;margin:2px 0 10px">Result sheet: '+escapeHtml(course)+'</div>'+c.innerHTML+'<div style="font-family:sans-serif;font-size:10px;margin-top:14px">Printed '+new Date().toLocaleDateString('en-GB')+'. Lecturer signature: ______________________</div></div>';
+  document.body.appendChild(a); document.body.classList.add('gbPrinting');
+  var done=function(){ document.body.classList.remove('gbPrinting'); window.removeEventListener('afterprint',done); };
+  window.addEventListener('afterprint',done); setTimeout(function(){ window.print(); },100);
 }
 function sfPrint(){
   const course=document.getElementById('sfCourse').value, date=document.getElementById('sfDate').value;

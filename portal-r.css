@@ -23,3 +23,14 @@ html:not([data-theme="dark"]) body.lch-ok .card:not(#z) h2::before{display:none 
 html:not([data-theme="dark"]) body.lch-ok .card:not(#z)>label{font-family:'Anton',sans-serif;font-weight:400;font-size:1.3rem;letter-spacing:.02em;text-transform:uppercase;color:var(--r-ink)}
 html:not([data-theme="dark"]) body.lch-ok button:not(.att-tile:not(#z)):not(.hc-tab):not(.adm-chip):not(#z){border-radius:0 !important}
 html:not([data-theme="dark"]) body.lch-ok .navback{border-radius:0 !important}
+
+/* ---- inner pages: page title, back buttons, inline rounded boxes, toggles ---- */
+html:not([data-theme="dark"]) body.lch-ok .hero:not(#z) h1:not(#z){font-family:'Anton',sans-serif !important;font-weight:400 !important;font-size:3.2rem !important;letter-spacing:.01em !important;text-transform:uppercase;color:var(--r-ink) !important;line-height:1.02}
+html:not([data-theme="dark"]) body.lch-ok .navback:not(#z):not(.hidden),html:not([data-theme="dark"]) body.lch-ok .navback:not(#z):not(.hidden):hover{background:transparent !important;color:var(--r-ink) !important;border:1px solid var(--r-ink) !important;border-radius:0 !important;font-weight:600}
+html:not([data-theme="dark"]) body.lch-ok .navback:not(#z):not(.hidden):hover{background:var(--r-ink) !important;color:#faf8f3 !important}
+/* boxes, pills and selects drawn with inline styles become square */
+html:not([data-theme="dark"]) body.lch-ok [style*="border-radius"]:not([style*="50%"]):not([style*="border-radius:3px"]):not(.profile-pic){border-radius:0 !important}
+html:not([data-theme="dark"]) body.lch-ok select,html:not([data-theme="dark"]) body.lch-ok input:not([type=checkbox]):not([type=radio]),html:not([data-theme="dark"]) body.lch-ok textarea{border-radius:0 !important}
+html:not([data-theme="dark"]) body.lch-ok [style*="#f59e0b"][style*="background"]{background:var(--r-ink) !important;color:#faf8f3 !important}
+html:not([data-theme="dark"]) body.lch-ok .tsa-tabs button,html:not([data-theme="dark"]) body.lch-ok [class*="-tab"]:not(.hero-tabs):not(.tab-static){border-radius:0 !important}
+html:not([data-theme="dark"]) body.lch-ok .tsa-tabs .on,html:not([data-theme="dark"]) body.lch-ok .tsa-tabs button.active{background:var(--r-ink) !important;color:#faf8f3 !important}

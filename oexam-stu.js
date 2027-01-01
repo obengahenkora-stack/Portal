@@ -45,8 +45,8 @@ window.oesInit=async function(){
   try{
     var j=await _stu({action:'stu_oe_list'}); _off=(j.now||Date.now())-Date.now();
     var l=j.exams||[]; window._oesList=l; badge(l);
-    if(!l.length){ box.innerHTML='<div class="empty">No exams for your courses yet.</div>'; return; }
-    box.innerHTML=l.map(function(x,i){
+    if(!l.length){ box.innerHTML=testCard()+'<div class="empty">No exams for your courses yet.</div>'; return; }
+    box.innerHTML=testCard()+l.map(function(x,i){
       var now=Date.now()+_off, st=Date.parse(x.start), en=Date.parse(x.end), cls='', act='';
       if(x.state==='submitted'){ cls=' done'; act='<div class="oes-sub" style="margin-top:12px"><b>Submitted</b> '+esc(fmt(x.submittedAt))+'.'+(x.result?'</div><div class="oes-sub" style="margin-top:10px;font-size:1.1rem"><b>Your score: '+x.result.score+' / '+x.result.total+'</b>'+(x.result.pending?' <span style="font-size:.8rem">(some written answers are not marked yet)</span>':'')+(x.result.comment?'<div style="margin-top:6px;font-size:.85rem">Lecturer: '+esc(x.result.comment)+'</div>':'')+'</div>':' Your result will appear when your lecturer releases it.</div>'); }
       else if(x.state==='in_progress'){ cls=' go'; act='<button type="button" class="oes-btn" onclick="oesOpen('+i+')">Continue exam</button>'; }
@@ -56,6 +56,30 @@ window.oesInit=async function(){
       return '<div class="oes-card'+cls+'"><div class="oes-nm">'+esc(x.title)+'</div><div class="oes-sub">'+esc(x.course)+'</div><div class="oes-chips"><span class="oes-chip">'+esc(fmt(x.start))+' to '+esc(fmt(x.end))+'</span><span class="oes-chip g">'+x.durationMin+' min</span><span class="oes-chip g">'+x.nQ+' questions</span></div>'+act+'</div>';
     }).join('');
   }catch(e){ box.innerHTML='<div class="empty">Could not load ('+esc(e.message||'error')+')</div>'; }
+};
+
+/* ---------- practice check: try the phone, camera and network before the real exam (nothing is saved or sent) ---------- */
+function testCard(){ return '<div class="oes-card" id="oesTest"><div class="oes-nm">Test your phone before the exam</div><div class="oes-sub">A one-minute check of your camera, internet and browser. Nothing is saved and nothing is sent to anyone.</div><div id="oesTestOut"></div><button type="button" class="oes-btn" style="margin-top:12px" onclick="oesTest()">Start the check</button></div>'; }
+window.oesTest=async function(){
+  var out=$('oesTestOut'); if(!out) return;
+  var rows=[], add=function(ok,t,why){ rows.push('<div style="display:flex;gap:8px;margin-top:8px"><b style="color:'+(ok===true?'#16a34a':ok===false?'#dc2626':'#b45309')+'">'+(ok===true?'OK':ok===false?'Fix':'Note')+'</b><div>'+t+(why?'<div class="oes-sub" style="margin:2px 0 0">'+why+'</div>':'')+'</div></div>'); out.innerHTML=rows.join(''); };
+  out.innerHTML='<div class="oes-sub" style="margin-top:10px">Checking...</div>';
+  var ua=navigator.userAgent, okB=/Chrome|CriOS|Safari/i.test(ua)&&!/FBAN|FBAV|Instagram|Line\//i.test(ua);
+  add(okB,'Browser','Use Chrome or Safari, not a browser inside another app (Facebook, Instagram, WhatsApp link).');
+  add(!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),'Camera is available to this browser','If this fails, open the portal in Chrome or Safari.');
+  try{
+    var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false});
+    var v=document.createElement('video'); v.muted=true; v.playsInline=true; v.srcObject=st; v.style.cssText='width:140px;border-radius:10px;margin-top:8px;display:block;transform:scaleX(-1)'; await v.play().catch(function(){});
+    await new Promise(function(r){ setTimeout(r,800); });
+    var c=document.createElement('canvas'); c.width=32; c.height=24; var g=c.getContext('2d'); g.drawImage(v,0,0,32,24); var d=g.getImageData(0,0,32,24).data, s=0; for(var i=0;i<d.length;i+=4) s+=(d[i]+d[i+1]+d[i+2])/3; var br=s/(d.length/4);
+    add(true,'Camera works','You should see yourself below. Sit facing a light, not with a window behind you.');
+    add(br>55?true:false,'Light on your face: '+(br>55?'good':'too dark'),br>55?'':'Move to a brighter place so the camera can see your face.');
+    out.appendChild(v); setTimeout(function(){ try{ st.getTracks().forEach(function(t){t.stop();}); }catch(e){} },8000);
+  }catch(e){ add(false,'Camera could not start','Allow the camera for this site in your browser settings ('+(e&&e.name==='NotAllowedError'?'permission was denied':'no camera found')+'), then try again.'); }
+  try{ var t0=performance.now(); var r=await fetch('manifest.json?t='+Date.now(),{cache:'no-store'}); await r.text(); var ms=Math.round(performance.now()-t0); add(ms<1500?true:ms<4000?null:false,'Internet speed: '+(ms<1500?'good':ms<4000?'slow':'very slow'),ms<1500?'':'A weak signal can interrupt the exam. Move to a place with better signal or use Wi-Fi.'); }
+  catch(e){ add(false,'Could not reach the portal','Check your internet connection.'); }
+  try{ if(navigator.getBattery){ var b=await navigator.getBattery(); var pc=Math.round(b.level*100); add(pc>=40||b.charging?true:null,'Battery '+pc+'%'+(b.charging?' (charging)':''),pc>=40||b.charging?'':'Charge your phone, or plug it in, before a long exam.'); } else add(null,'Battery','Charge your phone, or plug it in, before the exam.'); }catch(e){}
+  add(null,'Before the exam','Turn off notifications, close other apps, and sit in a quiet, well-lit place. Do not use a screenshot or screen-recording app.');
 };
 function badge(l){
   var n=l.filter(function(x){ var now=Date.now()+_off; return x.state!=='submitted' && now>=Date.parse(x.start) && now<=Date.parse(x.end); }).length;

@@ -97,7 +97,7 @@ window.oeRender=function(){
   } else if(TAB==='se'){
     h+='<div class="oe-sw"><div>Record in the Gradebook out of<small>Scores are scaled to this total, for example 30 questions recorded out of 15. Students\' exam tile still shows the raw score.</small></div><input type="number" id="oeGbOut" min="1" max="1000" step="0.5" style="width:90px;flex:0 0 90px" value="'+esc(gbOutGet(ex.id,S.tot))+'" onchange="gbOutSet()"></div>'
     +'<div class="oe-sw"><div>Release results to students<small>They see score and comment on their Exams tile.</small></div><button type="button" class="oe-tg'+(ex.released?' on':'')+'" onclick="oeRelease('+(ex.released?'false':'true')+')"><i></i></button></div>'
-    +'<div class="rvh-act"><button type="button" class="oe-mini" onclick="oeIntegrity()">Integrity check</button>'+(ex.hasPhotos?'<button type="button" class="oe-mini x" onclick="oePurge()">Delete photos</button>':'')+'</div><div id="oeIntegrity"></div>';
+    +'<div class="rvh-act"><button type="button" class="oe-mini" onclick="oeIntegrity()">Integrity check</button><button type="button" class="oe-mini" onclick="oeAnalysis()">Question analysis</button>'+(ex.hasPhotos?'<button type="button" class="oe-mini x" onclick="oePurge()">Delete photos</button>':'')+'</div><div id="oeIntegrity"></div><div id="oeAnalysis"></div>';
   } else {
     h+='<div class="oe-row" style="margin-top:2px"><select id="rvFil" onchange="oeFilter(this.value)" style="flex:1 1 auto"><option value="">Show: everyone</option><option value="p:cancel">Proposed for cancellation</option><option value="p:review">Needs review</option><option value="l:VS">Very serious</option><option value="l:S">Serious</option><option value="l:H">High</option><option value="l:M">Medium</option><option value="l:L">Low</option><option value="s:toreview">To review</option><option value="s:cleared">Cleared</option><option value="s:confirmed">Has confirmed flags</option><option value="l:">No confirmed flags</option><option value="v:1">Referred to viva</option><option value="f:1">Has a Final mark</option></select></div>';
     rows.sort(function(a,b){return String(a.name).localeCompare(String(b.name));});
@@ -154,6 +154,38 @@ async function gbSync(add){
 }
 
 /* ---- Integrity check: missing photos, unusually fast finishes, and students with matching wrong answers ---- */
+
+/* ---- Question analysis: how each question went, and which ones may be too hard, too easy or unclear ---- */
+window.oeAnalysis=async function(){
+  var box=$('oeAnalysis'); if(!box||!D) return;
+  var rows=D.rows.filter(function(r){return r.submittedAt;}), ex=D.exam;
+  if(rows.length<3){ box.innerHTML='<div class="rv-warn">Need at least 3 submitted attempts for a useful analysis.</div>'; return; }
+  box.innerHTML='<div class="rv-q">Reading answers... <span id="oeAnP">0</span> / '+rows.length+'</div>';
+  var att=[], i=0, done=0, fail=0;
+  async function worker(){ while(i<rows.length){ var r=rows[i++]; try{ var j=await api({action:'oe_attempt',id:ex.id,email:r.email}); att.push({r:r,items:j.attempt.items||[]}); }catch(e){ fail++; } done++; var p=$('oeAnP'); if(p) p.textContent=done; } }
+  await Promise.all([worker(),worker(),worker(),worker(),worker()]);
+  var Q={}, order=[];
+  att.forEach(function(a){ a.items.forEach(function(it){
+    var q=Q[it.id]; if(!q){ q=Q[it.id]={id:it.id,type:it.type,text:it.text,marks:it.marks||0,n:0,right:0,blank:0,gs:0,gn:0,ch:{},opts:it.options||[],correct:it.correct}; order.push(it.id); }
+    if(it.type==='mcq'){ q.n++; if(it.chosen==null) q.blank++; else if(it.right) q.right++; else q.ch[it.chosen]=(q.ch[it.chosen]||0)+1; }
+    else { q.n++; if(it.grade!=null){ q.gn++; q.gs+=Number(it.grade)||0; } else if(!String(it.answer||'').trim()) q.blank++; }
+  }); });
+  var tag=function(t,c){ return '<span class="rv-lv" style="background:'+c+'">'+t+'</span>'; };
+  var rowsH=order.map(function(id,k){ var q=Q[id], pct, note='', tg='';
+    if(q.type==='mcq'){ pct=q.n?Math.round(q.right/q.n*100):0;
+      var top=Object.keys(q.ch).sort(function(a,b){return q.ch[b]-q.ch[a];})[0];
+      if(top!==undefined && q.ch[top]>q.right && q.ch[top]>=3) note='Most students chose <b>'+esc(String(q.opts[top]||'').slice(0,60))+'</b> ('+q.ch[top]+'), not the marked answer. Check the question and the answer key.';
+      else if(top!==undefined) note='Most common wrong choice: '+esc(String(q.opts[top]||'').slice(0,60))+' ('+q.ch[top]+').'; }
+    else { pct=q.gn&&q.marks?Math.round(q.gs/q.gn/q.marks*100):null; note=q.gn?('Average mark '+rnd(q.gs/q.gn)+' of '+q.marks+' ('+q.gn+' marked).'):'Not marked yet.'; }
+    if(pct!=null){ tg=pct<30?tag('Very hard','#dc2626'):pct<50?tag('Hard','#ea580c'):pct>90?tag('Very easy','#0d9488'):''; }
+    if(q.blank>=Math.max(3,q.n*0.25)) note+=' '+q.blank+' left it blank.';
+    return '<div class="rv-q"><div class="oe-sub" style="margin:0">Q'+(k+1)+' &middot; '+(q.type==='mcq'?'Multiple choice':'Written')+' &middot; '+q.marks+' mark'+(q.marks===1?'':'s')+' &middot; '+q.n+' answers</div>'
+     +'<div style="font-weight:600;margin:4px 0 8px;overflow-wrap:anywhere">'+esc(String(q.text||'').slice(0,160))+'</div>'
+     +(pct!=null?'<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;height:10px;border-radius:6px;background:rgba(127,127,127,.2);overflow:hidden"><div style="width:'+pct+'%;height:100%;background:#0d9488"></div></div><b>'+pct+'%</b> '+tg+'</div>':'')
+     +(note?'<div class="oe-sub" style="margin:8px 0 0">'+note+'</div>':'')+'</div>'; }).join('');
+  var hard=order.filter(function(id){var q=Q[id];return q.type==='mcq'&&q.n&&q.right/q.n<0.3;}).length;
+  box.innerHTML='<div class="rv-q"><b>Question analysis</b><div class="oe-sub" style="margin:4px 0 0">'+att.length+' submitted attempts read'+(fail?' ('+fail+' could not be read)':'')+'. The bar shows the share of students who got the question right (multiple choice) or the average mark (written). '+(hard?hard+' multiple choice question'+(hard===1?' is':'s are')+' below 30%. Check that the answer key is right.':'')+'</div></div>'+rowsH;
+};
 window.oeIntegrity=async function(){
   var box=$('oeIntegrity'); if(!box||!D) return;
   var rows=D.rows.filter(function(r){return r.submittedAt&&r.startedAt;}), ex=D.exam;

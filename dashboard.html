@@ -803,6 +803,7 @@ html.sh-pre #shLoad{display:block}
       <div class="ov-links" id="ovLinks">
         <button class="ov-link" data-go="dashLectureHall"><i>&#128218;</i><b>Lecture Hall</b><span id="ovsHall">Notes, videos and syllabus</span></button>
         <button class="ov-link" data-go="dashChatCard"><i>&#128172;</i><b>Chat <span id="dashChatBadge2" style="display:none;background:#f43f5e;color:#fff;border-radius:999px;font-size:.68rem;font-weight:700;padding:1px 7px;margin-left:4px"></span></b><span>Message classmates and staff</span></button>
+        <button class="ov-link" data-go="dashProgressCard"><i>&#128200;</i><b>My Progress</b><span>Scores and attendance by course</span></button>
         <button class="ov-link" data-go="dashScoresCard"><i>&#127942;</i><b>My Scores</b><span id="ovsScores">View your results</span></button>
         <button class="ov-link" data-go="dashAttCard"><i>&#9989;</i><b>My Attendance</b><span id="ovsAtt">View your attendance</span></button>
         <button class="ov-link" data-go="dashAssignCard"><i>&#128204;</i><b>Assignments</b><span>Coursework and deadlines</span></button>
@@ -820,6 +821,12 @@ html.sh-pre #shLoad{display:block}
       <div style="font-size:0.85rem;color:var(--muted);margin-bottom:10px;">Notes, announcements, videos and syllabus from your lecturers.</div>
       <select id="dlhCourse" onchange="renderDashHall()" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font-size:0.95rem;margin-bottom:12px;"></select>
       <div id="dlhBody"><div class="empty">Loading...</div></div>
+    </div>
+
+    <div class="card dash-sec" id="dashProgressCard">
+      <h2>My Progress</h2>
+      <div style="font-size:0.85rem;color:var(--muted);margin-bottom:10px;">Your scores and attendance, course by course.</div>
+      <div id="dashProgress"><div class="empty">No data.</div></div>
     </div>
 
     <div class="card dash-sec" id="dashScoresCard">
@@ -2042,6 +2049,34 @@ async function loadDashboard(skipLock){
     document.getElementById('ovAttendance').textContent = overallAttPct !== null ? overallAttPct + '%' : '–';
 
     document.getElementById('ovReports').textContent = myReports.length;
+    // ----- My Progress (per course: score % and attendance %) -----
+    try{
+      const pg=document.getElementById('dashProgress');
+      const byC={};
+      const ensure=c=>byC[c]||(byC[c]={c:c,sp:[],att:null,n:0,a:0});
+      _avgSrc.forEach(r=>{ const c=_bsO(r.course||'General'); const e=ensure(c); const s=parseFloat(r.score); const mx=parseFloat(_amO[c.toLowerCase()+'|'+String(r.assessmentName||'Untitled').trim().toLowerCase()]); if(!isNaN(s)&&mx>0) e.sp.push(Math.min(100,s/mx*100)); });
+      myCourses.forEach(course=>{ const cs=attendanceRecords.filter(a=>a.course===course); if(!cs.length) return; const e=ensure(_bsO(course)); const att=cs.filter(a=>(a.present||[]).some(_isMe)).length; const ex=cs.filter(a=>!(a.present||[]).some(_isMe)&&(a.excused||[]).some(_isMe)).length; e.a+=att; e.n+=cs.length-ex; });
+      const list=Object.keys(byC).map(k=>byC[k]).filter(e=>e.sp.length||e.n>0).sort((x,y)=>x.c.localeCompare(y.c));
+      if(!list.length){ pg.innerHTML='<div class="empty">Nothing to show yet. Your scores and attendance will appear here.</div>'; }
+      else{
+        const bar=(p,col)=>'<div style="height:8px;background:var(--line);border-radius:6px;overflow:hidden"><div style="height:100%;width:'+Math.max(0,Math.min(100,p))+'%;background:'+col+'"></div></div>';
+        pg.innerHTML=list.map(e=>{
+          const sc=e.sp.length?Math.round(e.sp.reduce((a,b)=>a+b,0)/e.sp.length):null;
+          const ap=e.n>0?Math.round(e.a/e.n*100):null;
+          const sCol=sc===null?'var(--muted)':(sc>=50?'var(--ok)':'var(--danger)');
+          const aCol=ap===null?'var(--muted)':(ap>=75?'var(--ok)':(ap>=50?'var(--gold-dark)':'var(--danger)'));
+          let tip='';
+          if(ap!==null&&ap<75) tip='Your attendance is below 75%. Try not to miss more classes.';
+          else if(sc!==null&&sc<50) tip='Your scores are below 50% so far. Ask your lecturer or a peer tutor for help.';
+          else if(sc!==null||ap!==null) tip='You are on track here.';
+          return '<div class="report-item"><div class="report-course">'+escapeHtml(e.c)+'</div>'
+            +'<div style="display:flex;justify-content:space-between;font-size:.85rem;margin-top:6px"><span>Scores</span><b>'+(sc===null?'no scores yet':sc+'%')+'</b></div>'+(sc===null?'':bar(sc,sCol))
+            +'<div style="display:flex;justify-content:space-between;font-size:.85rem;margin-top:8px"><span>Attendance</span><b>'+(ap===null?'no classes yet':ap+'% ('+e.a+' of '+e.n+')')+'</b></div>'+(ap===null?'':bar(ap,aCol))
+            +(tip?'<div class="hint" style="margin-top:8px">'+tip+'</div>':'')+'</div>';
+        }).join('');
+      }
+    }catch(e){ console.warn('progress',e); }
+
 
     resultsDiv.classList.remove('hidden');
     msg.innerHTML = '';

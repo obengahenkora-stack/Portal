@@ -38,6 +38,24 @@ body.lock>*:not(#cover):not(#petals):not(script):not(style){display:none}
 #ytp.over{pointer-events:auto;opacity:.02}
 #skipMusic{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;display:none;border:1px solid #fff;background:rgba(11,42,122,.7);color:#fff;border-radius:999px;padding:9px 16px;font:500 .8rem Jost,sans-serif;cursor:pointer}
 #nextBtn{position:fixed;top:12px;right:64px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid #ffe9a8;background:rgba(11,42,122,.75);color:#ffe9a8;font-size:1.1rem;cursor:pointer;display:none}#nextBtn.on{display:block}
+.seal{position:absolute;left:50%;bottom:7%;width:74px;height:74px;margin-left:-37px;pointer-events:none}
+.seal i{position:absolute;inset:0;display:block;border-radius:46% 54% 50% 50%/52% 46% 54% 48%;background:radial-gradient(circle at 35% 30%,#4a74e6,#1b3a94 55%,#0b2a7a);box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 0 0 5px rgba(255,233,168,.55);transition:transform .7s cubic-bezier(.5,0,.3,1),opacity .7s}
+.seal i:before{content:"";position:absolute;inset:14px;border:2px solid rgba(255,233,168,.8);border-radius:50%}
+.seal svg{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;color:#ffe9a8}
+.seal .a{clip-path:inset(0 50% 0 0)}.seal .b{clip-path:inset(0 0 0 50%)}
+#book.crack .seal .a{transform:translate(-26px,14px) rotate(-28deg);opacity:0}
+#book.crack .seal .b{transform:translate(26px,18px) rotate(30deg);opacity:0}
+#book.crack .seal{animation:shake .25s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.cf{position:fixed;top:-20px;z-index:90;width:10px;height:14px;pointer-events:none;animation:cfall linear forwards}
+@keyframes cfall{to{transform:translate3d(var(--cx),105vh,0) rotate(var(--cr))}}
+html.anim .kente{clip-path:inset(0 100% 0 0);transition:clip-path 1.4s cubic-bezier(.6,.05,.2,1)}
+html.anim .kente.in{clip-path:inset(0 0 0 0)}
+html.anim .adkrow svg{stroke-dasharray:200;stroke-dashoffset:200}
+html.anim .adkrow.in svg{animation:draw 1.8s ease-out forwards}
+html.anim .adkrow.in svg:nth-child(2){animation-delay:.15s}html.anim .adkrow.in svg:nth-child(3){animation-delay:.3s}html.anim .adkrow.in svg:nth-child(4){animation-delay:.45s}html.anim .adkrow.in svg:nth-child(5){animation-delay:.6s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){html.anim .kente{clip-path:none}html.anim .adkrow svg{stroke-dashoffset:0}.cf{display:none}}
 #musicBtn{position:fixed;top:12px;right:12px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid #ffe9a8;background:rgba(11,42,122,.75);color:#ffe9a8;font-size:1.2rem;cursor:pointer;display:none}
 #musicBtn.on{display:block}#musicBtn.off{opacity:.55}
 .adk{display:block;margin:0 auto 10px;width:74px;height:32px}
@@ -154,7 +172,8 @@ window.INVITE={
   </div>
   <button id="book" type="button" aria-label="Tap the book to open the invitation">
     <div class="cv">
-      <div class="front"><div class="mono script" style="font-size:4.6rem">C &amp; A</div><div class="adkrow" style="color:#ffe9a8;margin:8px 0 6px"><svg><use href="#a-ak"/></svg><svg><use href="#a-nk"/></svg><svg><use href="#a-ah"/></svg></div><div class="serif" style="letter-spacing:.3em;font-size:.95rem">WEDDING INVITATION</div></div>
+      <div class="front"><div class="mono script" style="font-size:4.6rem">C &amp; A</div><div class="adkrow" style="color:#ffe9a8;margin:8px 0 6px"><svg><use href="#a-ak"/></svg><svg><use href="#a-nk"/></svg><svg><use href="#a-ah"/></svg></div><div class="serif" style="letter-spacing:.3em;font-size:.95rem">WEDDING INVITATION</div>
+        <div class="seal" aria-hidden="true"><i class="a"><svg><use href="#a-ak"/></svg></i><i class="b"><svg><use href="#a-ak"/></svg></i></div></div>
       <div class="back"></div>
     </div>
   </button>
@@ -301,7 +320,7 @@ if(!reduce)for(var i=0;i<16;i++){var s=document.createElement('span');s.classNam
 /* book */
 var bk=$('book');
 function openBook(){if(bk.classList.contains('open'))return;bk.classList.add('open');$('names').classList.add('show');$('hint').style.display='none';setTimeout(function(){document.body.classList.remove('lock');bk.style.display='none';$('scrollhint').style.display='block'},1500)}
-bk.addEventListener('click',openBook);
+var cracked=false;bk.addEventListener('click',function(){if(cracked||bk.classList.contains('open'))return;cracked=true;if(reduce){openBook();return}bk.classList.add('crack');$('hint').style.display='none';setTimeout(openBook,650)});
 var bgm=$('bgm'),mb=$('musicBtn');
 if(I.youtube&&I.youtube.length&&!I.music){
  var ids=[].concat(I.youtube),yp=null,yReady=false;
@@ -320,7 +339,8 @@ if(I.music){bgm.src=I.music;mb.classList.add('on');bk.addEventListener('click',f
 /* tassel */
 var sc=$('scroll'),tl=$('tassel'),full=170,start=null,revealed=false;
 function setH(h){sc.style.height=Math.max(0,Math.min(full,h))+'px'}
-function reveal(){revealed=true;sc.classList.remove('drag');setH(full);$('pullhint').style.display='none';if(validDate()){$('cd').classList.add('on');tick()}$('calrow').style.display=validDate()?'flex':'none'}
+function confetti(){if(reduce)return;var cols=['#5fd4d0','#14a3a0','#2a4fc0','#ffe9a8','#f7a8c4','#ffffff','#1b3a94'];for(var i=0;i<70;i++){var c=document.createElement('span');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];c.style.setProperty('--cx',(Math.random()*160-80)+'px');c.style.setProperty('--cr',(Math.random()*900-450)+'deg');c.style.animationDuration=(2.2+Math.random()*2)+'s';c.style.animationDelay=(Math.random()*.5)+'s';if(i%3==0)c.style.borderRadius='50%';document.body.appendChild(c);(function(e){setTimeout(function(){e.remove()},5200)})(c)}}
+function reveal(){revealed=true;confetti();sc.classList.remove('drag');setH(full);$('pullhint').style.display='none';if(validDate()){$('cd').classList.add('on');tick()}$('calrow').style.display=validDate()?'flex':'none'}
 tl.addEventListener('pointerdown',function(e){start=e.clientY;sc.classList.add('drag');tl.setPointerCapture(e.pointerId)});
 tl.addEventListener('pointermove',function(e){if(start===null||revealed)return;setH(e.clientY-start)});
 function end(e){if(start===null)return;var moved=Math.abs(e.clientY-start);start=null;if(revealed)return;if(parseFloat(sc.style.height||0)>full*.45||moved<6)reveal();else{sc.classList.remove('drag');setH(0)}}
@@ -353,6 +373,8 @@ if(I.rsvp&&I.rsvp.length){$('rsvpbox').style.display='block';I.rsvp.forEach(func
 var pat=['a-nk','a-ak','a-ah','a-sk','a-nk'];
 document.querySelectorAll('.lbl').forEach(function(l,ix){if(l.closest('#cover,#names,.foot'))return;var r=document.createElement('div');r.className='adkrow';pat.forEach(function(id){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');var u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#'+id);s.appendChild(u);r.appendChild(s)});l.parentNode.insertBefore(r,l)});
 document.querySelectorAll('.card').forEach(function(c,ix){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','ck');var u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#'+['a-nk','a-ak'][ix%2]);s.appendChild(u);c.insertBefore(s,c.firstChild)});
+/* weave and draw-in animations */
+if('IntersectionObserver' in window&&!reduce){document.documentElement.classList.add('anim');var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.2});document.querySelectorAll('.kente,.adkrow').forEach(function(e){io.observe(e)})}
 /* photos + gallery */
 var pa=document.querySelectorAll('.arch');
 [I.photos.groom,I.photos.bride].forEach(function(src,i){if(src&&pa[i]){var im=document.createElement('img');im.src=src;im.alt=i?I.brideFull:I.groomFull;pa[i].textContent='';pa[i].appendChild(im)}});

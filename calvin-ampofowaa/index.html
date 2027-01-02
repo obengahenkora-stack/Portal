@@ -114,7 +114,7 @@ window.INVITE={
   groomFull:"Calvin Ntim", brideFull:"Ampofowaa-Ahenkora Yaa",
   date:"2027-02-27T00:00:00",
   surprise:"Thank you for being part of our story. Your love and presence will make our day complete. See you there! With love, Calvin and Ampofowaa",
-  weather:{lat:7.33,lon:-2.32,place:"Sunyani",showWithinDays:10},
+  weather:{lat:7.33,lon:-2.32,place:"Sunyani",showWithinDays:14},
   startDate:"2027-01-02",   /* day the heart starts filling */
   dateText:"Saturday, 27th February 2027",
   ceremonyVenue:"Mr Ahenkora's Residence",
@@ -319,7 +319,7 @@ window.INVITE={
 <section id="scratchsec" class="sec"><div class="lbl">A little surprise</div><h2>Scratch to reveal</h2><div id="scr"><div class="msg" id="scrmsg"></div><canvas id="scrc"></canvas></div></section>
 <section id="giftsec" class="sec" style="display:none;padding-top:10px"><div class="lbl">With gratitude</div><h2>Gifts</h2><p class="serif" style="max-width:320px;margin:0 auto 14px;font-size:1.15rem;color:var(--mut)">Your presence is our greatest gift. If you wish to bless us further, you may use:</p><div class="gift"><div class="serif" id="gname" style="font-size:1.2rem;color:var(--green)"></div><div id="gnet" style="color:var(--mut)"></div><div class="serif" id="gnum" style="font-size:1.6rem;color:var(--ink);margin:6px 0"></div><button class="btn" id="gcopy" type="button">Copy number</button></div></section>
 <section id="tagsec" class="sec" style="padding-top:10px"><div class="lbl">Share the joy</div><div class="serif" style="font-size:1.15rem;color:var(--mut)">Post your photos with our hashtag</div><div class="tag" id="tagtxt"></div><button class="btn" id="tcopy" type="button">Copy hashtag</button><div id="tout" style="font-size:.85rem;color:var(--mut);margin-top:8px"></div></section>
-<section id="wxsec" class="sec"><div class="lbl">The big day</div><h2>Weather forecast</h2><div class="wx" id="wx"></div></section>
+<section id="wxsec" class="sec"><div class="lbl">Sunyani</div><h2>Weather</h2><div class="wx" id="wx"></div></section>
 <!-- ===== 6. RSVP + footer ===== -->
 <style>
 #rsvp{padding:10px 22px 50px;text-align:center}
@@ -423,9 +423,13 @@ c.addEventListener('pointermove',function(e){if(!down)return;var p=pos(e);scratc
 function up(){down=false;check()}
 c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
 })();
-/* weather (only close to the date) */
-(function(){var W=I.weather;if(!W||!validDate())return;var days=(Date.parse(I.date)-Date.now())/86400000;if(days>W.showWithinDays||days<-1)return;
-var day=I.date.slice(0,10);fetch('https://api.open-meteo.com/v1/forecast?latitude='+W.lat+'&longitude='+W.lon+'&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Africa%2FAccra&start_date='+day+'&end_date='+day).then(function(r){return r.json()}).then(function(j){var d=j.daily;if(!d||!d.time||!d.time.length)return;var hi=Math.round(d.temperature_2m_max[0]),lo=Math.round(d.temperature_2m_min[0]),rain=d.precipitation_probability_max[0];var tip=rain>=50?'Rain is likely. Bring an umbrella.':rain>=25?'A chance of rain. A light umbrella may help.':'Mostly dry. Enjoy the day.';var b=document.createElement('b');b.textContent=hi+'\u00b0C high, '+lo+'\u00b0C low';var a=document.createElement('div');a.textContent=W.place+'. Chance of rain: '+rain+'%';var t=document.createElement('div');t.style.cssText='color:var(--mut);margin-top:6px';t.textContent=tip;$('wx').appendChild(b);$('wx').appendChild(a);$('wx').appendChild(t);$('wxsec').style.display='block'}).catch(function(){})})();
+/* weather: forecast for the day when in range, otherwise today's weather */
+(function(){var W=I.weather;if(!W)return;var days=validDate()?(Date.parse(I.date)-Date.now())/86400000:999;var near=days<=W.showWithinDays&&days>=-1;
+function box(){$('wxsec').style.display='block'}
+function line(t,st){var d=document.createElement('div');if(st)d.style.cssText=st;d.textContent=t;$('wx').appendChild(d);return d}
+if(near){var day=I.date.slice(0,10);fetch('https://api.open-meteo.com/v1/forecast?latitude='+W.lat+'&longitude='+W.lon+'&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Africa%2FAccra&start_date='+day+'&end_date='+day).then(function(r){return r.json()}).then(function(j){var d=j.daily;if(!d||!d.time||!d.time.length)return;var hi=Math.round(d.temperature_2m_max[0]),lo=Math.round(d.temperature_2m_min[0]),rain=d.precipitation_probability_max[0];var tip=rain>=50?'Rain is likely. Bring an umbrella.':rain>=25?'A chance of rain. A light umbrella may help.':'Mostly dry. Enjoy the day.';var b=document.createElement('b');b.textContent=hi+'\u00b0C high, '+lo+'\u00b0C low';$('wx').appendChild(b);line(W.place+'. Chance of rain: '+rain+'%');line(tip,'color:var(--mut);margin-top:6px');box()}).catch(function(){})}
+else{fetch('https://api.open-meteo.com/v1/forecast?latitude='+W.lat+'&longitude='+W.lon+'&current_weather=true&timezone=Africa%2FAccra').then(function(r){return r.json()}).then(function(j){var c=j.current_weather;if(!c)return;var b=document.createElement('b');b.textContent=Math.round(c.temperature)+'\u00b0C right now';$('wx').appendChild(b);line('In '+W.place+' today');line('The forecast for the wedding day will appear here closer to the date.','color:var(--mut);margin-top:6px;font-size:.9rem');box()}).catch(function(){})}
+})();
 /* stamp */
 if('IntersectionObserver' in window){var io3=new IntersectionObserver(function(en){if(en[0].isIntersecting){$('stamp').classList.add('in');io3.disconnect()}},{threshold:.6});io3.observe($('stamp'))}else{$('stamp').classList.add('in')}
 /* weave and draw-in animations */

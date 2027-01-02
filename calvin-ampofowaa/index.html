@@ -32,6 +32,21 @@ body{margin:0;background:var(--ivory);color:var(--ink);font-family:Jost,sans-ser
 body.lock,html:has(body.lock){overflow:hidden;height:100%;overscroll-behavior:none}
 body.lock{touch-action:none}
 body.lock>*:not(#cover):not(#petals):not(script):not(style){display:none}
+
+#musicBtn{position:fixed;top:12px;right:12px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid #ffe9a8;background:rgba(11,42,122,.75);color:#ffe9a8;font-size:1.2rem;cursor:pointer;display:none}
+#musicBtn.on{display:block}#musicBtn.off{opacity:.55}
+.adk{display:block;margin:0 auto 10px;width:74px;height:32px}
+#gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 8vw 16px;scrollbar-width:none}
+#gal::-webkit-scrollbar{display:none}
+#gal img{flex:0 0 72vw;max-width:320px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:2px solid var(--gold2);scroll-snap-align:center}
+#gal img:first-child{margin-left:auto}#gal img:last-child{margin-right:auto}
+.calrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.vcard{max-width:360px;margin:16px auto 0;border:1px solid var(--gold2);border-radius:14px;background:#fff;padding:14px;text-align:center}
+.vcard .vl{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.vcard .vn{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--green);margin:4px 0}
+.vcard iframe{width:100%;height:190px;border:0;border-radius:10px;margin:8px 0}
+.gift{max-width:340px;margin:0 auto;border:1px dashed var(--gold);border-radius:14px;padding:16px;background:#fff}
+.tag{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:var(--green);margin:8px 0 12px}
 </style>
 </head>
 <body class="lock">
@@ -45,6 +60,15 @@ window.INVITE={
   dateText:"Saturday, 27th February 2027",
   ceremonyVenue:"Mr Ahenkora's Residence",
   venueName:"Mandela Restaurant (Conference Hall)", address:"",
+  music:"",            /* e.g. "song.mp3" (file in this folder) */
+  photos:{groom:"",bride:""},   /* e.g. "calvin.jpg", "ampofowaa.jpg" */
+  gallery:[],          /* e.g. ["1.jpg","2.jpg"] */
+  venues:[
+    {name:"Mr Ahenkora's Residence",label:"Marriage Ceremony",address:"",query:"",link:""},
+    {name:"Mandela Restaurant (Conference Hall)",label:"Reception",address:"",query:"",link:""}
+  ],
+  gift:{name:"",network:"",number:""},
+  hashtag:"#CalvinWedsAmpofowaa",
   rsvp:[{label:"0241489664",wa:"233241489664"},{label:"0542963653",wa:"233542963653"}],
   families:[
     {name:"The Ntim Family",father:"Mr Emmanuel Ntim",mother:"Madam Lydia Adu-Gyamfi"},
@@ -63,6 +87,8 @@ window.INVITE={
 @keyframes fall{to{transform:translate3d(var(--dx),110vh,0) rotate(540deg)}}
 </style>
 <div id="petals" aria-hidden="true"></div>
+<button id="musicBtn" type="button" aria-label="Turn music on or off">&#9835;</button>
+<audio id="bgm" loop preload="none"></audio>
 
 <!-- ===== 1. Cover: a closed book ===== -->
 <style>
@@ -113,8 +139,9 @@ window.INVITE={
 <div class="kente"></div>
 
 <section id="fam" class="sec" style="background:var(--ivory);padding-top:44px">
-  <div class="lbl">With the blessing of</div>
+  <svg class="adk" viewBox="0 0 74 32" aria-hidden="true"><g fill="none" stroke="#2a4fc0" stroke-width="4"><rect x="4" y="6" width="40" height="20" rx="10"/><rect x="30" y="6" width="40" height="20" rx="10" stroke="#14a3a0"/></g></svg><div class="lbl">With the blessing of</div>
   <h2>Our Families</h2>
+  <div class="script" style="font-size:2rem;color:var(--gold)">Akwaaba</div><div class="serif" style="color:var(--mut);margin-top:-4px">Welcome</div>
   <div id="famrow" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:14px 18px 0"></div>
 </section>
 <div class="kente"></div>
@@ -153,7 +180,7 @@ window.INVITE={
   </div>
   <div id="pullhint">Pull the tassel down, or tap it</div>
   <div id="cd"><div><b id="cdd">0</b><small>Days</small></div><div><b id="cdh">0</b><small>Hours</small></div><div><b id="cdm">0</b><small>Mins</small></div><div><b id="cds">0</b><small>Secs</small></div></div>
-  <div style="margin-top:20px"><button class="btn" id="cal" type="button" style="display:none">Copy calendar details</button></div>
+  <div class="calrow" id="calrow" style="display:none"><button class="btn fill" id="ics" type="button">Add to phone calendar</button><a class="btn" id="gcal" target="_blank" rel="noopener" href="#">Google Calendar</a></div>
   <div id="calout" style="font-size:.85rem;color:var(--mut);margin-top:8px"></div>
 </section>
 <div class="kente"></div>
@@ -182,6 +209,7 @@ window.INVITE={
   <div class="navs"><button type="button" id="prev" aria-label="Previous event">&lsaquo;</button><button type="button" id="next" aria-label="Next event">&rsaquo;</button></div>
 </section>
 
+<section class="sec" id="galsec" style="display:none;padding-bottom:10px"><div class="lbl">Moments</div><h2>Our Gallery</h2><div id="gal"></div></section>
 <!-- ===== 4. Our story ===== -->
 <style>
 #story{background:var(--paper);padding:50px 22px}
@@ -213,12 +241,15 @@ window.INVITE={
   <div class="map" aria-hidden="true">
     <svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#e9f7f7"/><path d="M0 110 C60 90 90 130 150 100 S250 60 300 80" stroke="#c5e3e6" stroke-width="14" fill="none"/><path d="M40 125 C90 70 130 110 180 70 S240 40 262 38" class="route" stroke="#2a4fc0" stroke-width="3" fill="none"/><circle cx="40" cy="125" r="6" fill="#0f766e"/><path d="M262 20c-8 0-14 6-14 14 0 10 14 24 14 24s14-14 14-24c0-8-6-14-14-14z" fill="#2a4fc0"/><circle cx="262" cy="34" r="5" fill="#fff"/></svg>
   </div>
+  <div id="venues"></div>
   <div class="addr" id="vn2"></div>
   <div style="color:var(--mut);margin-top:4px" id="ad2"></div>
   <div class="row"><a class="btn fill" id="dir" href="#" target="_blank" rel="noopener" style="display:none">Get directions</a><button class="btn" id="copy" type="button" style="display:none">Copy address</button></div>
   <div id="copyout" style="font-size:.85rem;color:var(--mut);margin-top:8px"></div>
 </section>
 
+<section id="giftsec" class="sec" style="display:none;padding-top:10px"><div class="lbl">With gratitude</div><h2>Gifts</h2><p class="serif" style="max-width:320px;margin:0 auto 14px;font-size:1.15rem;color:var(--mut)">Your presence is our greatest gift. If you wish to bless us further, you may use:</p><div class="gift"><div class="serif" id="gname" style="font-size:1.2rem;color:var(--green)"></div><div id="gnet" style="color:var(--mut)"></div><div class="serif" id="gnum" style="font-size:1.6rem;color:var(--ink);margin:6px 0"></div><button class="btn" id="gcopy" type="button">Copy number</button></div></section>
+<section id="tagsec" class="sec" style="padding-top:10px"><div class="lbl">Share the joy</div><div class="serif" style="font-size:1.15rem;color:var(--mut)">Post your photos with our hashtag</div><div class="tag" id="tagtxt"></div><button class="btn" id="tcopy" type="button">Copy hashtag</button><div id="tout" style="font-size:.85rem;color:var(--mut);margin-top:8px"></div></section>
 <!-- ===== 6. RSVP + footer ===== -->
 <style>
 #rsvp{padding:10px 22px 50px;text-align:center}
@@ -244,10 +275,12 @@ if(!reduce)for(var i=0;i<16;i++){var s=document.createElement('span');s.classNam
 var bk=$('book');
 function openBook(){if(bk.classList.contains('open'))return;bk.classList.add('open');$('names').classList.add('show');$('hint').style.display='none';setTimeout(function(){document.body.classList.remove('lock');bk.style.display='none';$('scrollhint').style.display='block'},1500)}
 bk.addEventListener('click',openBook);
+var bgm=$('bgm'),mb=$('musicBtn');
+if(I.music){bgm.src=I.music;mb.classList.add('on');bk.addEventListener('click',function(){bgm.play().then(function(){mb.classList.remove('off')},function(){mb.classList.add('off')})});mb.addEventListener('click',function(){if(bgm.paused){bgm.play();mb.classList.remove('off')}else{bgm.pause();mb.classList.add('off')}})}
 /* tassel */
 var sc=$('scroll'),tl=$('tassel'),full=170,start=null,revealed=false;
 function setH(h){sc.style.height=Math.max(0,Math.min(full,h))+'px'}
-function reveal(){revealed=true;sc.classList.remove('drag');setH(full);$('pullhint').style.display='none';if(validDate()){$('cd').classList.add('on');tick()}$('cal').style.display=validDate()?'inline-block':'none'}
+function reveal(){revealed=true;sc.classList.remove('drag');setH(full);$('pullhint').style.display='none';if(validDate()){$('cd').classList.add('on');tick()}$('calrow').style.display=validDate()?'flex':'none'}
 tl.addEventListener('pointerdown',function(e){start=e.clientY;sc.classList.add('drag');tl.setPointerCapture(e.pointerId)});
 tl.addEventListener('pointermove',function(e){if(start===null||revealed)return;setH(e.clientY-start)});
 function end(e){if(start===null)return;var moved=Math.abs(e.clientY-start);start=null;if(revealed)return;if(parseFloat(sc.style.height||0)>full*.45||moved<6)reveal();else{sc.classList.remove('drag');setH(0)}}
@@ -256,7 +289,15 @@ tl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.pre
 /* countdown */
 function validDate(){return I.date&&!isNaN(Date.parse(I.date))}
 function tick(){if(!validDate())return;var d=Date.parse(I.date)-Date.now();if(d<0)d=0;var s=Math.floor(d/1000);$('cdd').textContent=Math.floor(s/86400);$('cdh').textContent=Math.floor(s%86400/3600);$('cdm').textContent=Math.floor(s%3600/60);$('cds').textContent=s%60;setTimeout(tick,1000)}
-$('cal').addEventListener('click',function(){var t=I.groom+" weds "+I.bride+"\nMarriage Ceremony\n"+I.dateText+"\n"+I.ceremonyVenue+(I.address?"\n"+I.address:"");try{navigator.clipboard.writeText(t).then(function(){T($('calout'),'Details copied. Paste them into your calendar.')},function(){T($('calout'),t)})}catch(e){T($('calout'),t)}});
+function ymd(d){return d.toISOString().slice(0,10).replace(/-/g,'')}
+function dayInfo(){var d=new Date(I.date);if(isNaN(d))return null;var n=new Date(d.getTime()+86400000);return [ymd(d),ymd(n)]}
+var title=I.groomFull+' weds '+I.brideFull+': Marriage Ceremony and Reception';
+var loc=I.venues.map(function(v){return v.name}).join(' / ');
+var di=dayInfo();
+if(di){
+ $('gcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+di[0]+'/'+di[1]+'&location='+encodeURIComponent(loc)+'&details='+encodeURIComponent('Times to be announced.');
+ $('ics').addEventListener('click',function(){var s=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Invitation//EN','BEGIN:VEVENT','UID:calvin-ampofowaa-20270227@obeng-ahenkora.xyz','DTSTAMP:'+ymd(new Date())+'T000000Z','DTSTART;VALUE=DATE:'+di[0],'DTEND;VALUE=DATE:'+di[1],'SUMMARY:'+title,'LOCATION:'+loc,'DESCRIPTION:Times to be announced.','END:VEVENT','END:VCALENDAR'].join('\r\n');var bl=new Blob([s],{type:'text/calendar'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='calvin-weds-ampofowaa.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)});
+}
 /* events */
 var ev=$('ev');
 I.events.forEach(function(x){var c=document.createElement('div');c.className='card';var h=document.createElement('h3');h.textContent=x.name;var s=document.createElement('div');s.className='s';s.textContent=x.sub;c.appendChild(h);c.appendChild(s);[x.when,x.where].forEach(function(t){var r=document.createElement('div');r.className='r';r.textContent=t;c.appendChild(r)});var d=document.createElement('div');d.className='dress';d.textContent='Dress code: '+x.dress;c.appendChild(d);ev.appendChild(c)});
@@ -267,6 +308,29 @@ document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')step(-1);
 if(I.address){var q=encodeURIComponent((I.venueName+' '+I.address).trim());$('dir').href='https://www.google.com/maps/search/?api=1&query='+q;$('dir').style.display='inline-block'}
 if(I.address){$('copy').style.display='inline-block';$('copy').addEventListener('click',function(){try{navigator.clipboard.writeText(I.venueName+', '+I.address).then(function(){T($('copyout'),'Address copied.')},function(){T($('copyout'),I.address)})}catch(e){T($('copyout'),I.address)}})}
 if(I.rsvp&&I.rsvp.length){$('rsvpbox').style.display='block';I.rsvp.forEach(function(r){var w=document.createElement('div');var n=document.createElement('div');n.className='serif';n.style.cssText='font-size:1.4rem;color:var(--green)';n.textContent=r.label;var a=document.createElement('a');a.className='btn fill';a.target='_blank';a.rel='noopener';a.textContent='Reply on WhatsApp';a.href='https://wa.me/'+r.wa+'?text='+encodeURIComponent('Hello, this is my reply to the wedding invitation of '+I.groomFull+' and '+I.brideFull+'.');w.appendChild(n);w.appendChild(a);$('rsvplist').appendChild(w)})}
+
+/* photos + gallery */
+var pa=document.querySelectorAll('.arch');
+[I.photos.groom,I.photos.bride].forEach(function(src,i){if(src&&pa[i]){var im=document.createElement('img');im.src=src;im.alt=i?I.brideFull:I.groomFull;pa[i].textContent='';pa[i].appendChild(im)}});
+if(I.gallery&&I.gallery.length){$('galsec').style.display='block';I.gallery.forEach(function(s){var im=document.createElement('img');im.src=s;im.alt='Photo of the couple';im.loading='lazy';$('gal').appendChild(im)})}
+/* venues with map */
+var anyMap=false;
+I.venues.forEach(function(v){var c=document.createElement('div');c.className='vcard';var l=document.createElement('div');l.className='vl';l.textContent=v.label;var n=document.createElement('div');n.className='vn';n.textContent=v.name;c.appendChild(l);c.appendChild(n);
+ if(v.address){var a=document.createElement('div');a.style.color='var(--mut)';a.textContent=v.address;c.appendChild(a)}
+ if(v.query){anyMap=true;var f=document.createElement('iframe');f.loading='lazy';f.title='Map of '+v.name;f.src='https://www.google.com/maps?q='+encodeURIComponent(v.query)+'&output=embed';c.appendChild(f)}
+ var dl=v.link||(v.query?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.query):'');
+ var row=document.createElement('div');row.className='row';
+ if(dl){var d=document.createElement('a');d.className='btn fill';d.href=dl;d.target='_blank';d.rel='noopener';d.textContent='Get directions';row.appendChild(d)}
+ if(v.address){var cb=document.createElement('button');cb.className='btn';cb.type='button';cb.textContent='Copy address';cb.addEventListener('click',function(){try{navigator.clipboard.writeText(v.name+', '+v.address).then(function(){cb.textContent='Copied'},function(){cb.textContent=v.address})}catch(e){cb.textContent=v.address}});row.appendChild(cb)}
+ if(!dl&&!v.address){var s=document.createElement('div');s.style.cssText='color:var(--mut);font-size:.9rem';s.textContent='Directions will be shared soon';c.appendChild(s)}
+ c.appendChild(row);$('venues').appendChild(c)});
+['vn2','ad2','dir','copy','copyout'].forEach(function(i){var e=$(i);if(e&&e.parentNode)e.parentNode.removeChild(e)});
+var rw=document.querySelector('#reach .row');if(rw&&rw.parentNode&&!rw.children.length)rw.parentNode.removeChild(rw);
+if(anyMap){var mp=document.querySelector('#reach .map');if(mp)mp.style.display='none'}
+/* gift */
+var g=I.gift;if(g&&g.number){$('giftsec').style.display='block';T($('gname'),g.name);T($('gnet'),g.network);T($('gnum'),g.number);$('gcopy').addEventListener('click',function(){try{navigator.clipboard.writeText(g.number).then(function(){$('gcopy').textContent='Copied'},function(){})}catch(e){}})}
+/* hashtag */
+if(I.hashtag){T($('tagtxt'),I.hashtag);$('tcopy').addEventListener('click',function(){try{navigator.clipboard.writeText(I.hashtag).then(function(){T($('tout'),'Hashtag copied.')},function(){T($('tout'),I.hashtag)})}catch(e){T($('tout'),I.hashtag)}})}else{$('tagsec').style.display='none'}
 })();
 </script>
 </body>

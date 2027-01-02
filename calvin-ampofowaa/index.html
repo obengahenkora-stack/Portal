@@ -60,6 +60,19 @@ html.anim .adkrow.in svg:nth-child(2){animation-delay:.15s}html.anim .adkrow.in 
 #heartbox{display:none;margin:26px auto 0;text-align:center}
 #heartbox svg{width:150px;height:135px}
 #heartbox .ht{font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--green);margin-top:4px}
+#scratchsec{padding:10px 20px 40px}
+#scr{position:relative;width:min(86vw,340px);height:190px;margin:14px auto 0;border-radius:16px;overflow:hidden;border:2px solid var(--gold2);background:#fff}
+#scr .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;font-family:'Cormorant Garamond',serif;font-size:1.25rem;line-height:1.35;color:var(--green)}
+#scr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .8s}
+#scr canvas.done{opacity:0;pointer-events:none}
+#wxsec{display:none;padding:0 20px 30px}
+.wx{max-width:320px;margin:12px auto 0;border:1px solid var(--gold2);border-radius:14px;background:#fff;padding:14px}
+.wx b{display:block;font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:var(--green)}
+#stampsec{text-align:center;padding:20px 0 40px}
+.stamp{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:130px;height:130px;border-radius:50%;border:4px double #2a4fc0;color:#2a4fc0;white-space:nowrap;font-family:"Great Vibes",cursive;font-size:2.3rem;line-height:1;opacity:0;transform:scale(2.2) rotate(-25deg);transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .2s;background:radial-gradient(circle,rgba(42,79,192,.06),transparent 70%)}
+.stamp small{font-family:Jost,sans-serif;font-size:.6rem;letter-spacing:.25em;margin-top:6px}
+.stamp.in{opacity:.92;transform:scale(1) rotate(-8deg)}
+@media (prefers-reduced-motion:reduce){.stamp{opacity:.92;transform:rotate(-8deg)}}
 #musicBtn{position:fixed;top:12px;right:12px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid #ffe9a8;background:rgba(11,42,122,.75);color:#ffe9a8;font-size:1.2rem;cursor:pointer;display:none}
 #musicBtn.on{display:block}#musicBtn.off{opacity:.55}
 .adk{display:block;margin:0 auto 10px;width:74px;height:32px}
@@ -100,6 +113,8 @@ window.INVITE={
   groom:"Calvin", bride:"Ampofowaa",
   groomFull:"Calvin Ntim", brideFull:"Ampofowaa-Ahenkora Yaa",
   date:"2027-02-27T00:00:00",
+  surprise:"Thank you for being part of our story. Your love and presence will make our day complete. See you there! With love, Calvin and Ampofowaa",
+  weather:{lat:7.33,lon:-2.32,place:"Sunyani",showWithinDays:10},
   startDate:"2027-01-02",   /* day the heart starts filling */
   dateText:"Saturday, 27th February 2027",
   ceremonyVenue:"Mr Ahenkora's Residence",
@@ -301,8 +316,10 @@ window.INVITE={
   <div id="copyout" style="font-size:.85rem;color:var(--mut);margin-top:8px"></div>
 </section>
 
+<section id="scratchsec" class="sec"><div class="lbl">A little surprise</div><h2>Scratch to reveal</h2><div id="scr"><div class="msg" id="scrmsg"></div><canvas id="scrc"></canvas></div></section>
 <section id="giftsec" class="sec" style="display:none;padding-top:10px"><div class="lbl">With gratitude</div><h2>Gifts</h2><p class="serif" style="max-width:320px;margin:0 auto 14px;font-size:1.15rem;color:var(--mut)">Your presence is our greatest gift. If you wish to bless us further, you may use:</p><div class="gift"><div class="serif" id="gname" style="font-size:1.2rem;color:var(--green)"></div><div id="gnet" style="color:var(--mut)"></div><div class="serif" id="gnum" style="font-size:1.6rem;color:var(--ink);margin:6px 0"></div><button class="btn" id="gcopy" type="button">Copy number</button></div></section>
 <section id="tagsec" class="sec" style="padding-top:10px"><div class="lbl">Share the joy</div><div class="serif" style="font-size:1.15rem;color:var(--mut)">Post your photos with our hashtag</div><div class="tag" id="tagtxt"></div><button class="btn" id="tcopy" type="button">Copy hashtag</button><div id="tout" style="font-size:.85rem;color:var(--mut);margin-top:8px"></div></section>
+<section id="wxsec" class="sec"><div class="lbl">The big day</div><h2>Weather forecast</h2><div class="wx" id="wx"></div></section>
 <!-- ===== 6. RSVP + footer ===== -->
 <style>
 #rsvp{padding:10px 22px 50px;text-align:center}
@@ -310,6 +327,7 @@ window.INVITE={
 .foot .script{font-size:2rem}
 </style>
 <section id="rsvp"><div id="rsvpbox" style="display:none"><div class="lbl">RSVP. Kindly respond</div><h2 class="sec" style="padding:0;font-family:'Cormorant Garamond',serif">Will you join us?</h2><div id="rsvplist" style="display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:8px"></div></div></section>
+<section id="stampsec"><div class="stamp" id="stamp">C &amp; A<small>FOREVER</small></div></section>
 <div class="kente"></div>
 <footer class="foot"><div class="adkrow"><svg><use href="#a-ak"/></svg><svg><use href="#a-nk"/></svg><svg><use href="#a-sk"/></svg><svg><use href="#a-nk"/></svg><svg><use href="#a-ak"/></svg></div><div class="script" id="fn"></div><div class="serif" style="margin-top:6px;letter-spacing:.1em">We look forward to celebrating with you</div><div style="margin-top:22px;padding-top:14px;border-top:1px solid rgba(255,233,168,.35);font-size:.8rem;color:#d9f6f5;letter-spacing:.04em">Designed by <b style="color:#ffe9a8">Mr. Incredible</b><br>Contact me on WhatsApp: <b style="color:#ffe9a8">@just_Becareful</b></div></footer>
 
@@ -390,6 +408,26 @@ var TW={'Together with their families':'Wɔne wɔn mmusua','request the pleasure
 function applyLang(){var all=document.querySelectorAll('body *');for(var i=0;i<all.length;i++){var e=all[i];if(e.children.length||e.closest('script,style,svg,#langBtn'))continue;if(e.dataset.en===undefined){var t=e.textContent.trim();if(!(t in TW))continue;e.dataset.en=e.textContent}var en=e.dataset.en,k=en.trim();if(lang==='tw'&&TW[k]!==undefined){e.textContent=TW[k]}else if(lang==='en'){e.textContent=en}}
  $('langBtn').textContent=lang==='tw'?'English':'Twi';document.documentElement.lang=lang==='tw'?'ak':'en';if($('heartbox').style.display==='block')heartText()}
 $('langBtn').addEventListener('click',function(){lang=lang==='en'?'tw':'en';applyLang();try{localStorage.setItem('ceLang',lang)}catch(x){}});
+/* scratch card */
+T($('scrmsg'),I.surprise||'');
+(function(){var c=$('scrc'),box=$('scr');if(!c||!I.surprise){$('scratchsec').style.display='none';return}
+var w=0,hh=0,dpr=Math.min(2,window.devicePixelRatio||1),ctx=c.getContext('2d'),down=false,last=null,cleared=false,cnt=0;
+function paint(){w=box.clientWidth;hh=box.clientHeight;c.width=w*dpr;c.height=hh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);var g=ctx.createLinearGradient(0,0,w,hh);g.addColorStop(0,'#f3d98a');g.addColorStop(.5,'#ffe9a8');g.addColorStop(1,'#d4a93c');ctx.fillStyle=g;ctx.fillRect(0,0,w,hh);ctx.fillStyle='rgba(120,80,10,.55)';ctx.font='600 20px Cormorant Garamond,serif';ctx.textAlign='center';ctx.fillText('Scratch here',w/2,hh/2-4);ctx.font='13px Jost,sans-serif';ctx.fillText('use your finger',w/2,hh/2+20)}
+var painted=false;function ensure(){if(!painted&&box.clientWidth>0){painted=true;paint()}}
+if('IntersectionObserver' in window){new IntersectionObserver(function(en){if(en[0].isIntersecting)ensure()},{threshold:.01}).observe(box)}else{setTimeout(ensure,3000)}
+function pos(e){var r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+function scratch(a,b){ctx.globalCompositeOperation='destination-out';ctx.lineCap='round';ctx.lineWidth=34;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.globalCompositeOperation='source-over'}
+function check(){if(cleared)return;try{var d=ctx.getImageData(0,0,c.width,c.height).data,n=0,tot=0;for(var i=3;i<d.length;i+=64){tot++;if(d[i]<40)n++}if(n/tot>.55){cleared=true;c.classList.add('done')}}catch(x){}}
+c.addEventListener('pointerdown',function(e){ensure();down=true;last=pos(e);c.setPointerCapture(e.pointerId);scratch(last,last)});
+c.addEventListener('pointermove',function(e){if(!down)return;var p=pos(e);scratch(last,p);last=p;if(++cnt%6===0)check()});
+function up(){down=false;check()}
+c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+})();
+/* weather (only close to the date) */
+(function(){var W=I.weather;if(!W||!validDate())return;var days=(Date.parse(I.date)-Date.now())/86400000;if(days>W.showWithinDays||days<-1)return;
+var day=I.date.slice(0,10);fetch('https://api.open-meteo.com/v1/forecast?latitude='+W.lat+'&longitude='+W.lon+'&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Africa%2FAccra&start_date='+day+'&end_date='+day).then(function(r){return r.json()}).then(function(j){var d=j.daily;if(!d||!d.time||!d.time.length)return;var hi=Math.round(d.temperature_2m_max[0]),lo=Math.round(d.temperature_2m_min[0]),rain=d.precipitation_probability_max[0];var tip=rain>=50?'Rain is likely. Bring an umbrella.':rain>=25?'A chance of rain. A light umbrella may help.':'Mostly dry. Enjoy the day.';var b=document.createElement('b');b.textContent=hi+'\u00b0C high, '+lo+'\u00b0C low';var a=document.createElement('div');a.textContent=W.place+'. Chance of rain: '+rain+'%';var t=document.createElement('div');t.style.cssText='color:var(--mut);margin-top:6px';t.textContent=tip;$('wx').appendChild(b);$('wx').appendChild(a);$('wx').appendChild(t);$('wxsec').style.display='block'}).catch(function(){})})();
+/* stamp */
+if('IntersectionObserver' in window){var io3=new IntersectionObserver(function(en){if(en[0].isIntersecting){$('stamp').classList.add('in');io3.disconnect()}},{threshold:.6});io3.observe($('stamp'))}else{$('stamp').classList.add('in')}
 /* weave and draw-in animations */
 if('IntersectionObserver' in window&&!reduce){document.documentElement.classList.add('anim');var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.2});document.querySelectorAll('.adkrow').forEach(function(e){io.observe(e)});document.querySelectorAll('.kente').forEach(function(k){var s=document.createElement('div');s.style.cssText='height:1px;margin-bottom:-1px';s.className='ksent';k.parentNode.insertBefore(s,k);var io2=new IntersectionObserver(function(en){if(en[0].isIntersecting){k.classList.add('in');io2.disconnect()}},{rootMargin:'0px 0px -12% 0px'});io2.observe(s)})}
 /* photos + gallery */

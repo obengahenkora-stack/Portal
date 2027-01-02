@@ -305,6 +305,7 @@ bk.addEventListener('click',openBook);
 var bgm=$('bgm'),mb=$('musicBtn');
 if(I.youtube&&I.youtube.length&&!I.music){
  var ids=[].concat(I.youtube),yp=null,yReady=false;
+ for(var i=ids.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=ids[i];ids[i]=ids[j];ids[j]=t}
  mb.classList.add('on','off');
  function sync(){try{var on=yp.getPlayerState()===1&&!yp.isMuted();mb.classList.toggle('off',!on)}catch(x){}}
  function startLoud(){try{yp.unMute();yp.setVolume(100);yp.playVideo()}catch(x){}setTimeout(sync,700);setTimeout(sync,2000)}

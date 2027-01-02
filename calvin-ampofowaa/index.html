@@ -226,7 +226,7 @@ window.INVITE={
   <div class="navs"><button type="button" id="prev" aria-label="Previous event">&lsaquo;</button><button type="button" id="next" aria-label="Next event">&rsaquo;</button></div>
 </section>
 
-<section class="sec" id="galsec" style="display:none;padding-bottom:10px"><div class="lbl">Moments</div><h2>Our Gallery</h2><div id="gal"></div></section>
+<section class="sec" id="galsec" style="display:none;padding-bottom:10px"><div class="lbl">Moments</div><h2>Our Gallery</h2><div class="serif" style="color:var(--mut);margin-bottom:6px">Swipe to see everyone</div><div id="gal"></div></section>
 <!-- ===== 4. Our story ===== -->
 <style>
 #story{background:var(--paper);padding:50px 22px}
@@ -335,7 +335,7 @@ document.querySelectorAll('.card').forEach(function(c,ix){var s=document.createE
 /* photos + gallery */
 var pa=document.querySelectorAll('.arch');
 [I.photos.groom,I.photos.bride].forEach(function(src,i){if(src&&pa[i]){var im=document.createElement('img');im.src=src;im.alt=i?I.brideFull:I.groomFull;pa[i].textContent='';pa[i].appendChild(im)}});
-$('galsec').style.display='block';if(!(I.gallery&&I.gallery.length)){for(var q=0;q<3;q++){var ph=document.createElement('div');ph.className='ph';ph.textContent='Photo';$('gal').appendChild(ph)}}
+$('galsec').style.display='block';if(!(I.gallery&&I.gallery.length)){['Calvin','Ampofowaa','The couple','Bridesmaids','Groomsmen','Ntim family','Ahenkora family'].forEach(function(t){var ph=document.createElement('div');ph.className='ph';ph.textContent='Photo: '+t;$('gal').appendChild(ph)})}
 if(I.gallery&&I.gallery.length){I.gallery.forEach(function(s){var im=document.createElement('img');im.src=s;im.alt='Photo of the couple';im.loading='lazy';$('gal').appendChild(im)})}
 /* venues with map */
 var anyMap=false;

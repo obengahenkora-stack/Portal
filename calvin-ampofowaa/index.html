@@ -33,6 +33,9 @@ body.lock,html:has(body.lock){overflow:hidden;height:100%;overscroll-behavior:no
 body.lock{touch-action:none}
 body.lock>*:not(#cover):not(#petals):not(script):not(style){display:none}
 
+#ytp{position:fixed;left:-300px;bottom:0;width:200px;height:200px;pointer-events:none;opacity:0;z-index:40;overflow:hidden}
+#ytp iframe{width:100%;height:100%;border:0}
+#ytp.over{pointer-events:auto;opacity:.02}
 #musicBtn{position:fixed;top:12px;right:12px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid #ffe9a8;background:rgba(11,42,122,.75);color:#ffe9a8;font-size:1.2rem;cursor:pointer;display:none}
 #musicBtn.on{display:block}#musicBtn.off{opacity:.55}
 .adk{display:block;margin:0 auto 10px;width:74px;height:32px}
@@ -107,7 +110,7 @@ window.INVITE={
 <div id="petals" aria-hidden="true"></div>
 <button id="musicBtn" type="button" aria-label="Turn music on or off">&#9835;</button>
 <audio id="bgm" loop preload="none"></audio>
-<div id="ytp" style="position:fixed;left:-300px;bottom:0;width:200px;height:200px;pointer-events:none;opacity:0" aria-hidden="true"></div>
+<div id="ytp" aria-hidden="true"></div>
 
 <!-- ===== 1. Cover: a closed book ===== -->
 <style>
@@ -298,13 +301,17 @@ function openBook(){if(bk.classList.contains('open'))return;bk.classList.add('op
 bk.addEventListener('click',openBook);
 var bgm=$('bgm'),mb=$('musicBtn');
 if(I.youtube&&!I.music){
- var yp=null,yReady=false,want=false;
+ var yp=null,yReady=false,want=false,box=$('ytp');
+ function cover(){var r=bk.getBoundingClientRect();box.style.left=r.left+'px';box.style.top=r.top+'px';box.style.bottom='auto';box.style.width=r.width+'px';box.style.height=r.height+'px';box.classList.add('over')}
+ function park(){box.classList.remove('over');box.style.cssText=''}
  mb.classList.add('on','off');
- window.onYouTubeIframeAPIReady=function(){try{yp=new YT.Player('ytp',{width:200,height:200,videoId:I.youtube,playerVars:{playsinline:1,controls:0,loop:1,playlist:I.youtube,rel:0,modestbranding:1},events:{onReady:function(){yReady=true;if(want)yp.playVideo()},onStateChange:function(e){if(e.data===1)mb.classList.remove('off');else if(e.data===2||e.data===-1)mb.classList.add('off')},onError:function(){mb.classList.remove('on')}}})}catch(x){mb.classList.remove('on')}};
+ window.onYouTubeIframeAPIReady=function(){try{yp=new YT.Player('ytp',{width:'100%',height:'100%',videoId:I.youtube,playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,loop:1,playlist:I.youtube,rel:0,modestbranding:1,iv_load_policy:3},events:{onReady:function(){yReady=true;if(!bk.classList.contains('open'))cover();if(want)yp.playVideo()},onStateChange:function(e){if(e.data===1){mb.classList.remove('off');if(!bk.classList.contains('open')){openBook()}park()}else if(e.data===2)mb.classList.add('off')},onError:function(){mb.classList.remove('on');park()}}})}catch(x){mb.classList.remove('on')}};
+ window.addEventListener('resize',function(){if(box.classList.contains('over'))cover()});
  var ys=document.createElement('script');ys.src='https://www.youtube.com/iframe_api';ys.onerror=function(){mb.classList.remove('on')};document.head.appendChild(ys);
- bk.addEventListener('click',function(){want=true;if(yReady)try{yp.playVideo()}catch(x){}});
+ bk.addEventListener('click',function(){want=true;park();if(yReady)try{yp.playVideo()}catch(x){}});
  mb.addEventListener('click',function(){try{if(!yReady)return;var s=yp.getPlayerState();if(s===1){yp.pauseVideo();want=false}else{yp.playVideo();want=true}}catch(x){}});
 }
+
 if(I.music){bgm.src=I.music;mb.classList.add('on');bk.addEventListener('click',function(){bgm.play().then(function(){mb.classList.remove('off')},function(){mb.classList.add('off')})});mb.addEventListener('click',function(){if(bgm.paused){bgm.play();mb.classList.remove('off')}else{bgm.pause();mb.classList.add('off')}})}
 /* tassel */
 var sc=$('scroll'),tl=$('tassel'),full=170,start=null,revealed=false;

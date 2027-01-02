@@ -29,9 +29,12 @@ body{margin:0;background:var(--ivory);color:var(--ink);font-family:Jost,sans-ser
 .serif{font-family:'Cormorant Garamond',serif}
 .kente{height:12px;background:repeating-linear-gradient(90deg,#0b2a33 0 18px,var(--gold2) 18px 36px,var(--green2) 36px 54px,var(--red) 54px 72px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+body.lock,html:has(body.lock){overflow:hidden;height:100%;overscroll-behavior:none}
+body.lock{touch-action:none}
+body.lock>*:not(#cover):not(#petals):not(script):not(style){display:none}
 </style>
 </head>
-<body>
+<body class="lock">
 
 <!-- ===== Details. Change these and the whole page updates. Leave a value empty to hide that part. ===== -->
 <script>
@@ -238,7 +241,7 @@ var P=$('petals'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(!reduce)for(var i=0;i<16;i++){var s=document.createElement('span');s.className='pt';s.style.left=Math.random()*100+'%';s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.animationDuration=(9+Math.random()*9)+'s';s.style.animationDelay=(-Math.random()*14)+'s';s.style.background=['#cfeef0','#bcd3f7','#e6f7f7','#a8e0de'][i%4];P.appendChild(s)}
 /* book */
 var bk=$('book');
-function openBook(){if(bk.classList.contains('open'))return;bk.classList.add('open');$('names').classList.add('show');$('hint').style.display='none';setTimeout(function(){bk.style.display='none';$('scrollhint').style.display='block'},1500)}
+function openBook(){if(bk.classList.contains('open'))return;bk.classList.add('open');$('names').classList.add('show');$('hint').style.display='none';setTimeout(function(){document.body.classList.remove('lock');bk.style.display='none';$('scrollhint').style.display='block'},1500)}
 bk.addEventListener('click',openBook);
 /* tassel */
 var sc=$('scroll'),tl=$('tassel'),full=170,start=null,revealed=false;

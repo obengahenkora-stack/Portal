@@ -33,7 +33,7 @@ body.lock,html:has(body.lock){overflow:hidden;height:100%;overscroll-behavior:no
 body.lock{touch-action:none}
 body.lock>*:not(#cover):not(#petals):not(script):not(style){display:none}
 
-#ytp{position:fixed;left:-300px;bottom:0;width:200px;height:200px;pointer-events:none;opacity:0;z-index:40;overflow:hidden}
+#ytp{position:fixed;left:0;bottom:0;width:200px;height:200px;pointer-events:none;opacity:.01;z-index:-1;overflow:hidden}
 #ytp iframe{width:100%;height:100%;border:0}
 #ytp.over{pointer-events:auto;opacity:.02}
 #skipMusic{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;display:none;border:1px solid #fff;background:rgba(11,42,122,.7);color:#fff;border-radius:999px;padding:9px 16px;font:500 .8rem Jost,sans-serif;cursor:pointer}
@@ -112,7 +112,6 @@ window.INVITE={
 <button id="musicBtn" type="button" aria-label="Turn music on or off">&#9835;</button>
 <audio id="bgm" loop preload="none"></audio>
 <div id="ytp" aria-hidden="true"></div>
-<button id="skipMusic" type="button">Open without music</button>
 
 <!-- ===== 1. Cover: a closed book ===== -->
 <style>
@@ -303,17 +302,14 @@ function openBook(){if(bk.classList.contains('open'))return;bk.classList.add('op
 bk.addEventListener('click',openBook);
 var bgm=$('bgm'),mb=$('musicBtn');
 if(I.youtube&&!I.music){
- var yp=null,yReady=false,want=false,box=$('ytp');
- var skip=$('skipMusic');
- function cover(){box.style.left='0';box.style.top='0';box.style.bottom='auto';box.style.width='100vw';box.style.height=window.innerHeight+'px';box.classList.add('over');skip.style.display='block'}
- function park(){box.classList.remove('over');box.style.cssText='';skip.style.display='none'}
- skip.addEventListener('click',function(){park();openBook()});
+ var yp=null,yReady=false;
  mb.classList.add('on','off');
- window.onYouTubeIframeAPIReady=function(){try{yp=new YT.Player('ytp',{width:'100%',height:'100%',videoId:I.youtube,playerVars:{playsinline:1,controls:1,disablekb:1,fs:0,loop:1,playlist:I.youtube,rel:0,modestbranding:1,iv_load_policy:3},events:{onReady:function(){yReady=true;if(!bk.classList.contains('open'))cover();if(want)yp.playVideo()},onStateChange:function(e){if(e.data===1||e.data===3){mb.classList.remove('off');if(!bk.classList.contains('open')){openBook()}park()}else if(e.data===2)mb.classList.add('off')},onError:function(){mb.classList.remove('on');park()}}})}catch(x){mb.classList.remove('on')}};
- window.addEventListener('resize',function(){if(box.classList.contains('over'))cover()});
+ function sync(){try{var on=yp.getPlayerState()===1&&!yp.isMuted();mb.classList.toggle('off',!on)}catch(x){}}
+ function startLoud(){try{yp.unMute();yp.setVolume(100);yp.playVideo()}catch(x){}setTimeout(sync,700);setTimeout(sync,2000)}
+ window.onYouTubeIframeAPIReady=function(){try{yp=new YT.Player('ytp',{width:'100%',height:'100%',videoId:I.youtube,playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,loop:1,playlist:I.youtube,rel:0,modestbranding:1,iv_load_policy:3,autoplay:1,mute:1},events:{onReady:function(){yReady=true;try{yp.mute();yp.playVideo()}catch(x){}if(bk.classList.contains('open'))startLoud()},onStateChange:function(){sync()},onError:function(){mb.classList.remove('on')}}})}catch(x){mb.classList.remove('on')}};
  var ys=document.createElement('script');ys.src='https://www.youtube.com/iframe_api';ys.onerror=function(){mb.classList.remove('on')};document.head.appendChild(ys);
- bk.addEventListener('click',function(){want=true;park();if(yReady)try{yp.playVideo()}catch(x){}});
- mb.addEventListener('click',function(){try{if(!yReady)return;var s=yp.getPlayerState();if(s===1){yp.pauseVideo();want=false}else{yp.playVideo();want=true}}catch(x){}});
+ bk.addEventListener('click',function(){if(yReady)startLoud()});
+ mb.addEventListener('click',function(){try{if(!yReady)return;if(yp.getPlayerState()===1&&!yp.isMuted()){yp.pauseVideo()}else{startLoud()}}catch(x){}setTimeout(sync,400)});
 }
 
 if(I.music){bgm.src=I.music;mb.classList.add('on');bk.addEventListener('click',function(){bgm.play().then(function(){mb.classList.remove('off')},function(){mb.classList.add('off')})});mb.addEventListener('click',function(){if(bgm.paused){bgm.play();mb.classList.remove('off')}else{bgm.pause();mb.classList.add('off')}})}

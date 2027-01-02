@@ -56,6 +56,10 @@ html.anim .adkrow.in svg{animation:draw 1.8s ease-out forwards}
 html.anim .adkrow.in svg:nth-child(2){animation-delay:.15s}html.anim .adkrow.in svg:nth-child(3){animation-delay:.3s}html.anim .adkrow.in svg:nth-child(4){animation-delay:.45s}html.anim .adkrow.in svg:nth-child(5){animation-delay:.6s}
 @keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){html.anim .kente{clip-path:none}html.anim .adkrow svg{stroke-dashoffset:0}.cf{display:none}}
+#langBtn{position:fixed;top:12px;left:12px;z-index:50;height:44px;min-width:64px;padding:0 14px;border-radius:999px;border:1px solid #ffe9a8;background:rgba(11,42,122,.75);color:#ffe9a8;font:600 .8rem Jost,sans-serif;letter-spacing:.06em;cursor:pointer}
+#heartbox{display:none;margin:26px auto 0;text-align:center}
+#heartbox svg{width:150px;height:135px}
+#heartbox .ht{font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--green);margin-top:4px}
 #musicBtn{position:fixed;top:12px;right:12px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid #ffe9a8;background:rgba(11,42,122,.75);color:#ffe9a8;font-size:1.2rem;cursor:pointer;display:none}
 #musicBtn.on{display:block}#musicBtn.off{opacity:.55}
 .adk{display:block;margin:0 auto 10px;width:74px;height:32px}
@@ -96,6 +100,7 @@ window.INVITE={
   groom:"Calvin", bride:"Ampofowaa",
   groomFull:"Calvin Ntim", brideFull:"Ampofowaa-Ahenkora Yaa",
   date:"2027-02-27T00:00:00",
+  startDate:"2027-01-02",   /* day the heart starts filling */
   dateText:"Saturday, 27th February 2027",
   ceremonyVenue:"Mr Ahenkora's Residence",
   venueName:"Mandela Restaurant (Conference Hall)", address:"",
@@ -129,6 +134,7 @@ window.INVITE={
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="a-ah" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="6"/></g></symbol><symbol id="a-ak" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 43C8 31 4 20 10 13 15 8 22 10 24 16 26 10 33 8 38 13 44 20 40 31 24 43Z"/></g></symbol><symbol id="a-nk" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="15" width="28" height="18" rx="9"/><rect x="17" y="15" width="28" height="18" rx="9"/></g></symbol><symbol id="a-sk" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 43C8 31 4 20 10 13 15 8 22 10 24 16 26 10 33 8 38 13 44 20 40 31 24 43Z"/><path d="M17 22a4 4 0 1 1 4 4M31 22a4 4 0 1 0-4 4"/></g></symbol></svg>
 <div id="petals" aria-hidden="true"></div>
 <button id="nextBtn" type="button" aria-label="Next song">&#9197;</button>
+<button id="langBtn" type="button" aria-label="Change language">Twi</button>
 <button id="musicBtn" type="button" aria-label="Turn music on or off">&#9835;</button>
 <audio id="bgm" loop preload="none"></audio>
 <div id="ytp" aria-hidden="true"></div>
@@ -224,7 +230,8 @@ window.INVITE={
   </div>
   <div id="pullhint">Pull the tassel down, or tap it</div>
   <div id="cd"><div><b id="cdd">0</b><small>Days</small></div><div><b id="cdh">0</b><small>Hours</small></div><div><b id="cdm">0</b><small>Mins</small></div><div><b id="cds">0</b><small>Secs</small></div></div>
-  <div class="calrow" id="calrow" style="display:none"><button class="btn fill" id="ics" type="button">Add to phone calendar</button><a class="btn" id="gcal" target="_blank" rel="noopener" href="#">Google Calendar</a></div>
+  <div id="heartbox"><svg viewBox="0 0 100 90" aria-hidden="true"><defs><clipPath id="hc"><path d="M50 84C14 56 6 34 16 20 25 8 42 12 50 26 58 12 75 8 84 20 94 34 86 56 50 84Z"/></clipPath><linearGradient id="hg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1b3a94"/><stop offset="1" stop-color="#14a3a0"/></linearGradient></defs><path d="M50 84C14 56 6 34 16 20 25 8 42 12 50 26 58 12 75 8 84 20 94 34 86 56 50 84Z" fill="#e3f4f4"/><rect id="hfill" x="0" y="90" width="100" height="90" fill="url(#hg)" clip-path="url(#hc)"/><path d="M50 84C14 56 6 34 16 20 25 8 42 12 50 26 58 12 75 8 84 20 94 34 86 56 50 84Z" fill="none" stroke="#2a4fc0" stroke-width="2.5"/></svg><div class="ht" id="hdt"></div></div>
+<div class="calrow" id="calrow" style="display:none"><button class="btn fill" id="ics" type="button">Add to phone calendar</button><a class="btn" id="gcal" target="_blank" rel="noopener" href="#">Google Calendar</a></div>
   <div id="calout" style="font-size:.85rem;color:var(--mut);margin-top:8px"></div>
 </section>
 <div class="kente"></div>
@@ -373,6 +380,16 @@ if(I.rsvp&&I.rsvp.length){$('rsvpbox').style.display='block';I.rsvp.forEach(func
 var pat=['a-nk','a-ak','a-ah','a-sk','a-nk'];
 document.querySelectorAll('.lbl').forEach(function(l,ix){if(l.closest('#cover,#names,.foot'))return;var r=document.createElement('div');r.className='adkrow';pat.forEach(function(id){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');var u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#'+id);s.appendChild(u);r.appendChild(s)});l.parentNode.insertBefore(r,l)});
 document.querySelectorAll('.card').forEach(function(c,ix){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','ck');var u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#'+['a-nk','a-ak'][ix%2]);s.appendChild(u);c.insertBefore(s,c.firstChild)});
+/* countdown heart */
+var lang='en';
+function heartText(){var d=Math.max(0,Math.floor((Date.parse(I.date)-Date.now())/86400000));T($('hdt'),lang==='tw'?(d+' nna aka'):(d+' days to go'))}
+function heart(){if(!validDate())return;var s=Date.parse(I.startDate),e=Date.parse(I.date),n=Date.now(),pc=Math.max(.04,Math.min(1,(n-s)/(e-s)));$('heartbox').style.display='block';heartText();var t0=null,target=84-76*pc;function stepH(ts){if(t0===null)t0=ts;var k=Math.min(1,(ts-t0)/1800);$('hfill').setAttribute('y',String(90-(90-target)*k));if(k<1)requestAnimationFrame(stepH)}requestAnimationFrame(stepH)}
+var oldReveal=reveal;reveal=function(){oldReveal();heart()};
+/* Twi / English */
+var TW={'Together with their families':'Wɔne wɔn mmusua','request the pleasure of your company at their wedding':'wɔfrɛ wo sɛ bɛka wɔn aware no ho','WEDDING INVITATION':'AWARE ƆFRƐ','Tap the book to open':'Mia nhoma no na ebue','Scroll down':'Twe kɔ fam','With the blessing of':'Wɔn nhyira mu','Our Families':'Yɛn Mmusua','Welcome':'','Save the date':'Kae da no','Pull to reveal':'Twe na hu da no','Pull the tassel down, or tap it':'Twe no kɔ fam, anaa mia so','Days':'Nna','Hours':'Nnɔnhwerew','Mins':'Simma','Secs':'Sɛkɛnd','Add to phone calendar':'Fa ka kalɛnda ho','The Wedding Festivities':'Aware no Nhyehyɛeɛ','Swipe through the celebrations':'Twe kɔ nkyɛn hwɛ nhyehyɛeɛ no','Marriage Ceremony':'Aware','Reception':'Ahyiae','Their story':'Wɔn asɛm','Our Story':'Yɛn Asɛm','Our Gallery':'Yɛn Mfonini','Moments':'Bere pa','Swipe to see everyone':'Twe na hu obiara','Symbols of Our Union':'Yɛn Aware Ahyɛnsode','How to Reach':'Sɛnea Wobɛ Ba Ha','Location':'Beae','Get directions':'Hwɛ kwan','Copy address':'Kɔpi adrɛsi','Share the joy':'Kyɛ ahurusi no','Post your photos with our hashtag':'Fa wo mfonini no ka yɛn hashtag ho','Copy hashtag':'Kɔpi hashtag no','RSVP. Kindly respond':'Yɛsrɛ wo, gye so','Will you join us?':'Wobɛka yɛn ho anaa?','Reply on WhatsApp':'Gye so wɔ WhatsApp so','We look forward to celebrating with you':'Yɛrehwɛ kwan sɛ yɛne wo bɛdi ahurusi'};
+function applyLang(){var all=document.querySelectorAll('body *');for(var i=0;i<all.length;i++){var e=all[i];if(e.children.length||e.closest('script,style,svg,#langBtn'))continue;if(e.dataset.en===undefined){var t=e.textContent.trim();if(!(t in TW))continue;e.dataset.en=e.textContent}var en=e.dataset.en,k=en.trim();if(lang==='tw'&&TW[k]!==undefined){e.textContent=TW[k]}else if(lang==='en'){e.textContent=en}}
+ $('langBtn').textContent=lang==='tw'?'English':'Twi';document.documentElement.lang=lang==='tw'?'ak':'en';if($('heartbox').style.display==='block')heartText()}
+$('langBtn').addEventListener('click',function(){lang=lang==='en'?'tw':'en';applyLang();try{localStorage.setItem('ceLang',lang)}catch(x){}});
 /* weave and draw-in animations */
 if('IntersectionObserver' in window&&!reduce){document.documentElement.classList.add('anim');var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.2});document.querySelectorAll('.adkrow').forEach(function(e){io.observe(e)});document.querySelectorAll('.kente').forEach(function(k){var s=document.createElement('div');s.style.cssText='height:1px;margin-bottom:-1px';s.className='ksent';k.parentNode.insertBefore(s,k);var io2=new IntersectionObserver(function(en){if(en[0].isIntersecting){k.classList.add('in');io2.disconnect()}},{rootMargin:'0px 0px -12% 0px'});io2.observe(s)})}
 /* photos + gallery */
